@@ -3,6 +3,10 @@
 dataset = "analyst"
 split = "dev"
 
+# Graded by gemini-4-argon, the judge before 2026-12-04 (D-036); pinned so an offline
+# re-run finds the verdicts in the cache.
+judge_model = "gemini-4-argon"
+
 [[run]]
 name = "all"
 context = "agent"
@@ -64,6 +68,20 @@ replay_of = "no_sections_s6"
 # A critic reads the orchestrator's answer and may revise it (D-036).
 [[run]]
 name = "orchestrator_critic"
+judge_model = "gemini-3.1-pro-preview"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+verify = true
+orchestrate = true
+replay_of = "no_sections_s6"
+critic = true
+
+# The critic with its revision checked by the verifier, under the rule written first
+# (D-036, 2026-12-06). It replaces orchestrator_critic only if that rule is met.
+[[run]]
+name = "orchestrator_critic_checked"
+judge_model = "gemini-3.1-pro-preview"
 context = "agent"
 tools = "no_sections"
 step_limit = 6

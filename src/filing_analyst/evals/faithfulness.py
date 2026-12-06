@@ -29,10 +29,12 @@ import json
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from filing_analyst.datasets import analyst_corpus
+from filing_analyst.datasets import analyst_corpus, financebench
+from filing_analyst.ingest.pdf import load_or_parse
 from filing_analyst.tools import facts
 
 RESULTS = Path("evals/results/answers")
@@ -111,12 +113,23 @@ def fact_values(filing: str, description: str) -> list[float]:
     return [float(row[0]) for row in result["rows"]]
 
 
-def page_text(doc_name: str, page: int) -> str:
+@lru_cache(maxsize=64)
+def _pages(doc_name: str) -> tuple[str, ...]:
+    """A filing's page texts: an analyst-corpus filing, else a FinanceBench PDF. Before
+    2026-12-06 only the analyst corpus was read, so every FinanceBench page citation
+    confirmed nothing (D-036)."""
     for doc in analyst_corpus.documents():
         if doc.doc_name == doc_name:
-            pages = doc.pages()
-            return pages[page].text if 0 <= page < len(pages) else ""
-    return ""  # a cited filing that isn't there confirms nothing
+            return tuple(p.text for p in doc.pages())
+    path = financebench.pdf_path(doc_name)
+    if path.exists():
+        return tuple(p.text for p in load_or_parse(path, financebench.default_dir() / "parsed"))
+    return ()  # a cited filing that isn't there confirms nothing
+
+
+def page_text(doc_name: str, page: int) -> str:
+    pages = _pages(doc_name)
+    return pages[page] if 0 <= page < len(pages) else ""
 
 
 def check_row(

@@ -223,11 +223,14 @@ def evaluate_question(
     judge_llm: LLM,
     matcher: EvidenceMatcher,
     numeric: Mapping[str, NumericGold] | None = None,
+    judge_model: str | None = None,
 ) -> dict[str, Any]:
     s = get_settings()
+    judge_model = judge_model or s.judge_model
     agent: AgentResult | None = None
     if run["context"] == "agent":
         loop = run_orchestrator if run.get("orchestrate") else run_agent
+        check = verifier(contexts) if run.get("verify") else None
         agent = loop(
             gen_llm,
             q.question,
@@ -239,7 +242,7 @@ def evaluate_question(
             model=run.get("model", s.generation_model),
             step_limit=int(run.get("step_limit", 12)),
             thinking_budget=run.get("thinking_budget"),
-            check=verifier(contexts) if run.get("verify") else None,
+            check=check,
         )
         if run.get("critic"):
             agent = criticise(
@@ -248,6 +251,7 @@ def evaluate_question(
                 agent,
                 model=run.get("model", s.generation_model),
                 thinking_budget=run.get("thinking_budget"),
+                check=check,
             )
         excerpts, answer = agent.excerpts, agent.answer
     else:
@@ -262,7 +266,7 @@ def evaluate_question(
         )
     try:
         verdict: Verdict | None = judge(
-            judge_llm, q.question, q.answer, q.justification, answer.text, model=s.judge_model
+            judge_llm, q.question, q.answer, q.justification, answer.text, model=judge_model
         )
     except CacheMissError:
         verdict = None  # offline and never judged; excluded from accuracy, counted
@@ -480,9 +484,6 @@ def main() -> None:
     s = get_settings()
     cache = ResponseCache(s.cache_path)
     embed_llm = LLM(cache=cache, namespace="embeddings", offline=args.offline)
-    judge_llm = LLM(
-        cache=cache, namespace=f"judge:{JUDGE_VERSION}:{s.judge_model}", offline=args.offline
-    )
     dataset = spec.get("dataset", "financebench")
     contexts = ContextBuilder(embed_llm, dataset)
     # EDGAR filings are HTML: evidence matching reads their pages through the same builder.
@@ -518,7 +519,10 @@ def main() -> None:
 
     for run in spec["run"]:
         started = time.time()
-        judge_llm.retries = {}  # count per run
+        judge_model = run_judge(spec, run)
+        judge_llm = LLM(
+            cache=cache, namespace=f"judge:{JUDGE_VERSION}:{judge_model}", offline=args.offline
+        )
         repeat = int(run.get("repeat", 0))
         gen_llm = LLM(
             cache=cache,
@@ -537,14 +541,15 @@ def main() -> None:
             judge_llm=judge_llm,
             matcher=matcher,
             numeric=numeric,
+            judge_model=judge_model,
         )
         with ThreadPoolExecutor(max_workers=args.workers or s.max_concurrency) as pool:
             rows = list(pool.map(task, questions))
         model = run.get("model", s.generation_model)
-        results = summarize(rows, model, s.judge_model)
+        results = summarize(rows, model, judge_model)
         summary = {
             "config": {**{k: v for k, v in spec.items() if k != "run"}, "run": run},
-            "models": {"generator": model, "judge": s.judge_model},
+            "models": {"generator": model, "judge": judge_model},
             "versions": {
                 "prompt": PROMPT_VERSION + ("+fy-note" if run.get("fiscal_year_note") else ""),
                 "judge": JUDGE_VERSION,
@@ -567,6 +572,13 @@ def main() -> None:
         if results.get("errors"):
             print(f"[{run['name']}] {results['errors']} questions failed; see 'error' in "
                   f"{out_dir / 'answers.jsonl'}. A re-run reuses every cached reply.")  # fmt: skip
+
+
+def run_judge(spec: dict[str, Any], run: dict[str, Any]) -> str:
+    """The judge of one run: the run's `judge_model`, else the config's, else the default.
+    Runs graded before the judge changed (D-036) pin `gemini-4-argon`, so an offline
+    re-run finds their verdicts in the cache."""
+    return str(run.get("judge_model") or spec.get("judge_model") or get_settings().judge_model)
 
 
 def output_dir(config_stem: str, run: dict[str, Any], limit: int | None = None) -> Path:

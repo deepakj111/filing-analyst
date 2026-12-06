@@ -76,9 +76,15 @@ def main() -> None:
     parser.add_argument("--offline", action="store_true", help="cached verdicts only")
     args = parser.parse_args()
     s = get_settings()
+    run_dirs = sorted(p for p in (RESULTS / args.config).iterdir() if p.is_dir())
+    # Re-judge with the judge that graded the runs, so raw and adjusted are comparable.
+    judges = {json.loads((p / "summary.json").read_text())["models"]["judge"] for p in run_dirs}
+    if len(judges) != 1:
+        raise SystemExit(f"runs of {args.config} were graded by different judges: {judges}")
+    judge_model = judges.pop()
     llm = LLM(
         cache=ResponseCache(s.cache_path),
-        namespace=f"judge:{JUDGE_VERSION}:{s.judge_model}",
+        namespace=f"judge:{JUDGE_VERSION}:{judge_model}",
         offline=args.offline,
     )
     disputes = load_disputes()
@@ -86,15 +92,15 @@ def main() -> None:
     def rejudge(row: dict[str, Any], dispute: dict[str, str]) -> str:
         justification = f"{dispute['reasoning']} Filing: {dispute['filing_quote']}"
         verdict = judge(llm, row["question"], dispute["corrected_answer"], justification,
-                        row["answer"], model=s.judge_model)  # fmt: skip
+                        row["answer"], model=judge_model)  # fmt: skip
         return verdict.label
 
     report: dict[str, Any] = {
-        "judge": {"model": s.judge_model, "version": JUDGE_VERSION},
+        "judge": {"model": judge_model, "version": JUDGE_VERSION},
         "disputes": sorted(disputes),
         "runs": {},
     }
-    for run_dir in sorted(p for p in (RESULTS / args.config).iterdir() if p.is_dir()):
+    for run_dir in run_dirs:
         lines = (run_dir / "answers.jsonl").read_text(encoding="utf-8").splitlines()
         rows = [json.loads(line) for line in lines]
         report["runs"][run_dir.name] = adjust_run(rows, disputes, rejudge)

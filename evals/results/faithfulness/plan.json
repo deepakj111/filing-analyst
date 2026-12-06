@@ -1324,23 +1324,23 @@
   "cut_off_left_out": 0,
   "answers_with_figures": 47,
   "figures": 403,
-  "confirmed": 68,
-  "share": 0.1687,
+  "confirmed": 353,
+  "share": 0.8759,
   "per_question": {
    "financebench_id_00080": [
-    0,
+    8,
     10
    ],
    "financebench_id_00206": [
-    0,
+    12,
     12
    ],
    "financebench_id_00222": [
-    12,
+    19,
     24
    ],
    "financebench_id_00283": [
-    0,
+    4,
     7
    ],
    "financebench_id_00299": [
@@ -1352,7 +1352,7 @@
     7
    ],
    "financebench_id_00382": [
-    0,
+    8,
     8
    ],
    "financebench_id_00394": [
@@ -1360,7 +1360,7 @@
     4
    ],
    "financebench_id_00460": [
-    0,
+    11,
     16
    ],
    "financebench_id_00464": [
@@ -1368,19 +1368,19 @@
     0
    ],
    "financebench_id_00517": [
-    0,
+    7,
     7
    ],
    "financebench_id_00563": [
-    0,
+    14,
     14
    ],
    "financebench_id_00566": [
-    0,
+    6,
     9
    ],
    "financebench_id_00585": [
-    1,
+    5,
     5
    ],
    "financebench_id_00606": [
@@ -1388,15 +1388,15 @@
     0
    ],
    "financebench_id_00702": [
-    0,
+    10,
     10
    ],
    "financebench_id_00723": [
-    0,
+    16,
     16
    ],
    "financebench_id_00746": [
-    0,
+    1,
     1
    ],
    "financebench_id_00839": [
@@ -1404,23 +1404,23 @@
     0
    ],
    "financebench_id_00956": [
-    0,
+    19,
     20
    ],
    "financebench_id_01009": [
-    0,
+    18,
     18
    ],
    "financebench_id_01077": [
-    0,
+    5,
     5
    ],
    "financebench_id_01079": [
-    0,
+    12,
     13
    ],
    "financebench_id_01091": [
-    0,
+    4,
     4
    ],
    "financebench_id_01163": [
@@ -1428,7 +1428,7 @@
     6
    ],
    "financebench_id_01244": [
-    0,
+    2,
     2
    ],
    "financebench_id_01279": [
@@ -1436,51 +1436,51 @@
     6
    ],
    "financebench_id_01346": [
-    0,
+    8,
     8
    ],
    "financebench_id_01351": [
-    0,
+    8,
     8
    ],
    "financebench_id_01482": [
-    0,
+    4,
     4
    ],
    "financebench_id_01487": [
-    12,
+    14,
     14
    ],
    "financebench_id_01858": [
-    0,
+    12,
     12
    ],
    "financebench_id_01981": [
-    0,
+    16,
     16
    ],
    "financebench_id_02049": [
-    0,
+    14,
     14
    ],
    "financebench_id_02987": [
-    0,
+    4,
     5
    ],
    "financebench_id_03029": [
-    0,
+    4,
     5
    ],
    "financebench_id_03471": [
-    0,
+    2,
     2
    ],
    "financebench_id_03620": [
-    3,
+    4,
     8
    ],
    "financebench_id_03856": [
-    0,
+    6,
     6
    ],
    "financebench_id_04080": [
@@ -1488,31 +1488,31 @@
     7
    ],
    "financebench_id_04171": [
-    0,
+    3,
     3
    ],
    "financebench_id_04254": [
-    0,
+    2,
     3
    ],
    "financebench_id_04700": [
-    0,
+    5,
     5
    ],
    "financebench_id_04735": [
-    0,
+    4,
     4
    ],
    "financebench_id_04784": [
-    8,
+    12,
     12
    ],
    "financebench_id_04854": [
-    0,
+    3,
     3
    ],
    "financebench_id_06272": [
-    0,
+    2,
     2
    ],
    "financebench_id_06741": [
@@ -1520,15 +1520,15 @@
     22
    ],
    "financebench_id_07507": [
-    0,
+    4,
     5
    ],
    "financebench_id_07661": [
-    0,
+    5,
     5
    ],
    "financebench_id_10420": [
-    0,
+    4,
     6
    ]
   }
@@ -1538,11 +1538,11 @@
   "cut_off_left_out": 0,
   "answers_with_figures": 49,
   "figures": 420,
-  "confirmed": 60,
-  "share": 0.1429,
+  "confirmed": 380,
+  "share": 0.9048,
   "per_question": {
    "financebench_id_00080": [
-    0,
+    5,
     6
    ],
    "financebench_id_00206": [
@@ -1550,15 +1550,15 @@
     0
    ],
    "financebench_id_00222": [
-    0,
+    9,
     13
    ],
    "financebench_id_00283": [
-    0,
+    6,
     10
    ],
    "financebench_id_00299": [
-    0,
+    6,
     6
    ],
    "financebench_id_00302": [
@@ -1566,51 +1566,51 @@
     11
    ],
    "financebench_id_00382": [
-    0,
+    9,
     9
    ],
    "financebench_id_00394": [
-    0,
+    10,
     10
    ],
    "financebench_id_00460": [
-    0,
+    11,
     16
    ],
    "financebench_id_00464": [
-    0,
+    9,
     9
    ],
    "financebench_id_00517": [
-    0,
+    10,
     10
    ],
    "financebench_id_00563": [
-    0,
+    15,
     15
    ],
    "financebench_id_00566": [
-    0,
+    6,
     9
    ],
    "financebench_id_00585": [
-    0,
+    12,
     12
    ],
    "financebench_id_00606": [
-    0,
+    1,
     1
    ],
    "financebench_id_00702": [
-    4,
+    6,
     6
    ],
    "financebench_id_00723": [
-    0,
+    20,
     20
    ],
    "financebench_id_00746": [
-    0,
+    1,
     1
    ],
    "financebench_id_00839": [
@@ -1622,19 +1622,19 @@
     18
    ],
    "financebench_id_01009": [
-    0,
+    25,
     25
    ],
    "financebench_id_01077": [
-    0,
+    4,
     5
    ],
    "financebench_id_01079": [
-    0,
+    12,
     13
    ],
    "financebench_id_01091": [
-    0,
+    3,
     3
    ],
    "financebench_id_01163": [
@@ -1642,7 +1642,7 @@
     4
    ],
    "financebench_id_01244": [
-    0,
+    5,
     5
    ],
    "financebench_id_01279": [
@@ -1650,15 +1650,15 @@
     6
    ],
    "financebench_id_01346": [
-    0,
+    6,
     6
    ],
    "financebench_id_01351": [
-    0,
+    8,
     8
    ],
    "financebench_id_01482": [
-    0,
+    4,
     4
    ],
    "financebench_id_01487": [
@@ -1666,35 +1666,35 @@
     8
    ],
    "financebench_id_01858": [
-    0,
+    14,
     14
    ],
    "financebench_id_01981": [
-    0,
+    16,
     16
    ],
    "financebench_id_02049": [
-    0,
+    19,
     19
    ],
    "financebench_id_02987": [
-    0,
+    4,
     5
    ],
    "financebench_id_03029": [
-    0,
+    3,
     3
    ],
    "financebench_id_03471": [
-    0,
+    4,
     4
    ],
    "financebench_id_03620": [
-    0,
+    8,
     16
    ],
    "financebench_id_03856": [
-    0,
+    6,
     6
    ],
    "financebench_id_04080": [
@@ -1702,27 +1702,27 @@
     8
    ],
    "financebench_id_04171": [
-    0,
+    3,
     3
    ],
    "financebench_id_04254": [
-    0,
+    3,
     5
    ],
    "financebench_id_04700": [
-    2,
+    3,
     3
    ],
    "financebench_id_04735": [
-    0,
+    6,
     6
    ],
    "financebench_id_04784": [
-    0,
+    12,
     12
    ],
    "financebench_id_04854": [
-    0,
+    3,
     3
    ],
    "financebench_id_06272": [
@@ -1730,19 +1730,19 @@
     4
    ],
    "financebench_id_06741": [
-    0,
+    9,
     12
    ],
    "financebench_id_07507": [
-    0,
+    2,
     2
    ],
    "financebench_id_07661": [
-    0,
+    4,
     4
    ],
    "financebench_id_10420": [
-    0,
+    4,
     6
    ]
   }

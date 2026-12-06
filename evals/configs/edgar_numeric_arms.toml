@@ -4,6 +4,10 @@
 # change nothing. Baseline: edgar_numeric_answers rag_w4000.
 dataset = "edgar_numeric"
 
+# Graded by gemini-4-argon, the judge before 2026-12-04 (D-036); pinned so an offline
+# re-run finds the verdicts in the cache.
+judge_model = "gemini-4-argon"
+
 [[run]]
 name = "rag_w4000_fy_note"
 context = "retrieval"

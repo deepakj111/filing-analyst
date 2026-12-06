@@ -3,6 +3,10 @@
 # About 50-120k tokens per question, so roughly $5-10 at the runner's high price estimates.
 split = "dev"
 
+# Graded by gemini-4-argon, the judge before 2026-12-04 (D-036); pinned so an offline
+# re-run finds the verdicts in the cache.
+judge_model = "gemini-4-argon"
+
 [[run]]
 name = "full_filing"
 context = "full_filing"
