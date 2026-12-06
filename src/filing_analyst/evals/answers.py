@@ -474,6 +474,12 @@ def main() -> None:
         help="seconds between the starts of consecutive questions, to spread a burst of calls",
     )
     parser.add_argument("--only", default=None, help="run only the run with this name")
+    parser.add_argument(
+        "--fill-errors",
+        action="store_true",
+        help="re-run only the questions a saved run failed on, and keep every other row as "
+        "written; for a run that must not be repeated, like a test split (D-037)",
+    )
     args = parser.parse_args()
     spec = tomllib.loads(args.config.read_text())
     if args.only:
@@ -543,8 +549,16 @@ def main() -> None:
             numeric=numeric,
             judge_model=judge_model,
         )
+        out_dir = output_dir(args.config.stem, run, args.limit)
+        kept: dict[str, dict[str, Any]] = {}
+        todo = questions
+        if args.fill_errors:
+            saved = [json.loads(x) for x in (out_dir / "answers.jsonl").read_text().splitlines()]
+            kept, todo = split_failed(saved, questions)
+            print(f"[{run['name']}] filling {len(todo)} failed questions; {len(kept)} kept")
         with ThreadPoolExecutor(max_workers=args.workers or s.max_concurrency) as pool:
-            rows = list(pool.map(task, questions))
+            fresh = {r["id"]: r for r in pool.map(task, todo)}
+        rows = [kept[q.id] if q.id in kept else fresh[q.id] for q in questions]
         model = run.get("model", s.generation_model)
         results = summarize(rows, model, judge_model)
         summary = {
@@ -561,7 +575,8 @@ def main() -> None:
             "api_retries": {"generation": dict(gen_llm.retries), "judge": dict(judge_llm.retries)},
             "offline": args.offline,
         }
-        out_dir = output_dir(args.config.stem, run, args.limit)
+        if args.fill_errors:
+            summary["filled_errors"] = sorted(fresh)
         out_dir.mkdir(parents=True, exist_ok=True)
         with (out_dir / "answers.jsonl").open("w", encoding="utf-8") as f:
             for row in rows:
@@ -572,6 +587,15 @@ def main() -> None:
         if results.get("errors"):
             print(f"[{run['name']}] {results['errors']} questions failed; see 'error' in "
                   f"{out_dir / 'answers.jsonl'}. A re-run reuses every cached reply.")  # fmt: skip
+
+
+def split_failed(
+    saved: list[dict[str, Any]], questions: list[Question]
+) -> tuple[dict[str, dict[str, Any]], list[Question]]:
+    """For --fill-errors: the saved rows to keep as written, and the questions to run
+    again (those that failed, or are missing from the saved run)."""
+    kept = {r["id"]: r for r in saved if r["label"] != "error"}
+    return kept, [q for q in questions if q.id not in kept]
 
 
 def run_judge(spec: dict[str, Any], run: dict[str, Any]) -> str:

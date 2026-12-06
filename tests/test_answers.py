@@ -220,3 +220,14 @@ def test_the_start_gate_spaces_question_starts() -> None:
         gate.wait()
     assert time.monotonic() - t0 >= 0.15  # three gaps between four starts
     StartGate(0).wait()  # no gap: returns at once
+
+
+def test_fill_errors_keeps_written_rows_and_reruns_only_the_failed() -> None:
+    from types import SimpleNamespace
+
+    from filing_analyst.evals.answers import split_failed
+
+    qs = [SimpleNamespace(id=i) for i in ("a", "b", "c")]
+    saved = [{"id": "a", "label": "correct"}, {"id": "b", "label": "error"}]
+    kept, todo = split_failed(saved, qs)  # type: ignore[arg-type]
+    assert list(kept) == ["a"] and [q.id for q in todo] == ["b", "c"]

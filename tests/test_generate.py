@@ -86,3 +86,34 @@ def test_judge_fails_loudly_on_bad_output(reply: str) -> None:
     llm, _ = fake_llm(reply)
     with pytest.raises(RuntimeError):
         judge(llm, "q", "gold", "", "candidate", model="j")
+
+
+class CutOnceModels:
+    """A judge that is cut off mid-JSON at its first budget, and finishes with more."""
+
+    def __init__(self) -> None:
+        self.budgets: list[int] = []
+
+    def generate_content(self, *, model: str, contents: str, config: Any) -> Any:
+        self.budgets.append(config.max_output_tokens)
+        cut = config.max_output_tokens < 2048
+        text = '{"label": "declined", "rea' if cut else '{"label": "declined", "reason": "r"}'
+        usage = SimpleNamespace(prompt_token_count=9, candidates_token_count=9,
+                                thoughts_token_count=0)  # fmt: skip
+        cand = SimpleNamespace(finish_reason=SimpleNamespace(name="MAX_TOKENS" if cut else "STOP"))
+        return SimpleNamespace(text=text, usage_metadata=usage, candidates=[cand])
+
+
+def test_a_cut_off_judge_reply_is_asked_again_with_room_and_replays_offline(
+    tmp_path: Any,
+) -> None:
+    from filing_analyst.cache import ResponseCache
+
+    models = CutOnceModels()
+    cache = ResponseCache(tmp_path / "c.sqlite")
+    llm = LLM(client=SimpleNamespace(models=models), cache=cache, namespace="j")
+    assert judge(llm, "q", "gold", "", "cand", model="j").label == "declined"
+    assert models.budgets == [1024, 8192]
+    offline = LLM(client=SimpleNamespace(models=models), cache=cache, namespace="j", offline=True)
+    assert judge(offline, "q", "gold", "", "cand", model="j").label == "declined"
+    assert models.budgets == [1024, 8192]  # no further call
