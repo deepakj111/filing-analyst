@@ -1303,3 +1303,38 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **What the check changed:** the revisions now cite what they add. On the revised answers, unconfirmed figures fell from 21 of 166 to 1 of 153. Two revisions were sent back, and both came back revised.
 - **Cost:** about the same as the unchecked critic: its input tokens per question are unchanged (84k on stress), plus two second calls in 211 questions.
 - **The runs replayed the orchestrator's cache;** only critic calls were new, since its prompt changed. The unchecked critic's run is removed from the configs, and its results stay on disk.
+
+---
+
+## D-037 The setup is frozen, and the analyst test split is run once
+
+**Context.** Step 5 ended with the verifier, the orchestrator and the critic kept, and the critic's revision checked by the verifier (D-036). The analyst test split (196 questions, split before any agent code existed, D-032) has not been run by any setting. **This section and [`analyst_test.toml`](../evals/configs/analyst_test.toml) are committed before the run.**
+
+**The frozen agent ("final").**
+- Tools `xbrl_facts`, `search_filing` and `calculator` (D-035), 6 steps per agent.
+- The orchestrator: one call names the companies, and with 2 to 12 of them, a worker per company and a combiner with the calculator (D-036).
+- The verifier on the final answer, then the critic, whose revision the verifier checks.
+- Generator `gemini-3.8-flash`, default thinking budget; judge `gemini-3.1-pro-preview`, `judge-v2`, named in the config.
+
+**Runs, in this order:**
+| Run | What it is | Why it is on test |
+|---|---|---|
+| `rag_w4000` | The v2 pipeline (D-034) | The baseline the agent has to beat |
+| `oracle` | The gold evidence pages | The ceiling for retrieval |
+| `agent_verify` | The single agent with the verifier | What the orchestrator and critic add, held out. It also bears on routing simple questions to the cheaper agent (step 7). |
+| `final` | The frozen agent | The headline |
+
+`final` replays `agent_verify`'s cache, as on dev, so questions it does not split differ from the single agent only by the critic.
+
+**What is reported (no setting changes after the run):**
+- Accuracy for each run with 95% bootstrap intervals, overall and by question type. Raw accuracy is the headline.
+- **Primary comparison:** `final` against `rag_w4000`, paired by id, with the paired interval and an exact McNemar test.
+- **Secondary:** `final` against `agent_verify` in the same way. The result for the questions the orchestrator split is given apart.
+- Faithfulness of cited figures for the agent runs; cost per 100 questions; median and p95 latency.
+- The exact numeric scorer, beside the judge.
+
+**Gold errors.** One known gold error is a test question (`analyst_screen_008`, D-034). Paired comparisons leave it out, and raw figures include it. New gold errors are looked for only among the misses, as on dev. They are listed and never edited, and they are left out only of a second figure marked as adjusted, since this check can only raise the score.
+
+**Failures.** A question that fails for an infrastructure reason (network, rate limit) is re-run from the same cache. Answers that were written are never re-generated.
+
+**Not in this run.** The 27 public Finance Agent Benchmark questions cover 41 companies, 5 of them in this corpus. They also need 8-K exhibits, merger documents, transcripts and stock prices, and are graded by a weighted rubric. The frozen agent would mostly decline them. They will be run after this test, as a separately labelled extension: the agent with EDGAR-wide filing tools and a rubric grader. They are reported as a reference, not as a test of this frozen setup.
