@@ -84,7 +84,7 @@ flowchart LR
 ### Agent
 - **One agent with tools is the default.** Workers run in parallel only for peer comparisons, where the per-company work is independent. That split is measured against the single agent on the same questions; if it doesn't help, it goes.
 - **Every run has a step limit, a token budget and a time limit.** Every tool call is traced: arguments, result size, latency and cost.
-- **The verifier runs before an answer is returned.** It checks every figure against the fact or page it cites. A figure that fails is corrected or removed, and the answer says so.
+- **The verifier runs before an answer is returned.** It checks every figure against the fact or page it cites. A figure that fails is corrected or removed, and the answer says so. A critic's revision is checked the same way (D-036).
 
 ## Why retrieval stays
 

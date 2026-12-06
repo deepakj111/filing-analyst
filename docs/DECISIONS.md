@@ -1250,7 +1250,7 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 |---|---|---|---|---|---|
 | Stress (60) | 56 → 55 | 3 / 4 | 169 → 123 s | 351k → 383k | 91.2% → 95.8% |
 | Analyst dev (98) | 98 → 98 | 0 / 0 | 26 → 52 s | 51k → 56k | 95.6% → 94.5% |
-| FinanceBench dev (51) | 46 → 46 | 1 / 1 | 35 → 34 s | 37k → 40k | 16.9% → 14.3% |
+| FinanceBench dev (51) | 46 → 46 | 1 / 1 | 35 → 34 s | 37k → 40k | 87.6% → 90.5% (corrected 2026-12-06) |
 
 - **Accuracy path:** not met (-1 net on stress, 2 needed).
 - **Efficiency path:** by the letter, met: within 1 net question on both sets and 27% lower median latency on stress. But the latency drop is not the plan's doing. The plan makes as many model calls or more (48.2 → 49.0 per stress question); the calls themselves were faster (mean 10.9 → 6.3 s; calls over 100 s: 12 → 2), because the two runs were made on different days and cloud projects. On analyst dev, latency doubled.
@@ -1267,7 +1267,7 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 |---|---|---|---|---|---|
 | Stress (60) | 56 → 59 | 3 / 0 | 5 | +83k (on 351k) | 91.2% → 91.9% |
 | Analyst dev (98) | 98 → 98 | 0 / 0 | 0 | +14k (on 51k) | 95.6% → 94.9% |
-| FinanceBench dev (51) | 46 → 46 | 0 / 0 | 1 | +10k (on 37k) | 16.9% → 16.9% |
+| FinanceBench dev (51) | 46 → 46 | 0 / 0 | 1 | +10k (on 37k) | 87.6% → 87.6% (corrected 2026-12-06) |
 
 - **The rule:** +3 net on stress (2 needed), nothing lost elsewhere. The faithfulness path is not met. Three wins and no losses is a small count (p = 0.25 by an exact sign test).
 - **What it fixed:** all three wins were answers that said a company's figures were missing when the tool results held them (Starbucks, EOG Resources, Nike). It repairs the orchestrator's main failure, a worker report that lost data, because it reads the tool results and not the reports.
@@ -1290,3 +1290,16 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **It replaces the unchecked critic if** it still meets the critic's accuracy path against the orchestrator: at least 2 net questions on stress over 56 of 60, no net loss on analyst dev, and no more than 1 lost on FinanceBench dev.
 - **If it does not,** the unchecked critic stays, and PRODUCT.md records that its revisions are not verified.
 - **Also reported:** the share of figures confirmed on each set, and on the revised answers alone; answers sent back; cost.
+
+**The checked critic's results (2026-12-06): it replaces the unchecked critic, by the rule above.** Both graded by `gemini-3.1-pro-preview`, gold-error questions left out; faithfulness in [`faithfulness/critic_checked.json`](../evals/results/faithfulness/critic_checked.json).
+
+| Set | Correct: orchestrator → checked critic | Wins / losses | Revised | Sent back by the verifier | Figures confirmed: unchecked → checked | On the revised answers alone |
+|---|---|---|---|---|---|---|
+| Stress (60) | 56 → 59 | 3 / 0 | 5 | 1 | 91.9% → 94.0% | 87.3% → 99.3% |
+| Analyst dev (98) | 98 → 98 | 0 / 0 | 1 | 1 | 94.9% → 95.7% | 85.0% → 100% |
+| FinanceBench dev (51) | 46 → 46 | 0 / 0 | 1 | 0 | 87.6% → 87.6% | (no figures) |
+
+- **The rule is met:** +3 net on stress (2 needed), nothing lost on analyst dev or FinanceBench dev. The three wins are the same questions the unchecked critic won, and no compared question has a different label.
+- **What the check changed:** the revisions now cite what they add. On the revised answers, unconfirmed figures fell from 21 of 166 to 1 of 153. Two revisions were sent back, and both came back revised.
+- **Cost:** about the same as the unchecked critic: its input tokens per question are unchanged (84k on stress), plus two second calls in 211 questions.
+- **The runs replayed the orchestrator's cache;** only critic calls were new, since its prompt changed. The unchecked critic's run is removed from the configs, and its results stay on disk.

@@ -50,7 +50,11 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 | false premise | The XBRL change runs the other way by 5% or more |
 | narrative | An MD&A driver sentence, passed by a third-model review |
 
-Fiscal years use each company's own naming: Target's fiscal 2024 ended February 1, 2025. SEC's own label is wrong for Salesforce's latest 10-K, and the set records it. Results come with the agent (ROADMAP steps 3–6).
+Fiscal years use each company's own naming: Target's fiscal 2024 ended February 1, 2025. SEC's own label is wrong for Salesforce's latest 10-K, and the set records it. Test results come with step 6 of the ROADMAP; dev results are in D-034 to D-036.
+
+**Two gold errors in dev** are listed in [`analyst_gold_errors.json`](../evals/datasets/analyst_gold_errors.json) and left out of every paired comparison. The gold is never edited.
+
+**The stress set** (60 questions, D-036) is a harder dev set from the same builders and checks, made once the agent scored 0.99 on analyst dev. Each question covers 5 to 11 companies: peer comparisons, screens, one-year changes and group ratios. It was frozen with fingerprints before any technique ran, and every agent technique was kept or removed on it. It is a development set, now close to its ceiling.
 
 ## How answers are scored
 
@@ -64,9 +68,13 @@ Fiscal years use each company's own naming: Target's fiscal 2024 ended February 
 - **retrieval:** the full pipeline, at a 2,000- or 4,000-word context budget;
 - **long context:** the whole gold filing in the prompt. On dev it scored 0.96 against 0.94 for the final retrieval setup, with the same answers except one noisy question, at about 10x the generation cost. On test, 0.94 against 0.91: +0.03 [−0.02, +0.08], not significant, at about 8x the cost (D-030).
 
-**The judge** (`gemini-4-argon`, `judge-v2`) labels each answer *correct*, *incorrect* or *declined*. It is checked two ways:
+**The judge** (`judge-v2`) labels each answer *correct*, *incorrect* or *declined*. Until 2026-12-04 it was `gemini-4-argon`, and it is checked two ways:
 1. **Cross-model agreement:** κ = 0.94 on 52 dev answers (D-019).
 2. **Exact XBRL scores** on every EDGAR numeric answer (D-022). On an unanswerable question, declining counts as correct.
+
+Since then it is `gemini-3.1-pro-preview`, after the cloud project in use began refusing argon. It was accepted by a bar written before grading: it agrees with argon on correct against not correct for 419 of 422 saved answers, and keeps 29 of argon's 30 not-correct labels (D-036). Each eval config names its judge, and every `summary.json` records it. Verdicts of the two judges are never paired in one comparison.
+
+**Faithfulness of an agent's figures** (D-036) is scored by a program, not a model: the share of money amounts and large counts in an answer that appear on a page it cites, or in the XBRL fact it cites, at the precision written. Computed figures count as unconfirmed for every setting alike (`python -m filing_analyst.evals.faithfulness`).
 
 **Disputed gold.** Three FinanceBench gold answers are disputed (Pfizer 00283: an arithmetic error; PayPal 00080: a non-standard definition; Boeing 00585: both tax-rate signs reversed, found by the gold check below). They are listed with the filing text in [`gold_disputes.csv`](../evals/gold_disputes.csv). The gold is never edited. Raw accuracy and adjusted accuracy, with the disputed answers re-judged against the corrected answer, are reported side by side (`python -m filing_analyst.evals.adjusted`):
 - **Dev:**

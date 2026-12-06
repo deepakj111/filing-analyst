@@ -1,0 +1,101 @@
+{
+  "config": {
+    "split": "dev",
+    "judge_model": "gemini-4-argon",
+    "run": {
+      "name": "orchestrator_critic_checked",
+      "judge_model": "gemini-3.1-pro-preview",
+      "context": "agent",
+      "tools": "no_sections",
+      "step_limit": 6,
+      "verify": true,
+      "orchestrate": true,
+      "replay_of": "agent",
+      "critic": true
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-3.1-pro-preview"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 51,
+  "results": {
+    "n": 51,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.902,
+      "ci95": [
+        0.823,
+        0.9804
+      ]
+    },
+    "declined": {
+      "mean": 0.0392,
+      "ci95": [
+        0.0,
+        0.098
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.8431,
+      "ci95": [
+        0.7451,
+        0.9412
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.7843,
+      "ci95": [
+        0.6667,
+        0.8824
+      ]
+    },
+    "incorrect": 0.0588,
+    "correct_by_type": {
+      "domain-relevant": 0.9412,
+      "metrics-generated": 1.0,
+      "novel-generated": 0.7647
+    },
+    "tokens": {
+      "gen_in": 2422726,
+      "gen_out": 162088,
+      "judge_in": 49457,
+      "judge_out": 12662
+    },
+    "estimated_cost_usd": {
+      "generation": 5.093,
+      "judge": 0.226,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "mean_context_words": 3569.8,
+    "no_context": 0,
+    "parse_failures": 0,
+    "agent": {
+      "mean_steps": 5.69,
+      "mean_tool_calls": 4.69,
+      "stopped": {
+        "step_limit": 43,
+        "answered": 8
+      }
+    },
+    "generation_latency_s": {
+      "n": 51,
+      "p50": 41.96,
+      "p95": 104.17
+    }
+  },
+  "git": {
+    "commit": "d298cbfb3c26c8a8f65720d6f1b141ec1ce8a816",
+    "uncommitted": []
+  },
+  "seconds": 180.6,
+  "api_retries": {
+    "generation": {},
+    "judge": {}
+  },
+  "offline": false
+}

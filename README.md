@@ -7,10 +7,14 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 > [`docs/V1_POSTMORTEM.md`](docs/V1_POSTMORTEM.md) explains why it was rebuilt: its
 > benchmark turned out to be invalid, and it had grown larger than it could justify.
 >
-> **Next:** extending it from questions about one filing to analyst research across
-> companies and years, with retrieval as one tool of an agent. What it is for and why each
-> component exists: [`docs/PRODUCT.md`](docs/PRODUCT.md); the steps:
-> [`docs/ROADMAP.md`](docs/ROADMAP.md) (D-031).
+> **v2 is done** (tag `v2.0`): cited answers about one filing, described below, with its
+> test split run once. **In progress:** analyst research across companies and years. An
+> agent answers with tools (XBRL facts, filing search, a calculator), and a verifier,
+> per-company workers and a critic are each kept only by a rule written before their run
+> (D-031 to D-036). Its numbers so far are development results, in
+> [`docs/DECISIONS.md`](docs/DECISIONS.md); the held-out test run is next (step 6 of
+> [`docs/ROADMAP.md`](docs/ROADMAP.md)). What it is for and why each component exists:
+> [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
 ## What v2 is
 
