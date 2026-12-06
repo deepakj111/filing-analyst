@@ -9,6 +9,7 @@ identical outputs.
 from __future__ import annotations
 
 import base64
+import functools
 import importlib
 import logging
 import random
@@ -140,6 +141,15 @@ def _finish_reason(response: Any) -> str:
     return str(getattr(reason, "name", reason))
 
 
+@functools.cache
+def _in_flight() -> threading.BoundedSemaphore:
+    """One limit for the process on generation and chat calls waiting on Vertex AI, across
+    every `LLM` and thread. The eval runner answers `max_concurrency` questions at once,
+    but an orchestrated question starts a worker per company, so without it the calls in
+    flight were unbounded (over 20 on the stress set). Cache hits never take a slot."""
+    return threading.BoundedSemaphore(get_settings().max_calls_in_flight)
+
+
 class LLM:
     def __init__(
         self,
@@ -216,13 +226,14 @@ class LLM:
         if thinking_budget is not None:
             config.thinking_config = types.ThinkingConfig(thinking_budget=thinking_budget)
 
-        started = time.perf_counter()
-        response = self._with_retries(
-            lambda: self._client_for(get_settings().generation_location).models.generate_content(
-                model=model, contents=prompt, config=config
+        with _in_flight():  # waiting for a slot is not part of the recorded latency
+            started = time.perf_counter()
+            response = self._with_retries(
+                lambda: self._client_for(
+                    get_settings().generation_location
+                ).models.generate_content(model=model, contents=prompt, config=config)
             )
-        )
-        latency_s = round(time.perf_counter() - started, 3)
+            latency_s = round(time.perf_counter() - started, 3)
         usage = response.usage_metadata
         result = Completion(
             text=response.text or "",
@@ -294,13 +305,14 @@ class LLM:
         if thinking_budget is not None:
             config.thinking_config = types.ThinkingConfig(thinking_budget=thinking_budget)
 
-        started = time.perf_counter()
-        response = self._with_retries(
-            lambda: self._client_for(get_settings().generation_location).models.generate_content(
-                model=model, contents=_contents(messages), config=config
+        with _in_flight():  # waiting for a slot is not part of the recorded latency
+            started = time.perf_counter()
+            response = self._with_retries(
+                lambda: self._client_for(
+                    get_settings().generation_location
+                ).models.generate_content(model=model, contents=_contents(messages), config=config)
             )
-        )
-        latency_s = round(time.perf_counter() - started, 3)
+            latency_s = round(time.perf_counter() - started, 3)
         usage = response.usage_metadata
         text, calls = _parse_step(response)
         result = Step(

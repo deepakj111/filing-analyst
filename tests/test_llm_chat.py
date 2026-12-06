@@ -102,3 +102,38 @@ def test_offline_serves_only_the_cache(tmp_path: Path) -> None:
     assert offline.chat(MSGS, model="m", system="s", tools=TOOLS).cached
     with pytest.raises(CacheMissError):
         offline.chat([{"role": "user", "text": "other"}], model="m", system="s", tools=TOOLS)
+
+
+def test_calls_in_flight_are_capped_across_threads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    from filing_analyst import llm as llm_module
+
+    state = {"now": 0, "peak": 0}
+    lock = threading.Lock()
+
+    class SlowModels(FakeModels):
+        def generate_content(self, *, model: str, contents: Any, config: Any) -> Any:
+            with lock:
+                state["now"] += 1
+                state["peak"] = max(state["peak"], state["now"])
+            time.sleep(0.05)
+            with lock:
+                state["now"] -= 1
+            return super().generate_content(model=model, contents=contents, config=config)
+
+    models = SlowModels([call_part("final_answer", {})])
+    slots = threading.BoundedSemaphore(2)
+    monkeypatch.setattr(llm_module, "_in_flight", lambda: slots)
+    llm = LLM(client=SimpleNamespace(models=models))
+
+    def ask(i: int) -> Any:
+        return llm.chat([{"role": "user", "text": f"q{i}"}], model="m", system="s", tools=TOOLS)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(ask, range(6)))
+    assert len(models.calls) == 6 and state["peak"] == 2

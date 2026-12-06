@@ -91,7 +91,8 @@ def _real_answer(turn: Step) -> bool:
     )
 
 
-def _final(args: dict[str, Any]) -> Answer:
+def parse_final(args: dict[str, Any]) -> Answer:
+    """An `Answer` from the arguments of a `final_answer` call (also the critic's `review`)."""
     try:
         cites = [c for c in args.get("citations", []) if isinstance(c, dict)]
         return Answer(
@@ -183,7 +184,7 @@ def run_agent(
                       "latency_s": turn.latency_s})  # fmt: skip
         final = next((c for c in turn.calls if c["name"] == FINAL), None)
         if final is not None or not turn.calls:
-            answer = _final(final["args"]) if final else Answer(turn.text, True, [])
+            answer = parse_final(final["args"]) if final else Answer(turn.text, True, [])
             if final is None:
                 stopped = "answered" if turn.text else "no_answer"
             break
@@ -231,7 +232,7 @@ def run_agent(
             model_time += turn.latency_s or 0.0
             revised = _real_answer(turn)
             if revised:
-                new = _final(next(c for c in turn.calls if c["name"] == FINAL)["args"])
+                new = parse_final(next(c for c in turn.calls if c["name"] == FINAL)["args"])
                 # A revision with no number in it has dropped the answer, not corrected
                 # it ("I need to retrieve the facts first."): the first answer stands.
                 revised = any(ch.isdigit() for ch in new.text)

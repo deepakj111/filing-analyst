@@ -98,15 +98,18 @@ Tools are plain functions with typed inputs and outputs, tested without a model.
 1. **Verifier: kept** (D-036). Confirmed figures 84.5% → 93.5% on stress, no change in judged accuracy, about 20% more cost. Every figure in an answer is checked against the fact or page it cites. A figure that fails is corrected or removed. Measured on accuracy, the share of figures confirmed, and cost.
 2. **Orchestrator with parallel workers: kept** (D-036). Stress 46 → 55 of 60 (51 for a 12-step single agent), at about five times the cost and three times the latency of the 6-step agent. For peer comparison and screening: one worker per company, the orchestrator combines them. Measured on accuracy, latency and cost.
 3. **Plan-then-execute: not kept** (D-036). 55 of 60 on stress against 56 without it, at about 9% more cost. Code and findings in [`experiments/`](../experiments/README.md).
-4. **Critic pass: kept** (D-036). Stress 56 → 59 of 60, nothing lost elsewhere, about a quarter more input tokens.
+4. **Critic pass: kept** (D-036). Stress 56 → 59 of 60, nothing lost elsewhere, about a quarter more input tokens. Since 2026-12-06 its revisions cite their sources and go through the verifier, with the same result.
 5. **Self-consistency: not tried** (D-036). With one stress question left wrong it could not meet the keep rule.
 
 Techniques that don't meet their rule are removed, and the write-up says what they cost.
 
+**Review before the freeze (2026-12-06, D-036):** the FinanceBench faithfulness figures were misread and are corrected; each eval config now names its judge; model calls in flight are capped; and the critic's revision is checked by the verifier, under a rule written before that run.
+
 ## Step 6: freeze and test
-- Freeze the agent configuration and commit it.
+- Freeze the agent configuration and commit it, with its judge (`gemini-3.1-pro-preview`) named in the config.
 - Run the analyst test split once: the v2 single-shot baseline and the final agent, plus whatever the keep rules leave open.
 - **Finance Agent Benchmark, public questions (27):**
+  - First, list the companies and filings they need. The corpus covers 33 companies, and the questions are graded by a rubric, so a loader, the missing filings and a grader may be needed. Scope this before running anything.
   - Run our agent.
   - Run the published reference harness with the same model, if a 3-question trial shows its cost per question is reasonable.
   - Report the result as a reference, not a leaderboard score: the leaderboard uses a private test set.
@@ -128,7 +131,6 @@ If the scope has to shrink, these go first, in this order:
 1. the reference harness run on the public Finance Agent questions;
 2. change detection;
 3. research briefs;
-4. the orchestrator with parallel workers, then the plan-then-execute and critic candidates (keep the single agent).
 
 Not cut: the analyst set, the tools, the single agent with its tool ablation, and the one test run.
 

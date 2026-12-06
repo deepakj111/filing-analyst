@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 from filing_analyst.evals import faithfulness as f
@@ -44,6 +45,25 @@ def test_only_cited_sources_confirm_and_the_citations_own_numbers_do_not() -> No
     pages = {("A_10K", 3): "Purchases (1,069)"}
     got = f.score_row(row, lambda d, p: pages[(d, p)], lambda filing, text: [28_090e6])
     assert got == (2, 3)
+
+
+def test_a_financebench_page_is_read_when_the_filing_is_not_in_the_analyst_corpus(
+    monkeypatch: Any, tmp_path: Any
+) -> None:
+    pdf = tmp_path / "3M_2018_10K.pdf"
+    pdf.write_bytes(b"")
+    monkeypatch.setattr(f.analyst_corpus, "documents", lambda: [])
+    monkeypatch.setattr(f.financebench, "pdf_path", lambda name: tmp_path / f"{name}.pdf")
+    monkeypatch.setattr(
+        f, "load_or_parse", lambda path, out: [SimpleNamespace(text=t) for t in ("p1", "p2")]
+    )
+    f._pages.cache_clear()
+    try:
+        assert f.page_text("3M_2018_10K", 1) == "p2"
+        assert f.page_text("3M_2018_10K", 2) == ""  # past the end
+        assert f.page_text("NOT_A_FILING", 0) == ""
+    finally:
+        f._pages.cache_clear()
 
 
 def test_cut_off_and_failed_answers_are_left_out() -> None:

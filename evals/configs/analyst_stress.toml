@@ -3,6 +3,10 @@
 # earned, under D-035's rule; that result is binding.
 dataset = "analyst_stress"
 
+# Graded by gemini-4-argon, the judge before 2026-12-04 (D-036); pinned so an offline
+# re-run finds the verdicts in the cache.
+judge_model = "gemini-4-argon"
+
 [[run]]
 name = "rag_w4000"
 context = "retrieval"
@@ -54,9 +58,12 @@ verify = true
 orchestrate = true
 replay_of = "agent"
 
-# A critic reads the orchestrator's answer and may revise it (D-036).
+# The critic with its revision checked by the verifier, under the rule written first
+# (D-036, 2026-12-06). It met the rule and replaced the unchecked critic, whose run is
+# removed here; its results stay on disk.
 [[run]]
-name = "orchestrator_critic"
+name = "orchestrator_critic_checked"
+judge_model = "gemini-3.1-pro-preview"
 context = "agent"
 tools = "no_sections"
 step_limit = 6

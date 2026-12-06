@@ -25,7 +25,9 @@ class Settings(BaseSettings):
     embedding_location: str = "us-central1"
 
     generation_model: str = "gemini-3.8-flash"
-    judge_model: str = "gemini-4-argon"
+    # The judge since 2026-12-04, accepted against gemini-4-argon by a bar written first
+    # (D-036). Runs graded by argon pin it in their config (`judge_model`).
+    judge_model: str = "gemini-3.1-pro-preview"
     # Reviews model-drafted question candidates (D-024). Deliberately neither the
     # generator nor the judge, so no model grades questions it wrote or answers.
     # gemini-4-neon was the first choice, but it returns 403 "requires an eligible paid
@@ -41,6 +43,9 @@ class Settings(BaseSettings):
     # answered at once by the eval runner. Kept low after the project's suspension
     # (likely triggered by a burst of parallel embedding calls); raise with care.
     max_concurrency: int = 2
+    # Generation and chat calls waiting on Vertex AI at once, for the whole process: the
+    # orchestrator's workers run inside one question, beyond `max_concurrency` (D-036).
+    max_calls_in_flight: int = 8
 
     # Seconds before one Vertex AI request is abandoned and retried. Without it a
     # connection that drops mid-request waits forever: a run hung for an hour with
