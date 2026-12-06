@@ -222,3 +222,14 @@ def test_retrieval_eval_searches_the_expanded_text(monkeypatch: pytest.MonkeyPat
     queries = [expand(q.question)]
     [row] = retrieval.evaluate(index, [q], vectors, "bm25", True, queries=queries)
     assert searched == [expand(q.question)] and row["hit@1"] == 1.0
+
+
+def test_known_gold_errors_are_left_out_of_both_runs() -> None:
+    from filing_analyst.evals.compare import gold_errors
+
+    base = rows({"a": ("incorrect", 0, None), "g": ("incorrect", 0, None)})
+    arm = rows({"a": ("correct", 1, None), "g": ("correct", 1, None)})
+    out = compare_pair(base, arm, describe=True, leave_out=frozenset({"g"}))
+    assert out["paired"] == 1 and out["left_out"] == ["g"]
+    assert out["correct"]["win_ids"] == ["a"]
+    assert "analyst_screen_008" in gold_errors()  # the one that is a test question
