@@ -143,7 +143,7 @@ Every miss of the four settings run once on the 196 test questions, read from th
 
 | Setting | Misses | What happened |
 |---|---|---|
-| Final agent | 1 | `analyst_ratio_053`: a gold error. The gold takes EOG's capital expenditures from one of the two lines the cash flow statement adds; the agent used both, and also gave the gold's figure as an alternative. Every setting missed it. |
+| Final agent | 1 | `analyst_ratio_053`: a gold error. The gold takes EOG's capital expenditures from one of the two lines the cash flow statement adds; the agent used both, and also gave the gold's figure as an alternative. Every setting but the oracle missed it; the oracle's answer, hedged the same way, was passed by the judge. |
 | Single agent with verifier | 3 | `analyst_peer_023` and `analyst_peer_027`: three-company peer questions where it reached its 6-step limit and returned an empty answer and the placeholder "dummy". The forced-final note and its retry (D-035) did not prevent it here. The orchestrator answers both by giving each company its own worker. Plus `analyst_ratio_053`. |
 | Oracle | 4 | Three screens whose replies were cut off at the output limit, as on stress (10 of 60 cut off there), and `analyst_single_018`, declined because the given pages did not show Intel's fiscal 2025 dividends. The oracle is a single call with no room to finish a long screen; it is a reference, not a ceiling, on screens. |
 | v2 pipeline | 13 | 11 declines on peer and screen questions, whose figures span filings the router does not combine. Plus the two gold-error questions. |

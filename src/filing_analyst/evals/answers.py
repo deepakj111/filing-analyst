@@ -576,6 +576,9 @@ def main() -> None:
             "offline": args.offline,
         }
         if args.fill_errors:
+            # The run's own commit stays; the fill pass's commit is recorded beside it.
+            first = json.loads((out_dir / "summary.json").read_text())
+            summary["git"], summary["fill_git"] = first["git"], git
             summary["filled_errors"] = sorted(fresh)
         out_dir.mkdir(parents=True, exist_ok=True)
         with (out_dir / "answers.jsonl").open("w", encoding="utf-8") as f:
