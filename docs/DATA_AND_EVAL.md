@@ -50,9 +50,9 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 | false premise | The XBRL change runs the other way by 5% or more |
 | narrative | An MD&A driver sentence, passed by a third-model review |
 
-Fiscal years use each company's own naming: Target's fiscal 2024 ended February 1, 2025. SEC's own label is wrong for Salesforce's latest 10-K, and the set records it. Test results come with step 6 of the ROADMAP; dev results are in D-034 to D-036.
+Fiscal years use each company's own naming: Target's fiscal 2024 ended February 1, 2025. SEC's own label is wrong for Salesforce's latest 10-K, and the set records it. Dev results are in D-034 to D-036; the one test run is in D-037 and below.
 
-**Two gold errors in dev** are listed in [`analyst_gold_errors.json`](../evals/datasets/analyst_gold_errors.json) and left out of every paired comparison. The gold is never edited.
+**Known gold errors** are listed in [`analyst_gold_errors.json`](../evals/datasets/analyst_gold_errors.json): three found on dev (one of them a test question), left out of every paired comparison, and one found among the test misses (D-037), left out only of a figure marked adjusted. The gold is never edited.
 
 **The stress set** (60 questions, D-036) is a harder dev set from the same builders and checks, made once the agent scored 0.99 on analyst dev. Each question covers 5 to 11 companies: peer comparisons, screens, one-year changes and group ratios. It was frozen with fingerprints before any technique ran, and every agent technique was kept or removed on it. It is a development set, now close to its ceiling.
 
@@ -92,6 +92,10 @@ Since then it is `gemini-3.1-pro-preview`, after the cloud project in use began 
 
 | Set | Setting | Result | Run |
 |---|---|---|---|
+| Analyst test (196), run once (D-037) | v2 pipeline | 0.934 correct [0.898, 0.969] | [`rag_w4000`](../evals/results/answers/analyst_test/rag_w4000/summary.json) |
+| | Oracle | 0.980 [0.959, 0.995] | [`oracle`](../evals/results/answers/analyst_test/oracle/summary.json) |
+| | Single agent with verifier | 0.985 [0.969, 1.000] | [`agent_verify`](../evals/results/answers/analyst_test/agent_verify/summary.json) |
+| | Final agent (workers, verifier, critic) | 0.995 [0.985, 1.000]; against the pipeline +0.056 [+0.026, +0.087], 11–0 | [`final`](../evals/results/answers/analyst_test/final/summary.json) |
 | FinanceBench test (99) | Retrieval, shared index, routed | evidence hit@5 0.92, MRR@20 0.63 | [`fb_test_shared/final_routed`](../evals/results/retrieval/fb_test_shared/final_routed/summary.json) |
 | FinanceBench test (99), run once | Closed-book | 0.53 correct [0.42, 0.63] | [`closed_book`](../evals/results/answers/fb_test_answers/closed_book/summary.json) |
 | | Oracle | 0.91 [0.85, 0.96] | [`oracle`](../evals/results/answers/fb_test_answers/oracle/summary.json) |

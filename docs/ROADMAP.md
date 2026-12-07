@@ -106,6 +106,8 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 **Review before the freeze (2026-12-06, D-036):** the FinanceBench faithfulness figures were misread and are corrected; each eval config now names its judge; model calls in flight are capped; and the critic's revision is checked by the verifier, under a rule written before that run.
 
 ## Step 6: freeze and test
+**Analyst test done (2026-12-07, D-037):** final agent 0.995 against the pipeline's 0.934 (11 wins, 0 losses, p = 0.001) and the single agent's 0.985 (2 wins, not significant). The Finance Agent Benchmark questions come next, as a labelled extension: the agent with EDGAR-wide tools and a rubric grader.
+
 - Freeze the agent configuration and commit it, with its judge (`gemini-3.1-pro-preview`) named in the config.
 - Run the analyst test split once: the v2 single-shot baseline and the final agent, plus whatever the keep rules leave open.
 - **Finance Agent Benchmark, public questions (27):**

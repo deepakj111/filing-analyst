@@ -1,0 +1,189 @@
+{
+  "config": {
+    "dataset": "analyst",
+    "split": "test",
+    "judge_model": "gemini-3.1-pro-preview",
+    "run": {
+      "name": "final",
+      "context": "agent",
+      "tools": "no_sections",
+      "step_limit": 6,
+      "verify": true,
+      "orchestrate": true,
+      "critic": true,
+      "replay_of": "agent_verify"
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-3.1-pro-preview"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 196,
+  "results": {
+    "n": 196,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.9949,
+      "ci95": [
+        0.9847,
+        1.0
+      ]
+    },
+    "declined": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 0.9337,
+      "ci95": [
+        0.898,
+        0.9643
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.9082,
+      "ci95": [
+        0.8673,
+        0.949
+      ]
+    },
+    "incorrect": 0.0051,
+    "correct_by_type": {
+      "analyst-false_premise": 1.0,
+      "analyst-narrative": 1.0,
+      "analyst-peer": 1.0,
+      "analyst-ratio": 0.9767,
+      "analyst-release": 1.0,
+      "analyst-screen": 1.0,
+      "analyst-single": 1.0,
+      "analyst-trend": 1.0,
+      "analyst-unanswerable": 1.0
+    },
+    "tokens": {
+      "gen_in": 15424035,
+      "gen_out": 841642,
+      "judge_in": 168088,
+      "judge_out": 36222
+    },
+    "estimated_cost_usd": {
+      "generation": 30.711,
+      "judge": 0.698,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "numeric_correct": {
+      "mean": 0.9007,
+      "ci95": [
+        0.8511,
+        0.9433
+      ]
+    },
+    "numeric_labels": {
+      "correct": 127,
+      "incorrect": 10,
+      "unparsed": 4
+    },
+    "judge_agrees_with_numeric": 0.9343,
+    "mean_context_words": 4194.3,
+    "no_context": 3,
+    "parse_failures": 0,
+    "agent": {
+      "mean_steps": 8.99,
+      "mean_tool_calls": 7.34,
+      "stopped": {
+        "answered": 101,
+        "step_limit": 94,
+        "empty_turn": 1
+      }
+    },
+    "generation_latency_s": {
+      "n": 196,
+      "p50": 45.8,
+      "p95": 172.87
+    }
+  },
+  "git": {
+    "commit": "66a9949b3efe73414e91ec34585229a965d526b8",
+    "uncommitted": []
+  },
+  "seconds": 962.3,
+  "api_retries": {
+    "generation": {},
+    "judge": {}
+  },
+  "offline": false,
+  "filled_errors": [
+    "analyst_false_premise_002",
+    "analyst_false_premise_006",
+    "analyst_false_premise_007",
+    "analyst_false_premise_008",
+    "analyst_false_premise_009",
+    "analyst_false_premise_010",
+    "analyst_false_premise_012",
+    "analyst_false_premise_013",
+    "analyst_false_premise_014",
+    "analyst_false_premise_015",
+    "analyst_false_premise_017",
+    "analyst_narrative_001",
+    "analyst_narrative_003",
+    "analyst_narrative_004",
+    "analyst_narrative_005",
+    "analyst_narrative_006",
+    "analyst_narrative_007",
+    "analyst_narrative_009",
+    "analyst_narrative_010",
+    "analyst_narrative_012",
+    "analyst_narrative_014",
+    "analyst_narrative_015",
+    "analyst_narrative_016",
+    "analyst_narrative_018",
+    "analyst_narrative_020",
+    "analyst_narrative_021",
+    "analyst_narrative_022",
+    "analyst_narrative_024",
+    "analyst_narrative_026",
+    "analyst_narrative_028",
+    "analyst_narrative_030",
+    "analyst_release_002",
+    "analyst_release_003",
+    "analyst_release_004",
+    "analyst_release_008",
+    "analyst_release_009",
+    "analyst_release_010",
+    "analyst_release_012",
+    "analyst_release_013",
+    "analyst_release_015",
+    "analyst_release_017",
+    "analyst_release_018",
+    "analyst_release_019",
+    "analyst_release_020",
+    "analyst_release_021",
+    "analyst_release_023",
+    "analyst_release_025",
+    "analyst_release_027",
+    "analyst_release_028",
+    "analyst_release_029",
+    "analyst_release_030",
+    "analyst_release_031",
+    "analyst_screen_005",
+    "analyst_screen_006",
+    "analyst_screen_008",
+    "analyst_screen_009",
+    "analyst_screen_010",
+    "analyst_unanswerable_001",
+    "analyst_unanswerable_003",
+    "analyst_unanswerable_004",
+    "analyst_unanswerable_005",
+    "analyst_unanswerable_006",
+    "analyst_unanswerable_008",
+    "analyst_unanswerable_009",
+    "analyst_unanswerable_011",
+    "analyst_unanswerable_014"
+  ]
+}

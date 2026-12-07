@@ -4,5 +4,8 @@
     "analyst_ratio_034": "JNJ tags total R&D as ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost. The concept used, ResearchAndDevelopmentExpense, holds only acquired in-process R&D ($483M of $85,159M revenue, 0.6%); R&D is about 17.7% of revenue.",
     "analyst_screen_007": "Same defect: JNJ's R&D inputs ($483M in fiscal 2023, $1,841M in 2024) are acquired in-process R&D, so whether JNJ belongs in the list is computed from the wrong series.",
     "analyst_screen_008": "Same defect: JNJ's R&D inputs ($1,841M in fiscal 2024, $109M in 2025) are acquired in-process R&D, and the gold lists JNJ."
+  },
+  "found_on_test": {
+    "analyst_ratio_053": "Found among the test misses (D-037), after the run. The gold takes capital expenditures as PaymentsToAcquireOilAndGasPropertyAndEquipment ($5,353M), the additions to oil and gas properties only; EOG's cash flow statement also lists additions to other property, plant and equipment ($1,019M). Listed here, not in `errors`, so that compare runs still leave out only what was known before the test run."
   }
 }
