@@ -28,6 +28,7 @@ import re
 import tempfile
 import threading
 from collections import Counter
+from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -176,8 +177,14 @@ COLUMNS = ["ticker", "company", "cik", "concept", "unit", "value", "period_start
            "days", "fiscal_year", "form", "filed", "accession"]  # fmt: skip
 
 
-def load(tickers: list[str], path: Path | None = None) -> int:
-    """Add (or replace) these companies in the store; returns the rows written."""
+def load(
+    tickers: list[str],
+    path: Path | None = None,
+    resolve: Callable[[str], edgar.CompanyId] | None = None,
+) -> int:
+    """Add (or replace) these companies in the store; returns the rows written.
+    `resolve` finds a ticker's SEC identity (default: SEC's current ticker list)."""
+    resolve = resolve or edgar.company
     path = path or store_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(path))
@@ -196,7 +203,7 @@ def load(tickers: list[str], path: Path | None = None) -> int:
         )
         written = 0
         for ticker in tickers:
-            ident = edgar.company(ticker)
+            ident = resolve(ticker)
             rows = rows_for(ident.ticker, ident.name, ident.cik, snapshot(ident.cik))
             con.execute("DELETE FROM facts WHERE ticker = ?", [ident.ticker])
             with tempfile.TemporaryDirectory() as tmp:

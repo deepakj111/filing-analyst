@@ -16,7 +16,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from filing_analyst.agent.loop import AgentResult, run_agent
+from filing_analyst.agent.loop import SYSTEM, AgentResult, run_agent
 from filing_analyst.agent.toolset import Tool
 from filing_analyst.generate.answer import Answer
 from filing_analyst.llm import LLM
@@ -82,10 +82,11 @@ def run_orchestrator(
     step_limit: int = 6,
     thinking_budget: int | None = None,
     check: Callable[[Answer], list[str]] | None = None,
+    system: str = SYSTEM,
 ) -> AgentResult:
     def agent(task: str, tools: list[Tool], **kw: Any) -> AgentResult:
         return run_agent(llm, task, tools, model=model, step_limit=step_limit,
-                         thinking_budget=thinking_budget, **kw)  # fmt: skip
+                         thinking_budget=thinking_budget, system=system, **kw)  # fmt: skip
 
     names, split = companies_in(llm, question, model, thinking_budget)
     naming = {"step": 0, "companies": names, "input_tokens": split.input_tokens,

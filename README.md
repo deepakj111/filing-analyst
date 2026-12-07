@@ -11,8 +11,9 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 > test split run once. **In progress:** analyst research across companies and years. An
 > agent answers with tools (XBRL facts, filing search, a calculator), and a verifier,
 > per-company workers and a critic are each kept only by a rule written before their run
-> (D-031 to D-036). Its held-out test result is below (D-037); the product surface is
-> next (step 7 of [`docs/ROADMAP.md`](docs/ROADMAP.md)). What it is for and why each
+> (D-031 to D-036). Its held-out test result is below (D-037). In progress: the public
+> Finance Agent Benchmark questions, as an outside reference (D-038); the product surface
+> is next (step 7 of [`docs/ROADMAP.md`](docs/ROADMAP.md)). What it is for and why each
 > component exists:
 > [`docs/PRODUCT.md`](docs/PRODUCT.md).
 

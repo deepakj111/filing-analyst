@@ -9,6 +9,8 @@ report filed as Exhibit 13 when the 10-K incorporates it by reference.
 
 from __future__ import annotations
 
+import os
+import threading
 from dataclasses import dataclass
 from datetime import date
 from functools import lru_cache
@@ -84,7 +86,11 @@ def save(folder: Path, cik: str, accession: str, name: str) -> Path:
     path = folder / f"{accession}_{name}"
     if not path.exists():
         folder.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(edgar.document(cik, accession, name))
+        # Write then rename: a thread that finds the file never reads it half-written, and
+        # the parsed pages and search index built from it are kept for good.
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        tmp.write_bytes(edgar.document(cik, accession, name))
+        os.replace(tmp, path)
     return path
 
 

@@ -12,6 +12,8 @@ The steps that take the system from v2 (cited answers over one filing) to the pr
 - model calls are throttled (`max_concurrency` 2, or 1 for a model that returns 429), and every answer records its cost.
 
 ## Step 1: close v2
+**Done (tag `v2.0`, D-030):** on the FinanceBench test split, retrieval matches the oracle at 0.91; the whole filing adds +0.03, not significant, at about 8 times the generation cost. Abbreviation expansion kept, the fiscal-year note rejected, the default thinking budget kept. The plan as first written follows.
+
 - Commit the dev arms, thinking-budget and long-context results, with the decisions: abbreviation expansion kept, the fiscal-year note rejected, the default thinking budget kept (D-026, D-030).
 - Freeze `fb_test_answers.toml` (abbreviation expansion on the retrieval runs) and commit it before the run.
 - Run `fb_test_answers` once: closed-book, oracle, retrieval at 2,000 and 4,000 words, and the whole filing.
@@ -106,14 +108,14 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 **Review before the freeze (2026-12-06, D-036):** the FinanceBench faithfulness figures were misread and are corrected; each eval config now names its judge; model calls in flight are capped; and the critic's revision is checked by the verifier, under a rule written before that run.
 
 ## Step 6: freeze and test
-**Analyst test done (2026-12-07, D-037):** final agent 0.995 against the pipeline's 0.934 (11 wins, 0 losses, p = 0.001) and the single agent's 0.985 (2 wins, not significant). The Finance Agent Benchmark questions come next, as a labelled extension: the agent with EDGAR-wide tools and a rubric grader.
+**Analyst test done (2026-12-07, D-037):** final agent 0.995 against the pipeline's 0.934 (11 wins, 0 losses, p = 0.001) and the single agent's 0.985 (2 wins, not significant). The Finance Agent Benchmark questions are run as a labelled extension (D-038): the frozen agent with EDGAR-wide tools as of 2026-03-31 and a rubric grader. A two-question trial ran cleanly; the full 27-question run follows.
 
 - Freeze the agent configuration and commit it, with its judge (`gemini-3.1-pro-preview`) named in the config.
 - Run the analyst test split once: the v2 single-shot baseline and the final agent, plus whatever the keep rules leave open.
 - **Finance Agent Benchmark, public questions (27):**
   - First, list the companies and filings they need. The corpus covers 33 companies, and the questions are graded by a rubric, so a loader, the missing filings and a grader may be needed. Scope this before running anything.
   - Run our agent.
-  - Run the published reference harness with the same model, if a 3-question trial shows its cost per question is reasonable.
+  - Run the published reference harness with the same model, if a 3-question trial shows its cost per question is reasonable. **Cut** (D-038): it needs keys for a paid EDGAR API and a web search API. It was first on the list of cuts below.
   - Report the result as a reference, not a leaderboard score: the leaderboard uses a private test set.
 - Write up: README, DATA_AND_EVAL, ERROR_ANALYSIS for the agent's misses, and the decisions.
 
