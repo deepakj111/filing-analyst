@@ -1439,3 +1439,69 @@ Raw accuracy is the headline. Since only misses were checked, the adjustment fav
 - The product must not show an empty answer. The rule from D-037 (a final answer under 25 characters is no answer) is for step 7, and so is a larger output limit for the critic.
 - Price questions need a price source. Without one the agent can at best score their filing parts.
 - The leaderboard's figures are accuracy on a private set, with a different grader and with tools for prices and web search, so this score is not placed next to them.
+
+---
+
+## D-039 The product surface: an API over the frozen agent, served from the cache
+
+**Context.** Step 7 of the roadmap: the API, the pages, a replay demo, a load test and the README, with no model calls. The agent is frozen (D-037). **This entry is written before the code.**
+
+**One system.** The API runs the final agent of D-037: the orchestrator, the verifier, the critic, `gemini-3.8-flash`, `xbrl_facts`, `search_filing` and the calculator, 6 steps. The eval runner and the API build it with the same function, so the service cannot drift from what was tested.
+- The v2 pipeline is no longer served. On the analyst test it scored 0.934 against the agent's 0.995, and the orchestrator already gives a question about one company to a single agent. Its API replay checks (`evals/results/api/replay_fb_*`) stay as v2 results; tag `v2.0` reproduces them.
+
+**Endpoints.**
+- `POST /ask` takes a question.
+- `POST /compare` takes tickers, a ratio and a fiscal year, and asks which company had the highest or lowest value.
+- `POST /screen` takes tickers, a ratio and two fiscal years, and asks which companies saw the ratio fall.
+- `GET /companies`, `GET /metrics` and `GET /examples` list what the service covers. `GET /health` reports the mode.
+
+`/compare` and `/screen` write their question with the same function the analyst set's builder uses, so a structured request with the set's companies and years is the evaluated question, word for word.
+
+**What every answer carries:**
+- the answer and a status: answered, declined (the filings don't support it), or no answer;
+- page citations, with the page text and a link to the filing on EDGAR;
+- XBRL fact citations;
+- the calculation steps, re-run from the trace by the calculator, which is deterministic;
+- the verifier's result: the figures it sent back during the run, and the figures of the final answer that nothing cited confirms, by the same check;
+- the critic's verdict;
+- steps, the reason the run stopped, tokens, the estimated cost and the recorded model time;
+- the trace.
+
+**No empty answer.** A final answer under 25 characters (the loop's `MIN_ANSWER_CHARS`) is returned with status "no answer", `answerable` false and a fixed message. This is the rule D-038 asked for. It applies to what the API returns. Eval rows and scores are unchanged.
+
+**The critic's output limit is not raised.** The limit is part of the cached request. Raising it would make every critic call a cache miss. The demo could then no longer serve the tested answers, and the service would run an agent no run has measured. The "no answer" status covers the case D-038 found: an empty answer the critic did not fix. A larger limit is the first change for a live version, measured against a rule written then.
+
+**Not built:**
+- **`/diff`**: change detection was cut for lack of mechanical gold (D-032).
+- **`/brief`**: no brief was ever evaluated, and this step makes no model calls. ROADMAP lists briefs among the first cuts.
+
+Both stay in PRODUCT.md, marked as not built.
+
+**Replay, and the check that the API is the evaluated system.**
+- In replay mode the API answers only from the response cache. The demo serves the 196 analyst test questions from the final run's namespace (`answers:analyst_test:agent_verify:r0`, which the final run shares with `agent_verify`, D-037).
+- **Pass condition, fixed now:** `api_replay` sends every test question through `POST /ask` in replay mode, and must reproduce the final run's answer text, cited pages and cited facts on all 196. A difference fails the check, and the API is fixed, not the expectation.
+- In live mode the same agent runs, its replies are cached under the API's own namespace, and at most `max_concurrency` questions run at a time.
+
+**Later in step 7, in their own changes:**
+- the pages (ask, compare, screen) with clickable citations and the trace;
+- a load test of the replay service, p50 and p95 at several concurrency levels, and `SCALING.md`;
+- the README rewrite and a recorded walkthrough.
+
+**Addendum (2026-12-07, before the API is built or checked): 8 test answers cannot be replayed.**
+- **How it was found.** To check that the shared agent setup changed nothing, the analyst test `final` run was replayed offline through the runner. 188 of 196 questions came back identical in answer, citations and every scored field. 8 failed on a cache miss, and they fail the same way on the code before this change.
+- **The cause.** Each of the 8 had a model turn that came back empty or cut off, and the cache did not store such turns. The cache was written for single answers, where asking again is the right remedy. The agent instead handles such a turn itself: an empty turn gets the forced final answer, and when a reply is cut off, the answer before it stands. The run's outcome depended on a reply the cache never stored.
+  - 7 are questions split by company (`analyst_peer_011`, `_013`, `_021`, `_026`, `analyst_screen_006`, `_009`, `_010`). In each, the combining agent's reply to the verifier gave no usable answer, so its first answer stood (`revised: false` in the trace). The reply was not stored, so it was empty or cut off. It used 1,725 to 3,929 output tokens, thinking included; three came within 200 of the 4,096 limit.
+  - In `analyst_screen_003`, the combining agent's fifth turn was empty.
+- **The fix, for future runs.** `LLM.chat`, which only the agent uses, now caches every turn, empty and cut-off ones included. The 8 replies were never stored, and they are not reconstructed: the demo serves the other 188 questions.
+- **The pass condition, amended before the check runs:**
+  - on the 188, `POST /ask` in replay mode must reproduce the answer text, cited pages and cited facts exactly;
+  - on the 8, it must return the replay-miss status (503), never a different answer.
+- **Other committed agent runs** may have the same gap wherever a turn was empty or cut off. Their results stand as computed live. Only their offline replay is affected.
+- **For a live version.** In 7 of the 26 split test questions, the combining agent's reply to the verifier was empty or cut off, so the verifier's flags changed nothing there. Like the critic's limit (D-038), a larger output limit is a change to measure against a rule written then. Here it is left as tested.
+
+**Result (2026-12-07).** The pass condition is met ([`replay_analyst_test_final.json`](../evals/results/api/replay_analyst_test_final.json) in-process, [`replay_analyst_test_final_http.json`](../evals/results/api/replay_analyst_test_final_http.json) against `uvicorn` over HTTP).
+- 188 of 196 questions are identical through `POST /ask` in answer text, cited pages and cited facts. The 8 above return 503.
+- Replayed, the median response takes about 170 ms, and startup about 2 s. These timings are from one machine.
+- The shared agent setup changed no eval row. Replayed offline through the runner, the 188 rows match the committed ones in every field, the trace included, except the tools' own wall time.
+- `/compare` and `/screen` write all 39 peer and screen questions of the analyst set word for word from their tickers, ratio and years. `GET /examples` gives each test question with the request body that asks it, and a test sends every one.
+- The Docker image now carries `evals/datasets`. It was not built here (no Docker on this machine), so `docker compose up` is untested after this change.

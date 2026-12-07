@@ -50,8 +50,8 @@ It does not give investment advice, price targets or forecasts. It reports what 
 | "Compare A, B and C on capex intensity over 3 years" | Peer comparison | One search can't cover 9 company-years | A plan that splits the question; one worker per company, run in parallel |
 | "Which of these 50 companies had falling gross margin?" | Screening | Text search can't scan 50 filings | `xbrl_facts`: SQL over XBRL facts |
 | "What's the net-debt/EBITDA trend?" | Calculations | Model arithmetic is unreliable, and analysts need to check it | `calculator`, with every step logged |
-| "What changed in risk factors since last year?" | Change detection | The answer is a difference between two long sections | `read_section` plus a section diff |
-| "Give me a one-page brief on X" | Research brief | Long output means more chances of an unsupported claim | A verifier that checks every figure against its source |
+| "What changed in risk factors since last year?" | Change detection (**not built**, D-032) | The answer is a difference between two long sections | `read_section` plus a section diff |
+| "Give me a one-page brief on X" | Research brief (**not built**, D-039) | Long output means more chances of an unsupported claim | A verifier that checks every figure against its source |
 | "Show me Q3 as soon as it lands" | New filings | Freshness | Incremental ingestion from EDGAR's filing feed |
 | Earnings season | Earnings releases | The release comes weeks before the 10-Q, and has no XBRL statements | `search_filing` over 8-K Exhibit 99.1 |
 
@@ -96,6 +96,10 @@ Agents don't replace retrieval. Retrieval becomes one of the agent's tools, and 
 - **Reading whole filings costs too much.** On FinanceBench dev, the whole filing as context scored 0.96 against 0.94 for retrieval: the same answers except one noisy question, at about 10x the generation cost ($10.67 vs $1.10 for 51 questions) and about twice the median latency (10.5 s vs 5.8 s). In an agent, a 3-company, 3-year comparison would read about nine filings, close to a million tokens per question.
 
 Whether this holds is measured, not assumed. On the analyst set, the agent runs with XBRL only, text search only, both, and whole-section reading in place of search (ROADMAP step 4).
+
+## What the service exposes
+
+The API runs the final agent of D-037, built by the same function as the eval runs (D-039). `POST /ask` takes any question. `POST /compare` (peer comparison) and `POST /screen` (screening) take tickers, a ratio and fiscal years, and write the question in the analyst set's wording. Each answer carries its status (answered, declined, or no answer), page and XBRL citations, calculations, the verifier's and the critic's results, cost and the trace. Change detection and research briefs have no endpoint: neither has an evaluated version.
 
 ## What it won't build, and why
 

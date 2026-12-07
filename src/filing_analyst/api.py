@@ -1,30 +1,34 @@
-"""HTTP API over the evaluated pipeline.
+"""HTTP API over the frozen final agent (D-037, D-039).
 
     uv run uvicorn filing_analyst.api:app --port 8000
 
-- POST /ask    {"question": "..."} -> the answer, whether the filings support
-               one, and each cited excerpt with its filing and page
-- GET  /health the corpus loaded, and whether the service is in replay mode
+- POST /ask      {"question": "..."}
+- POST /compare  {"tickers": [...], "ratio": "...", "fiscal_year": N, "highest": true}
+- POST /screen   {"tickers": [...], "ratio": "...", "from_year": N, "to_year": N + 1}
+- GET  /companies, /metrics, /examples: what the service covers
+- GET  /health   the mode and the corpus
 
-The service is stateless: no sessions, nothing stored about callers, and a
-read-only index loaded once at startup. Any number of instances can run
-behind a load balancer. It has no authentication; it is meant to run
-locally or behind a gateway that adds it.
+Every answer carries a status, its page and XBRL citations, the calculations, the
+verifier's result, the critic's verdict, the steps, tokens, an estimated cost and the trace.
+`/compare` and `/screen` write their question with the analyst set's own wording, so a
+request with the set's companies and years is the evaluated question.
+
+The agent is built by the same function the eval runner uses (`agent.final`), so the
+service runs the configuration that was tested. It covers the analyst set's companies:
+their XBRL facts and their 10-Ks for fiscal 2023 to 2026.
+
+The service is stateless: no sessions and nothing stored about callers. It has no
+authentication; it is meant to run locally or behind a gateway that adds it.
 
 Settings come from the environment (config.py):
-- FILING_ANALYST_API_SCOPE: the corpus, "all_docs" (FinanceBench) or "edgar"
-- FILING_ANALYST_API_OFFLINE: replay mode. Answers come only from the response
-  cache, so the demo runs with no cloud credentials, and a question never
-  asked before gets a 503.
-- FILING_ANALYST_API_NAMESPACE: the cache namespace for answers. Pointing it at an
-  eval run's namespace (e.g. answers:fb_dev_arms:rag_w4000_abbrev:r0) replays
-  that run's answers, since the API builds the same prompts. Only the main
-  setting replays: the API doesn't take an arm run's options.
+- FILING_ANALYST_API_OFFLINE: replay mode. Answers come only from the response cache, so
+  the demo runs with no cloud credentials, and a question never asked before gets a 503.
+- FILING_ANALYST_API_NAMESPACE: the cache namespace for the agent's turns. The analyst
+  test run's namespace (`answers:analyst_test:agent_verify:r0`) replays its answers.
 
-Live requests reach Vertex AI at most `max_concurrency` at a time per
-process, the same cap the eval runs use (D-028); a request that can't start
-within a minute gets a 503. Replay requests never call out, so they aren't capped.
-In live mode every answer is also written to the response cache.
+Live requests run at most `max_concurrency` questions at a time per process; a request
+that can't start within a minute gets a 503. Replay requests never call out, so they
+aren't capped. In live mode every turn is also written to the response cache.
 """
 
 from __future__ import annotations
@@ -33,20 +37,45 @@ import logging
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Any, Literal
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException
 from google.genai import errors
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
+from filing_analyst.agent.final import FINAL, run_setup
+from filing_analyst.agent.loop import MIN_ANSWER_CHARS, AgentResult
+from filing_analyst.agent.orchestrator import MAX_COMPANIES
+from filing_analyst.agent.toolset import Tool, toolset
 from filing_analyst.cache import ResponseCache
 from filing_analyst.config import get_settings
+from filing_analyst.datasets import analyst_corpus, analyst_filings, analyst_set
+from filing_analyst.datasets.analyst_questions import RATIOS, peer_question, screen_question
+from filing_analyst.evals.answers import ContextBuilder, estimate_cost, verifier
+from filing_analyst.evals.faithfulness import check_row, fact_values
 from filing_analyst.llm import LLM, CacheMissError
-from filing_analyst.pipeline import Pipeline, Retriever
+from filing_analyst.tools import calc, edgar
 
 logger = logging.getLogger("filing_analyst.api")
+
+NO_ANSWER = (
+    "No answer: the agent did not reach one within its limits. Try a narrower question, "
+    "for example one company or one fiscal year."
+)
+
+# Test questions whose live run had a model turn the cache did not store, so replay
+# cannot serve them (D-039). The replay check confirms these are exactly the misses.
+UNREPLAYABLE = frozenset({
+    "analyst_peer_011", "analyst_peer_013", "analyst_peer_021", "analyst_peer_026",
+    "analyst_screen_003", "analyst_screen_006", "analyst_screen_009", "analyst_screen_010",
+})  # fmt: skip
+
+Ratio = Literal[tuple(RATIOS)]  # type: ignore[valid-type]
+Ticker = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, min_length=1,
+                                          max_length=10)]  # fmt: skip
 
 
 class AskRequest(BaseModel):
@@ -54,53 +83,172 @@ class AskRequest(BaseModel):
                                                max_length=1000)]  # fmt: skip
 
 
-class Citation(BaseModel):
-    excerpt: int = Field(description="the excerpt number the answer cites")
-    doc_name: str
+class CompareRequest(BaseModel):
+    tickers: list[Ticker] = Field(min_length=2, max_length=MAX_COMPANIES)
+    ratio: Ratio  # type: ignore[valid-type]
+    fiscal_year: int = Field(ge=2000, le=2100, description="the companies' own fiscal-year labels")
+    highest: bool = Field(True, description="false asks which had the lowest value")
+
+
+class ScreenRequest(BaseModel):
+    tickers: list[Ticker] = Field(min_length=2, max_length=20)
+    ratio: Ratio  # type: ignore[valid-type]
+    from_year: int = Field(ge=2000, le=2100)
+    to_year: int = Field(ge=2000, le=2100)
+
+    @model_validator(mode="after")
+    def years_in_order(self) -> ScreenRequest:
+        if self.to_year <= self.from_year:
+            raise ValueError("to_year must be after from_year")
+        return self
+
+
+class PageCitation(BaseModel):
+    filing: str
     company: str
-    page: int = Field(description="1-based page in the filing")
-    text: str
+    page: int = Field(description="1-based page in the filing as parsed")
+    url: str | None = Field(description="the filing's index page on EDGAR")
+    text: str = Field(description="the page's text; empty for a filing outside the corpus")
 
 
-class AskResponse(BaseModel):
+class FactCitation(BaseModel):
+    filing: str
+    fact: str = Field(description="the XBRL concept, fiscal year and accession, as cited")
+
+
+class Calculation(BaseModel):
+    expression: str
+    inputs: dict[str, float]
+    result: float | None
+    steps: list[str]
+    error: str | None = None
+    worker: str | None = Field(None, description="the company a worker researched")
+
+
+class VerifierResult(BaseModel):
+    figures: int = Field(description="figures the final answer states")
+    unconfirmed: list[str] = Field(description="figures nothing the answer cites confirms")
+    sent_back: list[str] = Field(description="figures the verifier returned during the run")
+
+
+class CriticResult(BaseModel):
+    verdict: str | None
+    revised: bool
+    problem: str
+
+
+class Usage(BaseModel):
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float = Field(description="an estimate from list prices")
+    model_seconds: float = Field(description="the model's recorded time; in replay, the live run's")
+
+
+class AnswerResponse(BaseModel):
+    question: str
+    status: Literal["answered", "declined", "no_answer"]
     answer: str
-    answerable: bool = Field(description="false when the filings don't support an answer")
-    parse_failed: bool = Field(
-        description="the model's reply wasn't the expected JSON; `answer` is its raw text"
-    )
-    citations: list[Citation]
-    filings_searched: list[str] | None = Field(description="null when routing kept every filing")
-    excerpts: int
-    context_words: int
+    answerable: bool
+    parse_failed: bool
+    companies: list[str] = Field(description="the companies the orchestrator split it by")
+    citations: list[PageCitation]
+    facts: list[FactCitation]
+    calculations: list[Calculation]
+    verifier: VerifierResult
+    critic: CriticResult | None
+    steps: int
+    tool_calls: int
+    stopped: str
+    usage: Usage
     model: str
-    timings_ms: dict[str, float]
+    replay: bool
+    trace: list[dict[str, Any]]
+
+
+class Company(BaseModel):
+    ticker: str
+    name: str
+    sector: str
+    peer_group: str
+
+
+class Metric(BaseModel):
+    key: str
+    label: str
+    unit: str
+
+
+class Example(BaseModel):
+    id: str
+    type: str
+    question: str
+    endpoint: Literal["/ask", "/compare", "/screen"]
+    request: dict[str, Any] = Field(description="the body that asks this question there")
 
 
 class Health(BaseModel):
     status: str
-    scope: str
-    filings: int
-    chunks: int
     replay: bool
+    namespace: str
+    companies: int
+    filings: int
+
+
+@dataclass
+class Service:
+    gen_llm: LLM
+    contexts: ContextBuilder
+    tools: list[Tool]
+    model: str
+
+    def run(self, question: str) -> AgentResult:
+        return run_setup(FINAL, self.gen_llm, question, self.tools, verifier(self.contexts))
 
 
 @lru_cache(maxsize=1)
-def get_pipeline() -> Pipeline:
+def get_service() -> Service:
     s = get_settings()
     cache = ResponseCache(s.cache_path)
     embed_llm = LLM(cache=cache, namespace="embeddings", offline=s.api_offline)
     gen_llm = LLM(cache=cache, namespace=s.api_namespace, offline=s.api_offline)
-    # build=False: a missing index is an error, never a full-corpus embedding job.
-    return Pipeline(Retriever(embed_llm, s.api_scope, build=False), gen_llm)
+    return Service(
+        gen_llm=gen_llm,
+        contexts=ContextBuilder(embed_llm, "analyst"),
+        tools=toolset(FINAL.tools, embed_llm),
+        model=FINAL.model or s.generation_model,
+    )
 
 
-PipelineDep = Annotated[Pipeline, Depends(get_pipeline)]
+ServiceDep = Annotated[Service, Depends(get_service)]
 LIVE_SLOT_WAIT_S = 60.0
 
 
 @lru_cache(maxsize=1)
 def live_slots() -> threading.BoundedSemaphore:
     return threading.BoundedSemaphore(get_settings().max_concurrency)
+
+
+@lru_cache(maxsize=1)
+def companies() -> dict[str, Company]:
+    return {
+        c.ticker: Company(ticker=c.ticker, name=c.name, sector=c.sector, peer_group=c.peer_group)
+        for c in analyst_filings.companies()
+    }
+
+
+@lru_cache(maxsize=1)
+def filing_urls() -> dict[str, str]:
+    """Each corpus filing's index page on EDGAR, which lists its documents. The index URL
+    follows from the CIK and accession alone, so no request is needed to build it."""
+    cik = {c.ticker: c.cik for c in analyst_filings.companies()}
+    out = {}
+    for doc in analyst_corpus.documents():
+        ticker = doc.doc_name.split("_")[0]
+        if ticker in cik:
+            out[doc.doc_name] = edgar.archive_url(
+                cik[ticker], doc.accession, f"{doc.accession}-index.htm"
+            )
+    return out
 
 
 def configure_logging() -> None:
@@ -116,32 +264,118 @@ def configure_logging() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     configure_logging()
-    get_pipeline().retriever.load()  # fail at startup, not on the first request
+    get_service()
+    filing_urls()  # fail at startup, not on the first request, if the corpus is missing
     yield
 
 
-app = FastAPI(title="filing-analyst", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="filing-analyst", version="0.3.0", lifespan=lifespan)
 
 
-@app.get("/health")
-def health(pipeline: PipelineDep) -> Health:
-    index, _ = pipeline.retriever.load()
-    return Health(
-        status="ok",
-        scope=pipeline.retriever.scope,
-        filings=len(index.doc_names),
-        chunks=len(index.chunks),
-        replay=pipeline.gen_llm.offline,
+def status_of(text: str, answerable: bool) -> Literal["answered", "declined", "no_answer"]:
+    """An answer under MIN_ANSWER_CHARS is no answer (D-039): the API never shows an empty one."""
+    if len(text.strip()) < MIN_ANSWER_CHARS:
+        return "no_answer"
+    return "answered" if answerable else "declined"
+
+
+def calculations(trace: list[dict[str, Any]]) -> list[Calculation]:
+    """The calculator calls of the run, re-run (the calculator is deterministic)."""
+    out = []
+    for t in trace:
+        if t.get("tool") != "calculator":
+            continue
+        args = t.get("args") or {}
+        expression = str(args.get("expression", ""))
+        raw = args.get("inputs") or {}
+        inputs = {str(k): v for k, v in raw.items() if isinstance(v, (int, float))}
+        try:
+            r = calc.calculate(expression, inputs)
+            out.append(Calculation(expression=expression, inputs=inputs, result=r.get("result"),
+                                   steps=r.get("steps", []), error=r.get("error"),
+                                   worker=t.get("worker")))  # fmt: skip
+        except Exception as exc:  # the model saw the same error during the run
+            out.append(Calculation(expression=expression, inputs=inputs, result=None, steps=[],
+                                   error=f"{type(exc).__name__}: {exc}"[:300],
+                                   worker=t.get("worker")))  # fmt: skip
+    return out
+
+
+def respond(service: Service, question: str, result: AgentResult) -> AnswerResponse:
+    answer = result.answer
+    status = status_of(answer.text, answer.answerable)
+    page_text = service.contexts.pages
+    urls = filing_urls()
+    names = service.contexts.companies
+
+    def text_of(doc: str, page: int) -> str:
+        try:
+            pages = page_text(doc)
+        except (KeyError, FileNotFoundError):  # a cited filing outside the corpus
+            return ""
+        return pages[page] if 0 <= page < len(pages) else ""
+
+    cited_pages = list(dict.fromkeys(answer.cited_pages))
+    stated, missing = check_row(
+        {"answer": answer.text, "cited_pages": cited_pages, "cited_facts": answer.cited_facts},
+        text_of,
+        fact_values,  # named here so tests can replace it: it reads the XBRL files under data/
+    )
+    sent_back = [f for t in result.trace if "worker" not in t for f in (t.get("verify") or [])]
+    critic = next((t for t in result.trace if "critic" in t), None)
+    naming = next((t for t in result.trace if t.get("step") == 0 and "companies" in t), None)
+    return AnswerResponse(
+        question=question,
+        status=status,
+        answer=answer.text if status != "no_answer" else NO_ANSWER,
+        answerable=answer.answerable and status != "no_answer",
+        parse_failed=answer.parse_failed,
+        companies=list(naming["companies"]) if naming else [],
+        citations=[
+            PageCitation(
+                filing=doc,
+                company=names.get(doc, ""),
+                page=page + 1,
+                url=urls.get(doc),
+                text=text_of(doc, page),
+            )
+            for doc, page in cited_pages
+        ],
+        facts=[FactCitation(filing=f, fact=fact) for f, fact in dict.fromkeys(answer.cited_facts)],
+        calculations=calculations(result.trace),
+        verifier=VerifierResult(
+            figures=len(stated), unconfirmed=[f.text for f in missing], sent_back=sent_back
+        ),
+        critic=None
+        if critic is None
+        else CriticResult(
+            verdict=critic.get("critic"),
+            revised=bool(critic.get("revised")),
+            problem=str(critic.get("problem") or ""),
+        ),
+        steps=result.steps,
+        tool_calls=result.tool_calls,
+        stopped=result.stopped,
+        usage=Usage(
+            input_tokens=answer.input_tokens,
+            output_tokens=answer.output_tokens,
+            cost_usd=round(
+                estimate_cost(service.model, answer.input_tokens, answer.output_tokens), 4
+            ),
+            model_seconds=answer.latency_s or 0.0,
+        ),
+        model=service.model,
+        replay=service.gen_llm.offline,
+        trace=result.trace,
     )
 
 
-@app.post("/ask")
-def ask(request: AskRequest, pipeline: PipelineDep) -> AskResponse:
-    live = not pipeline.gen_llm.offline
+def answer(service: Service, question: str) -> AnswerResponse:
+    live = not service.gen_llm.offline
     if live and not live_slots().acquire(timeout=LIVE_SLOT_WAIT_S):
         raise HTTPException(503, "busy: too many requests in progress; try again")
     try:
-        result = pipeline.ask(request.question)
+        result = service.run(question)
     except CacheMissError as exc:
         raise HTTPException(
             503, "replay mode: only questions already in the response cache can be answered"
@@ -158,32 +392,85 @@ def ask(request: AskRequest, pipeline: PipelineDep) -> AskResponse:
     finally:
         if live:
             live_slots().release()
-    answer = result.answer
-    excerpts = result.excerpts
-    citations = [
-        Citation(
-            excerpt=n,
-            doc_name=excerpts[n - 1].doc_name,
-            company=excerpts[n - 1].company,
-            page=excerpts[n - 1].page + 1,
-            text=excerpts[n - 1].text,
-        )
-        for n in answer.citations
-    ]
-    # Lengths and timings only: question text is not logged.
+    body = respond(service, question, result)
+    # Counts only: question text is not logged.
     logger.info(
-        "ask chars=%d excerpts=%d cited=%d answerable=%s retrieve_ms=%.0f generate_ms=%.0f",
-        len(request.question), len(excerpts), len(citations), answer.answerable,
-        result.timings_ms["retrieve"], result.timings_ms["generate"],
+        "answer chars=%d status=%s steps=%d citations=%d facts=%d unconfirmed=%d model_s=%.1f",
+        len(question), body.status, body.steps, len(body.citations), len(body.facts),
+        len(body.verifier.unconfirmed), body.usage.model_seconds,
     )  # fmt: skip
-    return AskResponse(
-        answer=answer.text,
-        answerable=answer.answerable,
-        parse_failed=answer.parse_failed,
-        citations=citations,
-        filings_searched=sorted(result.filings) if result.filings is not None else None,
-        excerpts=len(excerpts),
-        context_words=sum(len(e.text.split()) for e in excerpts),
-        model=pipeline.model,
-        timings_ms=result.timings_ms,
+    return body
+
+
+def names_for(tickers: list[str]) -> list[str]:
+    known = companies()
+    unknown = [t for t in tickers if t not in known]
+    if unknown:
+        raise HTTPException(422, f"not in the corpus: {', '.join(unknown)}; see GET /companies")
+    if len(set(tickers)) != len(tickers):
+        raise HTTPException(422, "each ticker once")
+    return [known[t].name for t in tickers]
+
+
+@app.get("/health")
+def health(service: ServiceDep) -> Health:
+    return Health(
+        status="ok",
+        replay=service.gen_llm.offline,
+        namespace=service.gen_llm.namespace,
+        companies=len(companies()),
+        filings=len(filing_urls()),
     )
+
+
+@app.get("/companies")
+def list_companies() -> list[Company]:
+    return list(companies().values())
+
+
+@app.get("/metrics")
+def list_metrics() -> list[Metric]:
+    return [Metric(key=k, label=r.label, unit=r.unit) for k, r in RATIOS.items()]
+
+
+@app.get("/examples")
+def examples(service: ServiceDep) -> list[Example]:
+    """The analyst test questions; in replay mode, those the cache can serve."""
+    skip = UNREPLAYABLE if service.gen_llm.offline else frozenset()
+    return [example(q) for q in analyst_set.for_split("test") if q["id"] not in skip]
+
+
+def example(q: dict[str, Any]) -> Example:
+    """A test question, with the /compare or /screen body that asks it word for word."""
+    text, kind = q["question"], q["type"]
+    ratio = next((k for k, r in RATIOS.items() if r.label in text), None)
+    if kind == "peer" and ratio is not None:
+        body = {"tickers": q["tickers"], "ratio": ratio, "fiscal_year": q["fiscal_years"][0],
+                "highest": " had the highest " in text}  # fmt: skip
+        return Example(id=q["id"], type=kind, question=text, endpoint="/compare", request=body)
+    if kind == "screen" and ratio is not None:
+        y0, y1 = q["fiscal_years"]
+        body = {"tickers": q["tickers"], "ratio": ratio, "from_year": y0, "to_year": y1}
+        return Example(id=q["id"], type=kind, question=text, endpoint="/screen", request=body)
+    return Example(
+        id=q["id"], type=kind, question=text, endpoint="/ask", request={"question": text}
+    )
+
+
+@app.post("/ask")
+def ask(request: AskRequest, service: ServiceDep) -> AnswerResponse:
+    return answer(service, request.question)
+
+
+@app.post("/compare")
+def compare(request: CompareRequest, service: ServiceDep) -> AnswerResponse:
+    names = names_for(request.tickers)
+    return answer(service, peer_question(names, request.ratio, request.fiscal_year,
+                                         request.highest))  # fmt: skip
+
+
+@app.post("/screen")
+def screen(request: ScreenRequest, service: ServiceDep) -> AnswerResponse:
+    names = names_for(request.tickers)
+    return answer(service, screen_question(names, request.ratio, request.from_year,
+                                           request.to_year))  # fmt: skip

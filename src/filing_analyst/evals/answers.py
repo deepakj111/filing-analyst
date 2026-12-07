@@ -39,9 +39,8 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from filing_analyst.agent.critic import criticise
-from filing_analyst.agent.loop import AgentResult, run_agent
-from filing_analyst.agent.orchestrator import run_orchestrator
+from filing_analyst.agent.final import AgentSetup, run_setup
+from filing_analyst.agent.loop import AgentResult
 from filing_analyst.agent.toolset import toolset
 from filing_analyst.cache import ResponseCache
 from filing_analyst.config import get_settings
@@ -229,30 +228,14 @@ def evaluate_question(
     judge_model = judge_model or s.judge_model
     agent: AgentResult | None = None
     if run["context"] == "agent":
-        loop = run_orchestrator if run.get("orchestrate") else run_agent
-        check = verifier(contexts) if run.get("verify") else None
-        agent = loop(
-            gen_llm,
-            q.question,
-            toolset(
-                run["tools"],
-                contexts.llm,
-                "financebench" if contexts.dataset == "financebench" else "analyst",
-            ),
-            model=run.get("model", s.generation_model),
-            step_limit=int(run.get("step_limit", 12)),
-            thinking_budget=run.get("thinking_budget"),
-            check=check,
+        setup = AgentSetup.from_run(run)
+        tools = toolset(
+            setup.tools,
+            contexts.llm,
+            "financebench" if contexts.dataset == "financebench" else "analyst",
         )
-        if run.get("critic"):
-            agent = criticise(
-                gen_llm,
-                q.question,
-                agent,
-                model=run.get("model", s.generation_model),
-                thinking_budget=run.get("thinking_budget"),
-                check=check,
-            )
+        check = verifier(contexts) if setup.verify else None
+        agent = run_setup(setup, gen_llm, q.question, tools, check)
         excerpts, answer = agent.excerpts, agent.answer
     else:
         excerpts = contexts.build(q, run)

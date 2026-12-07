@@ -3,8 +3,9 @@
 #   docker compose up --build          # replay mode: no cloud credentials needed
 #   open http://localhost:8501
 #
-# Replay mode answers from the response cache only, here the dev answers the
-# eval produced (FILING_ANALYST_API_NAMESPACE), so the example questions work offline.
+# Replay mode answers from the response cache only, here the final agent's run on
+# the analyst test split (FILING_ANALYST_API_NAMESPACE), so its questions work offline:
+# every one the pages list as an evaluated question (D-039).
 # For live answers from Vertex AI, add the override file, which mounts your
 # gcloud application-default credentials:
 #
@@ -18,9 +19,8 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      FILING_ANALYST_API_SCOPE: ${FILING_ANALYST_API_SCOPE:-all_docs}
       FILING_ANALYST_API_OFFLINE: "true"
-      FILING_ANALYST_API_NAMESPACE: ${FILING_ANALYST_API_NAMESPACE:-answers:fb_dev_arms:rag_w4000_abbrev:r0}
+      FILING_ANALYST_API_NAMESPACE: ${FILING_ANALYST_API_NAMESPACE:-answers:analyst_test:agent_verify:r0}
     volumes:
       - ./data:/app/data  # read-write: the response cache is a SQLite file
     healthcheck:
@@ -28,7 +28,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
-      start_period: 90s  # loading the 358-filing index took 18.8 s locally (D-027)
+      start_period: 30s  # startup lists the corpus's filings: 2.3 s locally (D-039)
 
   ui:
     image: filing-analyst:local

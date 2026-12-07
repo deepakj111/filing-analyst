@@ -329,7 +329,11 @@ class LLM:
             finish_reason=_finish_reason(response),
             latency_s=latency_s,
         )
-        if self._cache is not None and (text or calls) and result.finish_reason in ("", "STOP"):
+        # Every turn is cached, an empty or cut-off one too: the agent handles those
+        # itself (a forced retry, or the answer before stands), so a run replays exactly
+        # only if they are recorded. Until 2026-12-07 they were not, so 8 of the 196
+        # analyst test answers cannot be replayed (D-039).
+        if self._cache is not None:
             self._cache.put(
                 key, self.namespace, {k: v for k, v in result.__dict__.items() if k != "cached"}
             )

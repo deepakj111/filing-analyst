@@ -52,11 +52,10 @@ class Settings(BaseSettings):
     # its sockets open and silent. Generous, since long-context calls are slow.
     request_timeout_s: int = 300
 
-    # The API (api.py). `api_scope` picks the corpus: "all_docs" (FinanceBench's 358
-    # filings) or "edgar". With `api_offline`, answers come only from the response
-    # cache, so a demo runs without cloud credentials; `api_namespace` names the cache
-    # namespace answers are read from and written to.
-    api_scope: str = "all_docs"
+    # The API (api.py), which runs the final agent over the analyst corpus. With
+    # `api_offline`, answers come only from the response cache, so a demo runs without
+    # cloud credentials; `api_namespace` names the cache namespace the agent's turns are
+    # read from and written to.
     api_offline: bool = False
     api_namespace: str = "api"
 

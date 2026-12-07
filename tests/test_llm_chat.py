@@ -88,11 +88,20 @@ def test_history_is_sent_with_calls_and_results_in_order(tmp_path: Path) -> None
     assert [d.name for d in config.tools[0].function_declarations] == ["final_answer"]
 
 
-def test_a_cut_off_turn_is_not_cached(tmp_path: Path) -> None:
+def test_a_cut_off_turn_is_cached_so_the_run_replays(tmp_path: Path) -> None:
     llm, models = make(tmp_path, [call_part("add", {})], finish="MAX_TOKENS")
-    llm.chat(MSGS, model="m", system="s", tools=TOOLS)
-    llm.chat(MSGS, model="m", system="s", tools=TOOLS)
-    assert len(models.calls) == 2
+    first = llm.chat(MSGS, model="m", system="s", tools=TOOLS)
+    again = llm.chat(MSGS, model="m", system="s", tools=TOOLS)
+    assert len(models.calls) == 1
+    assert again.cached and again.finish_reason == "MAX_TOKENS" == first.finish_reason
+
+
+def test_an_empty_turn_is_cached_so_the_run_replays(tmp_path: Path) -> None:
+    llm, models = make(tmp_path, [])
+    first = llm.chat(MSGS, model="m", system="s", tools=TOOLS)
+    again = llm.chat(MSGS, model="m", system="s", tools=TOOLS)
+    assert (first.text, first.calls) == ("", []) and again.cached
+    assert len(models.calls) == 1
 
 
 def test_offline_serves_only_the_cache(tmp_path: Path) -> None:

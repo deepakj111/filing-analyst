@@ -1,12 +1,15 @@
-"""The HTTP API: request validation, the response shape and error mapping.
+"""The HTTP API over the final agent: request validation, the response, and error mapping.
 
-The pipeline is the real one with a stub retriever and a fake model client,
-so answer parsing and citation mapping run as in production.
+The agent is replaced by a fake service that returns a fixed `AgentResult`, so what the
+API adds (status, citations, calculations, the verifier's check, the question wording
+of /compare and /screen) runs as in production.
 """
 
 from __future__ import annotations
 
 import json
+import tomllib
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -16,153 +19,226 @@ from fastapi.testclient import TestClient
 from google.genai import errors
 
 from filing_analyst import api
-from filing_analyst.generate.answer import Excerpt
-from filing_analyst.llm import LLM, CacheMissError
-from filing_analyst.pipeline import Pipeline, Retrieval
+from filing_analyst.agent.final import FINAL, AgentSetup
+from filing_analyst.agent.loop import AgentResult
+from filing_analyst.generate.answer import Answer
+from filing_analyst.llm import CacheMissError
 
-EXCERPTS = [
-    Excerpt("3M_2018_10K", "3M", 59, "Purchases of property, plant and equipment (1,577)"),
-    Excerpt("3M_2018_10K", "3M", 60, "Dividends paid (3,193)"),
+DOC = "WMT_FY2026_10K"
+NUMERIC = [
+    json.loads(x) for x in Path("evals/datasets/analyst_numeric.jsonl").read_text().splitlines()
 ]
+PAGES = {DOC: ["cover", "Payments for property and equipment (26,617) (23,783)"]}
+URL = "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/x-index.htm"
+TEXT = "Walmart's fiscal 2026 capital expenditures were $26,617 million, up from $23,783 million."
+TRACE: list[dict[str, Any]] = [
+    {"step": 0, "companies": ["Walmart"], "input_tokens": 10, "output_tokens": 2},
+    {"step": 1, "tool": "calculator", "args": {"expression": "a - b",
+     "inputs": {"a": 26617, "b": 23783}}, "result_chars": 90, "error": False},
+    {"step": 2, "calls": ["final_answer"], "input_tokens": 100, "output_tokens": 50},
+    {"step": 2, "verify": ["$9 million"], "revised": True},
+    {"critic": "ok", "problem": "", "revised": False},
+]  # fmt: skip
 
 
-class StubRetriever:
-    scope = "all_docs"
-
-    def __init__(self, error: Exception | None = None) -> None:
-        self.error = error
-        self.questions: list[tuple[str, str | None]] = []
-
-    def load(self) -> tuple[Any, Any]:
-        return SimpleNamespace(doc_names=["3M_2018_10K"], chunks=[1, 2, 3]), None
-
-    def retrieve(self, question: str, word_budget: int, query: str | None = None) -> Retrieval:
-        if self.error:
-            raise self.error
-        self.questions.append((question, query))
-        return Retrieval(EXCERPTS, {"3M_2018_10K", "3M_2017_10K"})
+def result(text: str = TEXT, answerable: bool = True, **kw: Any) -> AgentResult:
+    answer = Answer(text, answerable, [], cited_pages=[(DOC, 1), (DOC, 1)],
+                    cited_facts=[(DOC, "PaymentsToAcquirePropertyPlantAndEquipment, FY2026")],
+                    input_tokens=1_000_000, output_tokens=100_000, latency_s=12.5,
+                    **kw)  # fmt: skip
+    return AgentResult(answer, [], TRACE, steps=3, tool_calls=1, stopped="answered", flagged=1)
 
 
-class FakeModels:
-    def __init__(self, reply: dict[str, Any] | Exception) -> None:
-        self.reply = reply
+class FakeService:
+    def __init__(self, outcome: AgentResult | Exception, offline: bool = True) -> None:
+        self.outcome = outcome
+        self.asked: list[str] = []
+        self.model = "gemini-3.8-flash"
+        self.gen_llm = SimpleNamespace(offline=offline, namespace="answers:test")
+        self.contexts = SimpleNamespace(pages=lambda doc: PAGES[doc], companies={DOC: "Walmart"})
 
-    def generate_content(self, *, model: str, contents: str, config: Any) -> Any:
-        if isinstance(self.reply, Exception):
-            raise self.reply
-        usage = SimpleNamespace(
-            prompt_token_count=10, candidates_token_count=5, thoughts_token_count=0
-        )
-        return SimpleNamespace(text=json.dumps(self.reply), usage_metadata=usage)
-
-
-def client(
-    reply: dict[str, Any] | Exception, retriever: StubRetriever | None = None, **kw: Any
-) -> TestClient:
-    llm = LLM(client=SimpleNamespace(models=FakeModels(reply)), max_retries=0)
-    pipeline = Pipeline(retriever or StubRetriever(), llm, model="gen", **kw)  # type: ignore[arg-type]
-    api.app.dependency_overrides[api.get_pipeline] = lambda: pipeline
-    return TestClient(api.app)  # not entered as a context: no startup index load
+    def run(self, question: str) -> AgentResult:
+        self.asked.append(question)
+        if isinstance(self.outcome, Exception):
+            raise self.outcome
+        return self.outcome
 
 
 @pytest.fixture(autouse=True)
-def _reset() -> Any:
+def _corpus(monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(api, "filing_urls", lambda: {DOC: URL})
+    # The XBRL files under data/ are not in the repo, so CI has none; no cited fact confirms.
+    monkeypatch.setattr(api, "fact_values", lambda filing, text: [])
     yield
     api.app.dependency_overrides.clear()
 
 
-def test_ask_returns_the_answer_with_cited_pages() -> None:
-    c = client({"answer": "Capex was $1,577 million [1].", "citations": [1, 9], "answerable": True})
-    r = c.post("/ask", json={"question": "What was 3M's FY2018 capex?"})
+def client(
+    outcome: AgentResult | Exception, offline: bool = True
+) -> tuple[TestClient, FakeService]:
+    service = FakeService(outcome, offline)
+    api.app.dependency_overrides[api.get_service] = lambda: service
+    return TestClient(api.app), service  # not entered as a context: no startup corpus load
+
+
+def test_ask_returns_the_answer_with_its_sources_steps_and_cost() -> None:
+    c, service = client(result())
+    r = c.post("/ask", json={"question": "  What was Walmart's FY2026 capex?  "})
     assert r.status_code == 200
     body = r.json()
-    assert body["answer"] == "Capex was $1,577 million [1]."
-    assert body["citations"] == [  # excerpt 9 doesn't exist and is dropped
-        {"excerpt": 1, "doc_name": "3M_2018_10K", "company": "3M", "page": 60,
-         "text": "Purchases of property, plant and equipment (1,577)"}
-    ]  # fmt: skip
-    assert body["filings_searched"] == ["3M_2017_10K", "3M_2018_10K"]
-    assert (body["excerpts"], body["context_words"], body["model"]) == (2, 10, "gen")
-    assert set(body["timings_ms"]) == {"retrieve", "generate"}
+    assert service.asked == ["What was Walmart's FY2026 capex?"]
+    assert (body["status"], body["answer"], body["answerable"]) == ("answered", TEXT, True)
+    assert body["companies"] == ["Walmart"]
+    assert body["citations"] == [  # cited twice, listed once; pages are 1-based
+        {"filing": DOC, "company": "Walmart", "page": 2, "url": URL, "text": PAGES[DOC][1]}
+    ]
+    assert body["facts"] == [
+        {"filing": DOC, "fact": "PaymentsToAcquirePropertyPlantAndEquipment, FY2026"}
+    ]
+    calc = body["calculations"][0]
+    assert (calc["result"], calc["error"], calc["inputs"]) == (2834, None, {"a": 26617, "b": 23783})
+    assert body["verifier"] == {"figures": 2, "unconfirmed": [], "sent_back": ["$9 million"]}
+    assert body["critic"] == {"verdict": "ok", "revised": False, "problem": ""}
+    assert body["usage"]["cost_usd"] > 0 and body["usage"]["model_seconds"] == 12.5
+    assert (body["steps"], body["stopped"], body["replay"]) == (3, "answered", True)
+    assert body["trace"] == json.loads(json.dumps(TRACE))
 
 
-def test_a_decline_is_a_normal_answer() -> None:
-    c = client({"answer": "The excerpts don't say.", "citations": [], "answerable": False})
-    body = c.post("/ask", json={"question": "What was 3M's FY2031 capex?"}).json()
-    assert body["answerable"] is False and body["citations"] == []
+def test_a_figure_no_cited_page_holds_is_reported_unconfirmed() -> None:
+    c, _ = client(result(TEXT + " Its capex was $30,000 million in fiscal 2027."))
+    body = c.post("/ask", json={"question": "Walmart capex?"}).json()
+    assert body["verifier"]["unconfirmed"] == ["$30,000 million"]
 
 
-def test_the_api_applies_the_pipeline_options() -> None:
-    retriever = StubRetriever()
-    c = client({"answer": "x", "citations": [], "answerable": True}, retriever,
-               expand_abbreviations=True)  # fmt: skip
-    c.post("/ask", json={"question": "What was COGS?"})
-    assert retriever.questions == [("What was COGS?", "What was COGS (cost of goods sold)?")]
+@pytest.mark.parametrize("text", ["", "   ", "dummy", "N/A: not found."])
+def test_an_answer_under_25_characters_is_no_answer(text: str) -> None:
+    c, _ = client(result(text))
+    body = c.post("/ask", json={"question": "Walmart capex?"}).json()
+    assert (body["status"], body["answer"], body["answerable"]) == (
+        "no_answer",
+        api.NO_ANSWER,
+        False,
+    )
+
+
+def test_a_decline_is_reported_as_declined() -> None:
+    c, _ = client(result("The filings do not report Walmart's capex for fiscal 2031.", False))
+    body = c.post("/ask", json={"question": "Walmart capex in fiscal 2031?"}).json()
+    assert (body["status"], body["answerable"]) == ("declined", False)
+
+
+def test_compare_asks_the_analyst_sets_peer_question_word_for_word() -> None:
+    first_peer = next(q for q in NUMERIC if q["type"] == "peer")
+    ratio = next(k for k, r in api.RATIOS.items() if r.label in first_peer["question"])
+    c, service = client(result())
+    r = c.post("/compare", json={
+        "tickers": [t.lower() for t in first_peer["tickers"]], "ratio": ratio,
+        "fiscal_year": first_peer["fiscal_years"][0],
+        "highest": "highest" in first_peer["question"],
+    })  # fmt: skip
+    assert r.status_code == 200
+    assert service.asked == [first_peer["question"]] == [r.json()["question"]]
+
+
+def test_screen_asks_the_analyst_sets_screen_question_word_for_word() -> None:
+    first = next(q for q in NUMERIC if q["type"] == "screen")
+    ratio = next(k for k, r in api.RATIOS.items() if r.label in first["question"])
+    c, service = client(result())
+    y0, y1 = first["fiscal_years"]
+    r = c.post("/screen", json={"tickers": first["tickers"], "ratio": ratio,
+                                "from_year": y0, "to_year": y1})  # fmt: skip
+    assert r.status_code == 200 and service.asked == [first["question"]]
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("/compare", {"tickers": ["WMT", "ZZZZ"], "ratio": "net_margin", "fiscal_year": 2024}),
+        ("/compare", {"tickers": ["WMT", "WMT"], "ratio": "net_margin", "fiscal_year": 2024}),
+        ("/compare", {"tickers": ["WMT"], "ratio": "net_margin", "fiscal_year": 2024}),
+        ("/compare", {"tickers": ["WMT", "TGT"], "ratio": "p_e", "fiscal_year": 2024}),
+        ("/screen", {"tickers": ["WMT", "TGT"], "ratio": "net_margin", "from_year": 2025,
+                     "to_year": 2024}),
+    ],
+)  # fmt: skip
+def test_structured_requests_are_validated(path: str, body: dict[str, Any]) -> None:
+    c, service = client(result())
+    assert c.post(path, json=body).status_code == 422
+    assert service.asked == []
 
 
 @pytest.mark.parametrize("question", ["", "ab", "   ", "  a  ", "x" * 1001])
 def test_questions_are_validated(question: str) -> None:
-    c = client({"answer": "x", "citations": [], "answerable": True})
+    c, _ = client(result())
     assert c.post("/ask", json={"question": question}).status_code == 422
     assert c.post("/ask", json={}).status_code == 422
 
 
 def test_a_cache_miss_in_replay_mode_is_a_503() -> None:
-    c = client({"answer": "x", "citations": [], "answerable": True},
-               StubRetriever(CacheMissError("not cached")))  # fmt: skip
+    c, _ = client(CacheMissError("not cached"))
     r = c.post("/ask", json={"question": "Never asked before?"})
     assert r.status_code == 503 and "replay mode" in r.json()["detail"]
 
 
 def test_a_provider_error_is_a_502() -> None:
-    c = client(errors.APIError(400, {"error": {"message": "bad"}}))
-    r = c.post("/ask", json={"question": "What was 3M's FY2018 capex?"})
-    assert r.status_code == 502
+    c, _ = client(errors.APIError(400, {"error": {"message": "bad"}}), offline=False)
+    assert c.post("/ask", json={"question": "Walmart capex?"}).status_code == 502
 
 
 def test_a_provider_timeout_is_a_504_and_frees_its_slot() -> None:
-    c = client(httpx.ReadTimeout("slow"))
+    c, _ = client(httpx.ReadTimeout("slow"), offline=False)
     for _ in range(api.get_settings().max_concurrency + 1):  # a leaked slot would block
-        assert c.post("/ask", json={"question": "What was 3M's capex?"}).status_code == 504
+        assert c.post("/ask", json={"question": "Walmart capex?"}).status_code == 504
 
 
-def test_an_unparsed_reply_is_flagged() -> None:
-    llm = LLM(client=SimpleNamespace(models=SimpleNamespace(
-        generate_content=lambda **kw: SimpleNamespace(
-            text="not json [1]", usage_metadata=None)
-    )), max_retries=0)  # fmt: skip
-    pipeline = Pipeline(StubRetriever(), llm, model="gen")  # type: ignore[arg-type]
-    api.app.dependency_overrides[api.get_pipeline] = lambda: pipeline
-    body = TestClient(api.app).post("/ask", json={"question": "What was 3M's capex?"}).json()
-    assert body["parse_failed"] is True and body["answer"] == "not json [1]"
-    assert [c["excerpt"] for c in body["citations"]] == [1]
+def test_examples_in_replay_leave_out_the_unreplayable_questions() -> None:
+    c, _ = client(result())
+    replayed = {e["id"] for e in c.get("/examples").json()}
+    c, _ = client(result(), offline=False)
+    live = {e["id"] for e in c.get("/examples").json()}
+    assert len(live) == 196 and live - replayed == api.UNREPLAYABLE
 
 
-def test_health_reports_the_loaded_corpus() -> None:
-    c = client({"answer": "x", "citations": [], "answerable": True})
-    assert c.get("/health").json() == {
-        "status": "ok", "scope": "all_docs", "filings": 1, "chunks": 3, "replay": False,
-    }  # fmt: skip
+def test_each_example_body_asks_its_question_word_for_word() -> None:
+    c, service = client(result(), offline=False)
+    examples = c.get("/examples").json()
+    assert {e["endpoint"] for e in examples} == {"/ask", "/compare", "/screen"}
+    for e in examples:
+        assert c.post(e["endpoint"], json=e["request"]).status_code == 200
+    assert service.asked == [e["question"] for e in examples]
 
 
-def test_replay_check_compares_answer_pages_and_context() -> None:
-    from filing_analyst.evals.api_replay import compare
-
-    row = {"answer": "A", "cited_pages": [["3M_2018_10K", 59]], "context_words": 10}
-    body = {"answer": "A", "citations": [{"doc_name": "3M_2018_10K", "page": 60}],
-            "context_words": 10}  # fmt: skip
-    assert compare(row, body) == []
-    assert compare(row, {**body, "answer": "B", "context_words": 11}) == [
-        "answer", "context_words",
-    ]  # fmt: skip
-    off_by_one = {**body, "citations": [{"doc_name": "3M_2018_10K", "page": 59}]}
-    assert compare(row, off_by_one) == ["cited_pages"]
+def test_companies_and_metrics_list_what_the_service_covers() -> None:
+    c, _ = client(result())
+    tickers = [x["ticker"] for x in c.get("/companies").json()]
+    assert len(tickers) == 33 and "WMT" in tickers
+    assert {m["key"] for m in c.get("/metrics").json()} == set(api.RATIOS)
 
 
 def test_requests_are_logged_without_the_question(capsys: pytest.CaptureFixture[str]) -> None:
     api.configure_logging()
-    c = client({"answer": "x", "citations": [1], "answerable": True})
-    c.post("/ask", json={"question": "What was 3M's FY2018 capex?"})
+    c, _ = client(result())
+    c.post("/ask", json={"question": "What was Walmart's FY2026 capex?"})
     err = capsys.readouterr().err
-    assert "ask chars=27 excerpts=2 cited=1 answerable=True" in err
+    assert "answer chars=32 status=answered steps=3 citations=1 facts=1 unconfirmed=0" in err
     assert "capex" not in err
+
+
+def test_the_service_runs_the_frozen_final_agent() -> None:
+    spec = tomllib.loads(Path("evals/configs/analyst_test.toml").read_text())
+    final = next(r for r in spec["run"] if r["name"] == "final")
+    assert AgentSetup.from_run(final) == FINAL
+
+
+def test_replay_check_compares_answer_status_and_sources() -> None:
+    from filing_analyst.evals.api_replay import compare
+
+    row = {"answer": TEXT, "answerable_flag": True, "cited_pages": [[DOC, 1], [DOC, 1]],
+           "cited_facts": [[DOC, "F"]]}  # fmt: skip
+    body = {"status": "answered", "answer": TEXT, "citations": [{"filing": DOC, "page": 2}],
+            "facts": [{"filing": DOC, "fact": "F"}]}  # fmt: skip
+    assert compare(row, body) == []
+    assert compare(row, {**body, "answer": "B", "facts": []}) == ["answer", "facts"]
+    assert compare(row, {**body, "citations": [{"filing": DOC, "page": 1}]}) == ["pages"]
+    short = {**row, "answer": "dummy"}
+    assert compare(short, {**body, "status": "no_answer", "answer": api.NO_ANSWER}) == []
