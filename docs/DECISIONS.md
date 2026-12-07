@@ -1641,3 +1641,8 @@ Live, the model sets the pace, not the container.
   - in the metric: `fact_values` and `score_row` still raise, and a look-up that fails any other way still raises in the verifier.
 - The change is one function, `faithfulness.verifier_fact_values`, used by both call sites. The Finance Agent Benchmark's verifier (D-038) is left as it is: its look-up also scores the answer.
 - Not measured: the four-worker load test was not run again. Its 500s came from this path, but its stalls and dropped connections have another cause, still not found (D-040).
+
+**Follow-up: a time-out is recorded in the eval row (2026-12-07).** The eval runner's verifier (`answers.verifier`) is the same check as the API's, so a time-out in a future eval run would also send a figure back to the model. That answer row would then hold an answer shaped by a slow query, and nothing in the row would show it. **Written before the code.**
+- The runner's verifier lists each cited fact whose look-up timed out. When the list is not empty, the answer row gets `verifier_timeouts` with those facts. Otherwise the row has no such field, so no recorded row changes.
+- Nothing else changes: the check's result, the note to the model and the trace stay as they are.
+- Kept only if the D-039 replay check is unchanged (188 identical, 8 return 503) and a test gets `verifier_timeouts` in a row from a time-out in the agent loop.
