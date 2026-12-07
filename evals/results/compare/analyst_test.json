@@ -1,0 +1,197 @@
+{
+  "arm": "analyst_test",
+  "pairs": {
+    "analyst_test/rag_w4000:analyst_test/final": {
+      "paired": 195,
+      "unjudged_or_failed": 0,
+      "left_out": [
+        "analyst_screen_008"
+      ],
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9385,
+        "arm": 0.9949,
+        "diff": 0.0564,
+        "diff_ci95": [
+          0.0256,
+          0.0872
+        ],
+        "wins": 11,
+        "losses": 0,
+        "mcnemar_p": 0.001,
+        "win_ids": [
+          "analyst_peer_009",
+          "analyst_peer_014",
+          "analyst_peer_023",
+          "analyst_peer_025",
+          "analyst_peer_027",
+          "analyst_screen_003",
+          "analyst_screen_004",
+          "analyst_screen_005",
+          "analyst_screen_006",
+          "analyst_screen_009",
+          "analyst_screen_010"
+        ],
+        "loss_ids": []
+      },
+      "numeric_correct": {
+        "baseline": 0.8865,
+        "arm": 0.9007,
+        "diff": 0.0142,
+        "diff_ci95": [
+          -0.0284,
+          0.0567
+        ],
+        "wins": 6,
+        "losses": 4,
+        "mcnemar_p": 0.7539,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 141,
+          "wins": 6,
+          "losses": 4,
+          "win_ids": [
+            "analyst_false_premise_009",
+            "analyst_false_premise_012",
+            "analyst_ratio_029",
+            "analyst_ratio_063",
+            "analyst_single_014",
+            "analyst_trend_025"
+          ],
+          "loss_ids": [
+            "analyst_ratio_020",
+            "analyst_ratio_055",
+            "analyst_ratio_058",
+            "analyst_single_016"
+          ]
+        },
+        "missing": 54
+      }
+    },
+    "analyst_test/agent_verify:analyst_test/final": {
+      "paired": 195,
+      "unjudged_or_failed": 0,
+      "left_out": [
+        "analyst_screen_008"
+      ],
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9846,
+        "arm": 0.9949,
+        "diff": 0.0103,
+        "diff_ci95": [
+          0.0,
+          0.0256
+        ],
+        "wins": 2,
+        "losses": 0,
+        "mcnemar_p": 0.5,
+        "win_ids": [
+          "analyst_peer_023",
+          "analyst_peer_027"
+        ],
+        "loss_ids": []
+      },
+      "numeric_correct": {
+        "baseline": 0.9007,
+        "arm": 0.9007,
+        "diff": 0.0,
+        "diff_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins": 0,
+        "losses": 0,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 141,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "missing": 54
+      }
+    },
+    "analyst_test/oracle:analyst_test/final": {
+      "paired": 195,
+      "unjudged_or_failed": 0,
+      "left_out": [
+        "analyst_screen_008"
+      ],
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9795,
+        "arm": 0.9949,
+        "diff": 0.0154,
+        "diff_ci95": [
+          -0.0051,
+          0.041
+        ],
+        "wins": 4,
+        "losses": 1,
+        "mcnemar_p": 0.375,
+        "win_ids": [
+          "analyst_screen_003",
+          "analyst_screen_009",
+          "analyst_screen_010",
+          "analyst_single_018"
+        ],
+        "loss_ids": [
+          "analyst_ratio_053"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.9149,
+        "arm": 0.9007,
+        "diff": -0.0142,
+        "diff_ci95": [
+          -0.0567,
+          0.0213
+        ],
+        "wins": 3,
+        "losses": 5,
+        "mcnemar_p": 0.7266,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 141,
+          "wins": 3,
+          "losses": 5,
+          "win_ids": [
+            "analyst_false_premise_012",
+            "analyst_single_018",
+            "analyst_trend_025"
+          ],
+          "loss_ids": [
+            "analyst_ratio_020",
+            "analyst_ratio_055",
+            "analyst_ratio_058",
+            "analyst_release_004",
+            "analyst_single_016"
+          ]
+        },
+        "missing": 54
+      }
+    }
+  },
+  "decision": null
+}

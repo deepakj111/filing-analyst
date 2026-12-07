@@ -1303,3 +1303,76 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 - **What the check changed:** the revisions now cite what they add. On the revised answers, unconfirmed figures fell from 21 of 166 to 1 of 153. Two revisions were sent back, and both came back revised.
 - **Cost:** about the same as the unchecked critic: its input tokens per question are unchanged (84k on stress), plus two second calls in 211 questions.
 - **The runs replayed the orchestrator's cache;** only critic calls were new, since its prompt changed. The unchecked critic's run is removed from the configs, and its results stay on disk.
+
+---
+
+## D-037 The setup is frozen, and the analyst test split is run once
+
+**Context.** Step 5 ended with the verifier, the orchestrator and the critic kept, and the critic's revision checked by the verifier (D-036). The analyst test split (196 questions, split before any agent code existed, D-032) has not been run by any setting. **This section and [`analyst_test.toml`](../evals/configs/analyst_test.toml) are committed before the run.**
+
+**The frozen agent ("final").**
+- Tools `xbrl_facts`, `search_filing` and `calculator` (D-035), 6 steps per agent.
+- The orchestrator: one call names the companies, and with 2 to 12 of them, a worker per company and a combiner with the calculator (D-036).
+- The verifier on the final answer, then the critic, whose revision the verifier checks.
+- Generator `gemini-3.8-flash`, default thinking budget; judge `gemini-3.1-pro-preview`, `judge-v2`, named in the config.
+
+**Runs, in this order:**
+| Run | What it is | Why it is on test |
+|---|---|---|
+| `rag_w4000` | The v2 pipeline (D-034) | The baseline the agent has to beat |
+| `oracle` | The gold evidence pages | The ceiling for retrieval |
+| `agent_verify` | The single agent with the verifier | What the orchestrator and critic add, held out. It also bears on routing simple questions to the cheaper agent (step 7). |
+| `final` | The frozen agent | The headline |
+
+`final` replays `agent_verify`'s cache, as on dev, so questions it does not split differ from the single agent only by the critic.
+
+**What is reported (no setting changes after the run):**
+- Accuracy for each run with 95% bootstrap intervals, overall and by question type. Raw accuracy is the headline.
+- **Primary comparison:** `final` against `rag_w4000`, paired by id, with the paired interval and an exact McNemar test.
+- **Secondary:** `final` against `agent_verify` in the same way. The result for the questions the orchestrator split is given apart.
+- Faithfulness of cited figures for the agent runs; cost per 100 questions; median and p95 latency.
+- The exact numeric scorer, beside the judge.
+
+**Gold errors.** One known gold error is a test question (`analyst_screen_008`, D-034). Paired comparisons leave it out, and raw figures include it. New gold errors are looked for only among the misses, as on dev. They are listed and never edited, and they are left out only of a second figure marked as adjusted, since this check can only raise the score.
+
+**Failures.** A question that fails for an infrastructure reason (network, rate limit) is re-run from the same cache. Answers that were written are never re-generated.
+
+**Not in this run.** The 27 public Finance Agent Benchmark questions cover 41 companies, 5 of them in this corpus. They also need 8-K exhibits, merger documents, transcripts and stock prices, and are graded by a weighted rubric. The frozen agent would mostly decline them. They will be run after this test, as a separately labelled extension: the agent with EDGAR-wide filing tools and a rubric grader. They are reported as a reference, not as a test of this frozen setup.
+
+**How the run went (2026-12-06 to 12-07).**
+- **Paused once, deliberately,** after the baseline had finished and with about 15 oracle questions cached. The other runs were resumed with `--only`, so the baseline was not run again. The baseline records the freeze commit `ce69a50` and the single agent `c53edaa`, which differs from it only in the compare tool. The oracle and the final agent record `66a9949`, the commit of the pass that filled their failed questions: that pass overwrote the run's own commit (also `c53edaa`). It now keeps the run's commit and records its own beside it (`fill_git`).
+- **Five oracle questions failed in the judge, not the answer:** `gemini-3.1-pro-preview` spends part of its 1,024-token output budget thinking, and on five unanswerable questions its reply was cut off mid-JSON. A cut-off reply is never cached, so the judge now asks such a reply once more with 8,192 tokens. A reply that finished the first time keeps its cache key, so no verdict already given changes. Dev and stress never hit it.
+- **A network outage failed 66 of the final agent's questions** (DNS errors). They were re-run with a new `--fill-errors` mode, which re-runs only the failed questions from the same cache and keeps every written row as it was. A plain re-run would have re-asked any reply that was not cached, and so could have changed answers already written. The oracle's five were filled the same way. No run has a failed or unjudged question.
+- The latency of those 66 questions was measured after the outage, under the same limits.
+
+**Results (196 test questions, judged by `gemini-3.1-pro-preview`).** Cost is a high estimate from list prices and includes replayed calls. Latency is the recorded model time per question. Figures: [`compare/analyst_test.json`](../evals/results/compare/analyst_test.json), [`faithfulness/analyst_test.json`](../evals/results/faithfulness/analyst_test.json).
+
+| Setting | Correct (95% interval) | Declined | Exact numeric score | Figures confirmed | Cost per 100 | Latency p50 / p95 |
+|---|---|---|---|---|---|---|
+| v2 pipeline | 0.934 (0.898 to 0.969) | 0.056 | 0.89 | | $2 | 6 / 21 s |
+| Oracle (evidence pages given) | 0.980 (0.959 to 0.995) | 0.005 | 0.91 | 88.9% | $2 | 6 / 40 s |
+| Single agent with verifier | 0.985 (0.969 to 1.000) | 0.005 | 0.90 | 92.0% | $8 | 35 / 137 s |
+| **Final agent** | **0.995 (0.985 to 1.000)** | 0.000 | 0.90 | 90.2% | $16 | 46 / 173 s |
+
+- **Primary comparison, final against the v2 pipeline:** +5.6 points (paired interval +2.6 to +8.7), 11 wins and no losses, exact McNemar p = 0.001, on 195 questions (the known gold error left out). All 11 wins are peer and screen questions over several companies. The pipeline declined 11 of its 13 misses, which is how it fails on these.
+- **Secondary, final against the single agent:** 2 wins and no losses (p = 0.5). The interval includes no difference. Both wins are peer questions where the single agent reached its step limit and returned an empty answer or the placeholder "dummy". The orchestrator split them by company.
+- **The 26 questions the orchestrator split** carry the whole difference: the pipeline gets 14 of the 25 compared, the single agent 23, the final agent 25. On the other 170, the final agent and the single agent give the same verdicts. Those answers replay the single agent's, plus the critic.
+- **The critic revised 3 answers,** all screens. In two of them, the combiner had said a company's data was missing when the tool results held it (Starbucks, Chevron), the failure it fixed on stress.
+- **Faithfulness is a little lower for the final agent** (90.2% against 92.0%). Why was not examined, since no rule uses it on test; on stress it went the other way.
+- **Cost:** the final agent costs about 2 times the single agent and 8 times the pipeline per question. Its median latency is 46 s against 35 s.
+
+**Gold errors found among the misses.** Every setting but the oracle missed `analyst_ratio_053` (EOG's fiscal 2024 free cash flow), and the oracle was passed only for a hedge (below). The gold takes capital expenditures to be only *additions to oil and gas properties* ($5,353M). The cash flow statement also lists additions to other property, plant and equipment ($1,019M). So the gold answer, $6,790M, leaves out part of the capital spending, and the agents' $5,771M uses both lines. This is the defect found in dev, a concept that holds only part of the line a reader means. The finding is the author's reading of the filing; the gold is not edited. It is listed in [`analyst_gold_errors.json`](../evals/datasets/analyst_gold_errors.json) under `found_on_test`. Compare runs therefore still leave out only the error known before the run. The judge was also not consistent here: it passed the oracle's answer, which gave $6,790M as an alternative, and failed the final agent's, which did the same.
+
+| Adjusted (both gold-error questions left out, 194) | Correct |
+|---|---|
+| v2 pipeline | 183 (0.943) |
+| Oracle | 190 (0.979) |
+| Single agent with verifier | 192 (0.990) |
+| Final agent | 194 (1.000) |
+
+Raw accuracy is the headline. Since only misses were checked, the adjustment favours the settings that missed these questions; the oracle, which was judged correct on both, falls slightly (0.980 raw, 0.979 adjusted).
+
+**What this shows, and what it doesn't.**
+- On held-out questions, the agent beats the v2 pipeline, and the gain is where the design says it should be: questions that span several companies. On the 170 questions the orchestrator did not split, the agent and the pipeline give the same verdicts; the pipeline was already strong on single-filing questions (D-034).
+- **This set is near its ceiling for agents:** the single agent already scores 0.985. The test cannot separate the orchestrator and critic from a cheaper single agent, except on the 26 split questions. For routing (step 7), the evidence is: split questions gain from the orchestrator; on the rest, the single agent gives the same verdicts at about half the cost.
+- The questions are built from templates by the same code as dev and stress (D-032), so this is a held-out split of one distribution, not an outside benchmark. The Finance Agent Benchmark extension is the outside reference.

@@ -13,7 +13,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from filing_analyst.llm import LLM
+from filing_analyst.llm import LLM, CacheMissError, Completion
 
 Label = Literal["correct", "incorrect", "declined"]
 JUDGE_VERSION = "judge-v2"  # v2: precision rule for ratios and percentages
@@ -58,6 +58,10 @@ class Verdict:
     output_tokens: int
 
 
+JUDGE_MAX_TOKENS = 1024
+RETRY_MAX_TOKENS = 8192
+
+
 def build_prompt(question: str, gold: str, justification: str, candidate: str) -> str:
     return (
         f"Question:\n{question}\n\n"
@@ -70,14 +74,26 @@ def build_prompt(question: str, gold: str, justification: str, candidate: str) -
 def judge(
     llm: LLM, question: str, gold: str, justification: str, candidate: str, *, model: str
 ) -> Verdict:
-    completion = llm.generate(
-        build_prompt(question, gold, justification, candidate),
-        model=model,
-        system=SYSTEM,
-        temperature=0.0,
-        max_output_tokens=1024,
-        json_schema=SCHEMA,
-    )
+    def ask(max_output_tokens: int) -> Completion:
+        return llm.generate(
+            build_prompt(question, gold, justification, candidate),
+            model=model,
+            system=SYSTEM,
+            temperature=0.0,
+            max_output_tokens=max_output_tokens,
+            json_schema=SCHEMA,
+        )
+
+    # A thinking judge spends part of its output budget thinking, and on a hard case
+    # its reply can be cut off mid-JSON (5 unanswerable test questions, D-037). Such a
+    # reply is never cached, so it is asked once more with room to finish. A reply that
+    # finished the first time keeps its cache key, so no earlier verdict changes.
+    try:
+        completion = ask(JUDGE_MAX_TOKENS)
+    except CacheMissError:  # offline: a cut-off first reply was never cached
+        completion = ask(RETRY_MAX_TOKENS)
+    if completion.finish_reason not in ("", "STOP"):
+        completion = ask(RETRY_MAX_TOKENS)
     try:
         data = json.loads(completion.text)
         label = data["label"]

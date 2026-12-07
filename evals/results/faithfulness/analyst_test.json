@@ -1,0 +1,2360 @@
+{
+ "analyst_test/oracle": {
+  "answers": 190,
+  "cut_off_left_out": 6,
+  "answers_with_figures": 168,
+  "figures": 601,
+  "confirmed": 534,
+  "share": 0.8885,
+  "per_question": {
+   "analyst_false_premise_002": [
+    2,
+    3
+   ],
+   "analyst_false_premise_006": [
+    8,
+    8
+   ],
+   "analyst_false_premise_007": [
+    5,
+    5
+   ],
+   "analyst_false_premise_008": [
+    3,
+    3
+   ],
+   "analyst_false_premise_009": [
+    2,
+    3
+   ],
+   "analyst_false_premise_010": [
+    4,
+    5
+   ],
+   "analyst_false_premise_012": [
+    4,
+    5
+   ],
+   "analyst_false_premise_013": [
+    2,
+    3
+   ],
+   "analyst_false_premise_014": [
+    9,
+    10
+   ],
+   "analyst_false_premise_015": [
+    2,
+    3
+   ],
+   "analyst_false_premise_017": [
+    6,
+    6
+   ],
+   "analyst_narrative_001": [
+    0,
+    0
+   ],
+   "analyst_narrative_003": [
+    2,
+    2
+   ],
+   "analyst_narrative_004": [
+    4,
+    4
+   ],
+   "analyst_narrative_005": [
+    0,
+    0
+   ],
+   "analyst_narrative_006": [
+    0,
+    0
+   ],
+   "analyst_narrative_007": [
+    0,
+    0
+   ],
+   "analyst_narrative_009": [
+    0,
+    0
+   ],
+   "analyst_narrative_010": [
+    0,
+    0
+   ],
+   "analyst_narrative_012": [
+    1,
+    1
+   ],
+   "analyst_narrative_014": [
+    3,
+    3
+   ],
+   "analyst_narrative_015": [
+    2,
+    2
+   ],
+   "analyst_narrative_016": [
+    0,
+    0
+   ],
+   "analyst_narrative_018": [
+    0,
+    0
+   ],
+   "analyst_narrative_020": [
+    0,
+    0
+   ],
+   "analyst_narrative_021": [
+    0,
+    0
+   ],
+   "analyst_narrative_022": [
+    2,
+    2
+   ],
+   "analyst_narrative_024": [
+    2,
+    2
+   ],
+   "analyst_narrative_026": [
+    0,
+    0
+   ],
+   "analyst_narrative_028": [
+    0,
+    0
+   ],
+   "analyst_narrative_030": [
+    1,
+    1
+   ],
+   "analyst_peer_004": [
+    6,
+    6
+   ],
+   "analyst_peer_007": [
+    8,
+    8
+   ],
+   "analyst_peer_008": [
+    16,
+    16
+   ],
+   "analyst_peer_009": [
+    8,
+    8
+   ],
+   "analyst_peer_010": [
+    9,
+    11
+   ],
+   "analyst_peer_011": [
+    10,
+    16
+   ],
+   "analyst_peer_013": [
+    9,
+    14
+   ],
+   "analyst_peer_014": [
+    6,
+    6
+   ],
+   "analyst_peer_015": [
+    13,
+    15
+   ],
+   "analyst_peer_018": [
+    6,
+    6
+   ],
+   "analyst_peer_019": [
+    6,
+    6
+   ],
+   "analyst_peer_020": [
+    6,
+    6
+   ],
+   "analyst_peer_021": [
+    6,
+    9
+   ],
+   "analyst_peer_022": [
+    12,
+    12
+   ],
+   "analyst_peer_023": [
+    18,
+    18
+   ],
+   "analyst_peer_024": [
+    7,
+    11
+   ],
+   "analyst_peer_025": [
+    10,
+    11
+   ],
+   "analyst_peer_026": [
+    6,
+    9
+   ],
+   "analyst_peer_027": [
+    6,
+    6
+   ],
+   "analyst_ratio_001": [
+    3,
+    3
+   ],
+   "analyst_ratio_003": [
+    4,
+    4
+   ],
+   "analyst_ratio_004": [
+    2,
+    2
+   ],
+   "analyst_ratio_006": [
+    4,
+    4
+   ],
+   "analyst_ratio_007": [
+    2,
+    2
+   ],
+   "analyst_ratio_008": [
+    2,
+    2
+   ],
+   "analyst_ratio_010": [
+    2,
+    2
+   ],
+   "analyst_ratio_011": [
+    2,
+    3
+   ],
+   "analyst_ratio_012": [
+    2,
+    2
+   ],
+   "analyst_ratio_013": [
+    2,
+    2
+   ],
+   "analyst_ratio_014": [
+    2,
+    2
+   ],
+   "analyst_ratio_015": [
+    3,
+    4
+   ],
+   "analyst_ratio_016": [
+    2,
+    2
+   ],
+   "analyst_ratio_018": [
+    2,
+    2
+   ],
+   "analyst_ratio_019": [
+    2,
+    2
+   ],
+   "analyst_ratio_020": [
+    2,
+    3
+   ],
+   "analyst_ratio_021": [
+    2,
+    2
+   ],
+   "analyst_ratio_022": [
+    2,
+    2
+   ],
+   "analyst_ratio_023": [
+    3,
+    5
+   ],
+   "analyst_ratio_025": [
+    2,
+    2
+   ],
+   "analyst_ratio_026": [
+    2,
+    2
+   ],
+   "analyst_ratio_027": [
+    2,
+    2
+   ],
+   "analyst_ratio_029": [
+    2,
+    2
+   ],
+   "analyst_ratio_033": [
+    2,
+    2
+   ],
+   "analyst_ratio_035": [
+    2,
+    3
+   ],
+   "analyst_ratio_037": [
+    4,
+    5
+   ],
+   "analyst_ratio_038": [
+    2,
+    2
+   ],
+   "analyst_ratio_040": [
+    2,
+    2
+   ],
+   "analyst_ratio_041": [
+    2,
+    2
+   ],
+   "analyst_ratio_043": [
+    2,
+    2
+   ],
+   "analyst_ratio_045": [
+    2,
+    2
+   ],
+   "analyst_ratio_046": [
+    4,
+    4
+   ],
+   "analyst_ratio_048": [
+    10,
+    12
+   ],
+   "analyst_ratio_050": [
+    2,
+    2
+   ],
+   "analyst_ratio_053": [
+    4,
+    8
+   ],
+   "analyst_ratio_055": [
+    2,
+    3
+   ],
+   "analyst_ratio_056": [
+    2,
+    2
+   ],
+   "analyst_ratio_057": [
+    2,
+    2
+   ],
+   "analyst_ratio_058": [
+    2,
+    3
+   ],
+   "analyst_ratio_060": [
+    2,
+    2
+   ],
+   "analyst_ratio_062": [
+    7,
+    7
+   ],
+   "analyst_ratio_063": [
+    3,
+    3
+   ],
+   "analyst_ratio_065": [
+    3,
+    3
+   ],
+   "analyst_release_002": [
+    1,
+    1
+   ],
+   "analyst_release_003": [
+    1,
+    1
+   ],
+   "analyst_release_004": [
+    5,
+    5
+   ],
+   "analyst_release_008": [
+    2,
+    2
+   ],
+   "analyst_release_009": [
+    1,
+    1
+   ],
+   "analyst_release_010": [
+    2,
+    2
+   ],
+   "analyst_release_012": [
+    2,
+    2
+   ],
+   "analyst_release_013": [
+    1,
+    1
+   ],
+   "analyst_release_015": [
+    1,
+    1
+   ],
+   "analyst_release_017": [
+    2,
+    2
+   ],
+   "analyst_release_018": [
+    1,
+    1
+   ],
+   "analyst_release_019": [
+    2,
+    2
+   ],
+   "analyst_release_020": [
+    2,
+    2
+   ],
+   "analyst_release_021": [
+    2,
+    2
+   ],
+   "analyst_release_023": [
+    1,
+    1
+   ],
+   "analyst_release_025": [
+    2,
+    2
+   ],
+   "analyst_release_027": [
+    1,
+    1
+   ],
+   "analyst_release_028": [
+    1,
+    1
+   ],
+   "analyst_release_029": [
+    3,
+    3
+   ],
+   "analyst_release_030": [
+    3,
+    3
+   ],
+   "analyst_release_031": [
+    3,
+    3
+   ],
+   "analyst_screen_008": [
+    34,
+    34
+   ],
+   "analyst_single_001": [
+    1,
+    1
+   ],
+   "analyst_single_002": [
+    2,
+    2
+   ],
+   "analyst_single_003": [
+    1,
+    1
+   ],
+   "analyst_single_004": [
+    1,
+    1
+   ],
+   "analyst_single_005": [
+    1,
+    1
+   ],
+   "analyst_single_006": [
+    1,
+    1
+   ],
+   "analyst_single_008": [
+    1,
+    1
+   ],
+   "analyst_single_009": [
+    1,
+    1
+   ],
+   "analyst_single_010": [
+    2,
+    2
+   ],
+   "analyst_single_011": [
+    1,
+    1
+   ],
+   "analyst_single_014": [
+    2,
+    2
+   ],
+   "analyst_single_015": [
+    1,
+    1
+   ],
+   "analyst_single_016": [
+    1,
+    1
+   ],
+   "analyst_single_018": [
+    0,
+    0
+   ],
+   "analyst_single_019": [
+    1,
+    1
+   ],
+   "analyst_single_020": [
+    1,
+    1
+   ],
+   "analyst_single_021": [
+    1,
+    1
+   ],
+   "analyst_single_024": [
+    2,
+    2
+   ],
+   "analyst_single_025": [
+    1,
+    1
+   ],
+   "analyst_single_026": [
+    1,
+    1
+   ],
+   "analyst_single_027": [
+    1,
+    1
+   ],
+   "analyst_single_028": [
+    1,
+    1
+   ],
+   "analyst_single_030": [
+    1,
+    1
+   ],
+   "analyst_single_033": [
+    1,
+    1
+   ],
+   "analyst_single_038": [
+    2,
+    2
+   ],
+   "analyst_single_039": [
+    1,
+    1
+   ],
+   "analyst_single_040": [
+    1,
+    1
+   ],
+   "analyst_single_043": [
+    1,
+    1
+   ],
+   "analyst_single_044": [
+    1,
+    1
+   ],
+   "analyst_single_045": [
+    3,
+    3
+   ],
+   "analyst_single_046": [
+    2,
+    2
+   ],
+   "analyst_single_047": [
+    2,
+    2
+   ],
+   "analyst_single_049": [
+    1,
+    1
+   ],
+   "analyst_single_050": [
+    1,
+    1
+   ],
+   "analyst_single_051": [
+    2,
+    2
+   ],
+   "analyst_single_053": [
+    1,
+    1
+   ],
+   "analyst_single_055": [
+    1,
+    1
+   ],
+   "analyst_single_056": [
+    1,
+    1
+   ],
+   "analyst_single_057": [
+    1,
+    1
+   ],
+   "analyst_single_058": [
+    2,
+    2
+   ],
+   "analyst_single_059": [
+    1,
+    1
+   ],
+   "analyst_single_060": [
+    1,
+    1
+   ],
+   "analyst_single_063": [
+    5,
+    5
+   ],
+   "analyst_single_064": [
+    3,
+    3
+   ],
+   "analyst_trend_001": [
+    2,
+    3
+   ],
+   "analyst_trend_003": [
+    2,
+    3
+   ],
+   "analyst_trend_004": [
+    6,
+    8
+   ],
+   "analyst_trend_006": [
+    2,
+    3
+   ],
+   "analyst_trend_009": [
+    1,
+    1
+   ],
+   "analyst_trend_010": [
+    2,
+    3
+   ],
+   "analyst_trend_014": [
+    2,
+    3
+   ],
+   "analyst_trend_016": [
+    4,
+    5
+   ],
+   "analyst_trend_017": [
+    4,
+    4
+   ],
+   "analyst_trend_018": [
+    2,
+    2
+   ],
+   "analyst_trend_019": [
+    2,
+    3
+   ],
+   "analyst_trend_020": [
+    2,
+    3
+   ],
+   "analyst_trend_021": [
+    4,
+    5
+   ],
+   "analyst_trend_022": [
+    2,
+    3
+   ],
+   "analyst_trend_023": [
+    2,
+    3
+   ],
+   "analyst_trend_024": [
+    2,
+    3
+   ],
+   "analyst_trend_025": [
+    2,
+    2
+   ],
+   "analyst_trend_027": [
+    2,
+    3
+   ],
+   "analyst_trend_028": [
+    2,
+    3
+   ],
+   "analyst_trend_029": [
+    2,
+    3
+   ],
+   "analyst_trend_030": [
+    2,
+    3
+   ],
+   "analyst_trend_033": [
+    4,
+    5
+   ],
+   "analyst_unanswerable_001": [
+    0,
+    0
+   ],
+   "analyst_unanswerable_003": [
+    0,
+    0
+   ],
+   "analyst_unanswerable_004": [
+    0,
+    0
+   ],
+   "analyst_unanswerable_005": [
+    0,
+    0
+   ],
+   "analyst_unanswerable_006": [
+    0,
+    0
+   ],
+   "analyst_unanswerable_008": [
+    0,
+    0
+   ],
+   "analyst_unanswerable_009": [
+    0,
+    0
+   ],
+   "analyst_unanswerable_011": [
+    0,
+    0
+   ],
+   "analyst_unanswerable_014": [
+    0,
+    0
+   ]
+  }
+ },
+ "analyst_test/agent_verify": {
+  "answers": 196,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 192,
+  "figures": 1706,
+  "confirmed": 1570,
+  "share": 0.9203,
+  "per_question": {
+   "analyst_false_premise_002": [
+    8,
+    10
+   ],
+   "analyst_false_premise_006": [
+    26,
+    26
+   ],
+   "analyst_false_premise_007": [
+    7,
+    7
+   ],
+   "analyst_false_premise_008": [
+    14,
+    14
+   ],
+   "analyst_false_premise_009": [
+    8,
+    10
+   ],
+   "analyst_false_premise_010": [
+    8,
+    9
+   ],
+   "analyst_false_premise_012": [
+    13,
+    15
+   ],
+   "analyst_false_premise_013": [
+    2,
+    3
+   ],
+   "analyst_false_premise_014": [
+    11,
+    11
+   ],
+   "analyst_false_premise_015": [
+    14,
+    15
+   ],
+   "analyst_false_premise_017": [
+    18,
+    20
+   ],
+   "analyst_narrative_001": [
+    0,
+    0
+   ],
+   "analyst_narrative_003": [
+    6,
+    6
+   ],
+   "analyst_narrative_004": [
+    4,
+    4
+   ],
+   "analyst_narrative_005": [
+    5,
+    5
+   ],
+   "analyst_narrative_006": [
+    2,
+    2
+   ],
+   "analyst_narrative_007": [
+    2,
+    3
+   ],
+   "analyst_narrative_009": [
+    0,
+    0
+   ],
+   "analyst_narrative_010": [
+    2,
+    2
+   ],
+   "analyst_narrative_012": [
+    3,
+    3
+   ],
+   "analyst_narrative_014": [
+    5,
+    5
+   ],
+   "analyst_narrative_015": [
+    4,
+    4
+   ],
+   "analyst_narrative_016": [
+    3,
+    3
+   ],
+   "analyst_narrative_018": [
+    8,
+    8
+   ],
+   "analyst_narrative_020": [
+    2,
+    3
+   ],
+   "analyst_narrative_021": [
+    2,
+    2
+   ],
+   "analyst_narrative_022": [
+    7,
+    7
+   ],
+   "analyst_narrative_024": [
+    5,
+    5
+   ],
+   "analyst_narrative_026": [
+    6,
+    6
+   ],
+   "analyst_narrative_028": [
+    10,
+    11
+   ],
+   "analyst_narrative_030": [
+    9,
+    9
+   ],
+   "analyst_peer_004": [
+    12,
+    12
+   ],
+   "analyst_peer_007": [
+    12,
+    12
+   ],
+   "analyst_peer_008": [
+    12,
+    12
+   ],
+   "analyst_peer_009": [
+    7,
+    7
+   ],
+   "analyst_peer_010": [
+    12,
+    15
+   ],
+   "analyst_peer_011": [
+    12,
+    15
+   ],
+   "analyst_peer_013": [
+    14,
+    20
+   ],
+   "analyst_peer_014": [
+    18,
+    18
+   ],
+   "analyst_peer_015": [
+    7,
+    8
+   ],
+   "analyst_peer_018": [
+    12,
+    12
+   ],
+   "analyst_peer_019": [
+    16,
+    16
+   ],
+   "analyst_peer_020": [
+    6,
+    6
+   ],
+   "analyst_peer_021": [
+    6,
+    9
+   ],
+   "analyst_peer_022": [
+    12,
+    12
+   ],
+   "analyst_peer_023": [
+    0,
+    0
+   ],
+   "analyst_peer_024": [
+    6,
+    9
+   ],
+   "analyst_peer_025": [
+    24,
+    24
+   ],
+   "analyst_peer_026": [
+    12,
+    15
+   ],
+   "analyst_peer_027": [
+    0,
+    0
+   ],
+   "analyst_ratio_001": [
+    3,
+    3
+   ],
+   "analyst_ratio_003": [
+    4,
+    4
+   ],
+   "analyst_ratio_004": [
+    4,
+    4
+   ],
+   "analyst_ratio_006": [
+    6,
+    6
+   ],
+   "analyst_ratio_007": [
+    4,
+    4
+   ],
+   "analyst_ratio_008": [
+    4,
+    4
+   ],
+   "analyst_ratio_010": [
+    4,
+    4
+   ],
+   "analyst_ratio_011": [
+    4,
+    6
+   ],
+   "analyst_ratio_012": [
+    4,
+    4
+   ],
+   "analyst_ratio_013": [
+    4,
+    4
+   ],
+   "analyst_ratio_014": [
+    4,
+    4
+   ],
+   "analyst_ratio_015": [
+    6,
+    8
+   ],
+   "analyst_ratio_016": [
+    4,
+    4
+   ],
+   "analyst_ratio_018": [
+    4,
+    4
+   ],
+   "analyst_ratio_019": [
+    2,
+    2
+   ],
+   "analyst_ratio_020": [
+    4,
+    5
+   ],
+   "analyst_ratio_021": [
+    4,
+    4
+   ],
+   "analyst_ratio_022": [
+    4,
+    4
+   ],
+   "analyst_ratio_023": [
+    5,
+    8
+   ],
+   "analyst_ratio_025": [
+    4,
+    4
+   ],
+   "analyst_ratio_026": [
+    4,
+    4
+   ],
+   "analyst_ratio_027": [
+    4,
+    4
+   ],
+   "analyst_ratio_029": [
+    4,
+    4
+   ],
+   "analyst_ratio_033": [
+    4,
+    4
+   ],
+   "analyst_ratio_035": [
+    7,
+    9
+   ],
+   "analyst_ratio_037": [
+    4,
+    5
+   ],
+   "analyst_ratio_038": [
+    4,
+    4
+   ],
+   "analyst_ratio_040": [
+    4,
+    4
+   ],
+   "analyst_ratio_041": [
+    2,
+    2
+   ],
+   "analyst_ratio_043": [
+    4,
+    4
+   ],
+   "analyst_ratio_045": [
+    4,
+    4
+   ],
+   "analyst_ratio_046": [
+    5,
+    5
+   ],
+   "analyst_ratio_048": [
+    11,
+    11
+   ],
+   "analyst_ratio_050": [
+    7,
+    7
+   ],
+   "analyst_ratio_053": [
+    3,
+    6
+   ],
+   "analyst_ratio_055": [
+    5,
+    6
+   ],
+   "analyst_ratio_056": [
+    6,
+    6
+   ],
+   "analyst_ratio_057": [
+    4,
+    4
+   ],
+   "analyst_ratio_058": [
+    3,
+    3
+   ],
+   "analyst_ratio_060": [
+    4,
+    4
+   ],
+   "analyst_ratio_062": [
+    6,
+    6
+   ],
+   "analyst_ratio_063": [
+    6,
+    6
+   ],
+   "analyst_ratio_065": [
+    12,
+    12
+   ],
+   "analyst_release_002": [
+    2,
+    2
+   ],
+   "analyst_release_003": [
+    6,
+    6
+   ],
+   "analyst_release_004": [
+    8,
+    8
+   ],
+   "analyst_release_008": [
+    2,
+    2
+   ],
+   "analyst_release_009": [
+    9,
+    9
+   ],
+   "analyst_release_010": [
+    4,
+    4
+   ],
+   "analyst_release_012": [
+    4,
+    4
+   ],
+   "analyst_release_013": [
+    7,
+    7
+   ],
+   "analyst_release_015": [
+    8,
+    8
+   ],
+   "analyst_release_017": [
+    5,
+    5
+   ],
+   "analyst_release_018": [
+    4,
+    4
+   ],
+   "analyst_release_019": [
+    8,
+    8
+   ],
+   "analyst_release_020": [
+    8,
+    8
+   ],
+   "analyst_release_021": [
+    5,
+    5
+   ],
+   "analyst_release_023": [
+    8,
+    8
+   ],
+   "analyst_release_025": [
+    5,
+    5
+   ],
+   "analyst_release_027": [
+    3,
+    3
+   ],
+   "analyst_release_028": [
+    6,
+    6
+   ],
+   "analyst_release_029": [
+    5,
+    5
+   ],
+   "analyst_release_030": [
+    6,
+    6
+   ],
+   "analyst_release_031": [
+    8,
+    8
+   ],
+   "analyst_screen_003": [
+    78,
+    98
+   ],
+   "analyst_screen_004": [
+    48,
+    48
+   ],
+   "analyst_screen_005": [
+    32,
+    32
+   ],
+   "analyst_screen_006": [
+    48,
+    48
+   ],
+   "analyst_screen_008": [
+    68,
+    68
+   ],
+   "analyst_screen_009": [
+    98,
+    106
+   ],
+   "analyst_screen_010": [
+    16,
+    50
+   ],
+   "analyst_single_001": [
+    5,
+    5
+   ],
+   "analyst_single_002": [
+    9,
+    9
+   ],
+   "analyst_single_003": [
+    4,
+    4
+   ],
+   "analyst_single_004": [
+    2,
+    2
+   ],
+   "analyst_single_005": [
+    0,
+    5
+   ],
+   "analyst_single_006": [
+    7,
+    7
+   ],
+   "analyst_single_008": [
+    1,
+    1
+   ],
+   "analyst_single_009": [
+    3,
+    3
+   ],
+   "analyst_single_010": [
+    3,
+    3
+   ],
+   "analyst_single_011": [
+    7,
+    7
+   ],
+   "analyst_single_014": [
+    6,
+    7
+   ],
+   "analyst_single_015": [
+    7,
+    7
+   ],
+   "analyst_single_016": [
+    4,
+    4
+   ],
+   "analyst_single_018": [
+    5,
+    5
+   ],
+   "analyst_single_019": [
+    4,
+    4
+   ],
+   "analyst_single_020": [
+    2,
+    2
+   ],
+   "analyst_single_021": [
+    3,
+    3
+   ],
+   "analyst_single_024": [
+    11,
+    11
+   ],
+   "analyst_single_025": [
+    4,
+    4
+   ],
+   "analyst_single_026": [
+    1,
+    1
+   ],
+   "analyst_single_027": [
+    6,
+    6
+   ],
+   "analyst_single_028": [
+    7,
+    7
+   ],
+   "analyst_single_030": [
+    7,
+    7
+   ],
+   "analyst_single_033": [
+    7,
+    8
+   ],
+   "analyst_single_038": [
+    3,
+    3
+   ],
+   "analyst_single_039": [
+    3,
+    3
+   ],
+   "analyst_single_040": [
+    5,
+    5
+   ],
+   "analyst_single_043": [
+    17,
+    17
+   ],
+   "analyst_single_044": [
+    6,
+    6
+   ],
+   "analyst_single_045": [
+    6,
+    6
+   ],
+   "analyst_single_046": [
+    5,
+    5
+   ],
+   "analyst_single_047": [
+    7,
+    7
+   ],
+   "analyst_single_049": [
+    0,
+    5
+   ],
+   "analyst_single_050": [
+    3,
+    3
+   ],
+   "analyst_single_051": [
+    1,
+    1
+   ],
+   "analyst_single_053": [
+    10,
+    10
+   ],
+   "analyst_single_055": [
+    4,
+    4
+   ],
+   "analyst_single_056": [
+    2,
+    2
+   ],
+   "analyst_single_057": [
+    2,
+    2
+   ],
+   "analyst_single_058": [
+    5,
+    5
+   ],
+   "analyst_single_059": [
+    3,
+    3
+   ],
+   "analyst_single_060": [
+    8,
+    8
+   ],
+   "analyst_single_063": [
+    8,
+    8
+   ],
+   "analyst_single_064": [
+    4,
+    4
+   ],
+   "analyst_trend_001": [
+    6,
+    6
+   ],
+   "analyst_trend_003": [
+    4,
+    4
+   ],
+   "analyst_trend_004": [
+    7,
+    7
+   ],
+   "analyst_trend_006": [
+    4,
+    5
+   ],
+   "analyst_trend_009": [
+    1,
+    1
+   ],
+   "analyst_trend_010": [
+    6,
+    6
+   ],
+   "analyst_trend_014": [
+    4,
+    5
+   ],
+   "analyst_trend_016": [
+    6,
+    7
+   ],
+   "analyst_trend_017": [
+    6,
+    6
+   ],
+   "analyst_trend_018": [
+    6,
+    6
+   ],
+   "analyst_trend_019": [
+    6,
+    6
+   ],
+   "analyst_trend_020": [
+    4,
+    4
+   ],
+   "analyst_trend_021": [
+    4,
+    5
+   ],
+   "analyst_trend_022": [
+    6,
+    6
+   ],
+   "analyst_trend_023": [
+    5,
+    5
+   ],
+   "analyst_trend_024": [
+    6,
+    6
+   ],
+   "analyst_trend_025": [
+    2,
+    2
+   ],
+   "analyst_trend_027": [
+    4,
+    4
+   ],
+   "analyst_trend_028": [
+    6,
+    6
+   ],
+   "analyst_trend_029": [
+    4,
+    5
+   ],
+   "analyst_trend_030": [
+    2,
+    2
+   ],
+   "analyst_trend_033": [
+    6,
+    6
+   ],
+   "analyst_unanswerable_001": [
+    17,
+    17
+   ],
+   "analyst_unanswerable_003": [
+    10,
+    10
+   ],
+   "analyst_unanswerable_004": [
+    11,
+    11
+   ],
+   "analyst_unanswerable_005": [
+    17,
+    18
+   ],
+   "analyst_unanswerable_006": [
+    18,
+    20
+   ],
+   "analyst_unanswerable_008": [
+    8,
+    9
+   ],
+   "analyst_unanswerable_009": [
+    18,
+    20
+   ],
+   "analyst_unanswerable_011": [
+    11,
+    11
+   ],
+   "analyst_unanswerable_014": [
+    16,
+    16
+   ]
+  }
+ },
+ "analyst_test/final": {
+  "answers": 196,
+  "cut_off_left_out": 0,
+  "answers_with_figures": 194,
+  "figures": 1635,
+  "confirmed": 1475,
+  "share": 0.9021,
+  "per_question": {
+   "analyst_false_premise_002": [
+    8,
+    10
+   ],
+   "analyst_false_premise_006": [
+    26,
+    26
+   ],
+   "analyst_false_premise_007": [
+    7,
+    7
+   ],
+   "analyst_false_premise_008": [
+    14,
+    14
+   ],
+   "analyst_false_premise_009": [
+    8,
+    10
+   ],
+   "analyst_false_premise_010": [
+    8,
+    9
+   ],
+   "analyst_false_premise_012": [
+    13,
+    15
+   ],
+   "analyst_false_premise_013": [
+    2,
+    3
+   ],
+   "analyst_false_premise_014": [
+    11,
+    11
+   ],
+   "analyst_false_premise_015": [
+    14,
+    15
+   ],
+   "analyst_false_premise_017": [
+    18,
+    20
+   ],
+   "analyst_narrative_001": [
+    0,
+    0
+   ],
+   "analyst_narrative_003": [
+    6,
+    6
+   ],
+   "analyst_narrative_004": [
+    4,
+    4
+   ],
+   "analyst_narrative_005": [
+    5,
+    5
+   ],
+   "analyst_narrative_006": [
+    2,
+    2
+   ],
+   "analyst_narrative_007": [
+    2,
+    3
+   ],
+   "analyst_narrative_009": [
+    0,
+    0
+   ],
+   "analyst_narrative_010": [
+    2,
+    2
+   ],
+   "analyst_narrative_012": [
+    3,
+    3
+   ],
+   "analyst_narrative_014": [
+    5,
+    5
+   ],
+   "analyst_narrative_015": [
+    4,
+    4
+   ],
+   "analyst_narrative_016": [
+    3,
+    3
+   ],
+   "analyst_narrative_018": [
+    8,
+    8
+   ],
+   "analyst_narrative_020": [
+    2,
+    3
+   ],
+   "analyst_narrative_021": [
+    2,
+    2
+   ],
+   "analyst_narrative_022": [
+    7,
+    7
+   ],
+   "analyst_narrative_024": [
+    5,
+    5
+   ],
+   "analyst_narrative_026": [
+    6,
+    6
+   ],
+   "analyst_narrative_028": [
+    10,
+    11
+   ],
+   "analyst_narrative_030": [
+    9,
+    9
+   ],
+   "analyst_peer_004": [
+    12,
+    12
+   ],
+   "analyst_peer_007": [
+    12,
+    12
+   ],
+   "analyst_peer_008": [
+    15,
+    15
+   ],
+   "analyst_peer_009": [
+    12,
+    12
+   ],
+   "analyst_peer_010": [
+    15,
+    21
+   ],
+   "analyst_peer_011": [
+    15,
+    25
+   ],
+   "analyst_peer_013": [
+    14,
+    24
+   ],
+   "analyst_peer_014": [
+    12,
+    12
+   ],
+   "analyst_peer_015": [
+    14,
+    14
+   ],
+   "analyst_peer_018": [
+    6,
+    6
+   ],
+   "analyst_peer_019": [
+    12,
+    13
+   ],
+   "analyst_peer_020": [
+    12,
+    12
+   ],
+   "analyst_peer_021": [
+    12,
+    22
+   ],
+   "analyst_peer_022": [
+    14,
+    14
+   ],
+   "analyst_peer_023": [
+    15,
+    15
+   ],
+   "analyst_peer_024": [
+    8,
+    12
+   ],
+   "analyst_peer_025": [
+    17,
+    17
+   ],
+   "analyst_peer_026": [
+    12,
+    21
+   ],
+   "analyst_peer_027": [
+    12,
+    12
+   ],
+   "analyst_ratio_001": [
+    3,
+    3
+   ],
+   "analyst_ratio_003": [
+    4,
+    4
+   ],
+   "analyst_ratio_004": [
+    4,
+    4
+   ],
+   "analyst_ratio_006": [
+    6,
+    6
+   ],
+   "analyst_ratio_007": [
+    4,
+    4
+   ],
+   "analyst_ratio_008": [
+    4,
+    4
+   ],
+   "analyst_ratio_010": [
+    4,
+    4
+   ],
+   "analyst_ratio_011": [
+    4,
+    6
+   ],
+   "analyst_ratio_012": [
+    4,
+    4
+   ],
+   "analyst_ratio_013": [
+    4,
+    4
+   ],
+   "analyst_ratio_014": [
+    4,
+    4
+   ],
+   "analyst_ratio_015": [
+    6,
+    8
+   ],
+   "analyst_ratio_016": [
+    4,
+    4
+   ],
+   "analyst_ratio_018": [
+    4,
+    4
+   ],
+   "analyst_ratio_019": [
+    2,
+    2
+   ],
+   "analyst_ratio_020": [
+    4,
+    5
+   ],
+   "analyst_ratio_021": [
+    4,
+    4
+   ],
+   "analyst_ratio_022": [
+    4,
+    4
+   ],
+   "analyst_ratio_023": [
+    5,
+    8
+   ],
+   "analyst_ratio_025": [
+    4,
+    4
+   ],
+   "analyst_ratio_026": [
+    4,
+    4
+   ],
+   "analyst_ratio_027": [
+    4,
+    4
+   ],
+   "analyst_ratio_029": [
+    4,
+    4
+   ],
+   "analyst_ratio_033": [
+    4,
+    4
+   ],
+   "analyst_ratio_035": [
+    7,
+    9
+   ],
+   "analyst_ratio_037": [
+    4,
+    5
+   ],
+   "analyst_ratio_038": [
+    4,
+    4
+   ],
+   "analyst_ratio_040": [
+    4,
+    4
+   ],
+   "analyst_ratio_041": [
+    2,
+    2
+   ],
+   "analyst_ratio_043": [
+    4,
+    4
+   ],
+   "analyst_ratio_045": [
+    4,
+    4
+   ],
+   "analyst_ratio_046": [
+    5,
+    5
+   ],
+   "analyst_ratio_048": [
+    11,
+    11
+   ],
+   "analyst_ratio_050": [
+    7,
+    7
+   ],
+   "analyst_ratio_053": [
+    3,
+    6
+   ],
+   "analyst_ratio_055": [
+    5,
+    6
+   ],
+   "analyst_ratio_056": [
+    6,
+    6
+   ],
+   "analyst_ratio_057": [
+    4,
+    4
+   ],
+   "analyst_ratio_058": [
+    3,
+    3
+   ],
+   "analyst_ratio_060": [
+    4,
+    4
+   ],
+   "analyst_ratio_062": [
+    6,
+    6
+   ],
+   "analyst_ratio_063": [
+    6,
+    6
+   ],
+   "analyst_ratio_065": [
+    12,
+    12
+   ],
+   "analyst_release_002": [
+    2,
+    2
+   ],
+   "analyst_release_003": [
+    6,
+    6
+   ],
+   "analyst_release_004": [
+    8,
+    8
+   ],
+   "analyst_release_008": [
+    2,
+    2
+   ],
+   "analyst_release_009": [
+    9,
+    9
+   ],
+   "analyst_release_010": [
+    4,
+    4
+   ],
+   "analyst_release_012": [
+    4,
+    4
+   ],
+   "analyst_release_013": [
+    7,
+    7
+   ],
+   "analyst_release_015": [
+    8,
+    8
+   ],
+   "analyst_release_017": [
+    5,
+    5
+   ],
+   "analyst_release_018": [
+    4,
+    4
+   ],
+   "analyst_release_019": [
+    8,
+    8
+   ],
+   "analyst_release_020": [
+    8,
+    8
+   ],
+   "analyst_release_021": [
+    5,
+    5
+   ],
+   "analyst_release_023": [
+    8,
+    8
+   ],
+   "analyst_release_025": [
+    5,
+    5
+   ],
+   "analyst_release_027": [
+    3,
+    3
+   ],
+   "analyst_release_028": [
+    6,
+    6
+   ],
+   "analyst_release_029": [
+    5,
+    5
+   ],
+   "analyst_release_030": [
+    6,
+    6
+   ],
+   "analyst_release_031": [
+    8,
+    8
+   ],
+   "analyst_screen_003": [
+    16,
+    16
+   ],
+   "analyst_screen_004": [
+    50,
+    50
+   ],
+   "analyst_screen_005": [
+    32,
+    32
+   ],
+   "analyst_screen_006": [
+    20,
+    48
+   ],
+   "analyst_screen_008": [
+    64,
+    64
+   ],
+   "analyst_screen_009": [
+    22,
+    52
+   ],
+   "analyst_screen_010": [
+    48,
+    48
+   ],
+   "analyst_single_001": [
+    5,
+    5
+   ],
+   "analyst_single_002": [
+    9,
+    9
+   ],
+   "analyst_single_003": [
+    4,
+    4
+   ],
+   "analyst_single_004": [
+    2,
+    2
+   ],
+   "analyst_single_005": [
+    0,
+    5
+   ],
+   "analyst_single_006": [
+    7,
+    7
+   ],
+   "analyst_single_008": [
+    1,
+    1
+   ],
+   "analyst_single_009": [
+    3,
+    3
+   ],
+   "analyst_single_010": [
+    3,
+    3
+   ],
+   "analyst_single_011": [
+    7,
+    7
+   ],
+   "analyst_single_014": [
+    6,
+    7
+   ],
+   "analyst_single_015": [
+    7,
+    7
+   ],
+   "analyst_single_016": [
+    4,
+    4
+   ],
+   "analyst_single_018": [
+    5,
+    5
+   ],
+   "analyst_single_019": [
+    4,
+    4
+   ],
+   "analyst_single_020": [
+    2,
+    2
+   ],
+   "analyst_single_021": [
+    3,
+    3
+   ],
+   "analyst_single_024": [
+    11,
+    11
+   ],
+   "analyst_single_025": [
+    4,
+    4
+   ],
+   "analyst_single_026": [
+    1,
+    1
+   ],
+   "analyst_single_027": [
+    6,
+    6
+   ],
+   "analyst_single_028": [
+    7,
+    7
+   ],
+   "analyst_single_030": [
+    7,
+    7
+   ],
+   "analyst_single_033": [
+    7,
+    8
+   ],
+   "analyst_single_038": [
+    3,
+    3
+   ],
+   "analyst_single_039": [
+    3,
+    3
+   ],
+   "analyst_single_040": [
+    5,
+    5
+   ],
+   "analyst_single_043": [
+    17,
+    17
+   ],
+   "analyst_single_044": [
+    6,
+    6
+   ],
+   "analyst_single_045": [
+    6,
+    6
+   ],
+   "analyst_single_046": [
+    5,
+    5
+   ],
+   "analyst_single_047": [
+    7,
+    7
+   ],
+   "analyst_single_049": [
+    0,
+    5
+   ],
+   "analyst_single_050": [
+    3,
+    3
+   ],
+   "analyst_single_051": [
+    1,
+    1
+   ],
+   "analyst_single_053": [
+    10,
+    10
+   ],
+   "analyst_single_055": [
+    4,
+    4
+   ],
+   "analyst_single_056": [
+    2,
+    2
+   ],
+   "analyst_single_057": [
+    2,
+    2
+   ],
+   "analyst_single_058": [
+    5,
+    5
+   ],
+   "analyst_single_059": [
+    3,
+    3
+   ],
+   "analyst_single_060": [
+    8,
+    8
+   ],
+   "analyst_single_063": [
+    8,
+    8
+   ],
+   "analyst_single_064": [
+    4,
+    4
+   ],
+   "analyst_trend_001": [
+    6,
+    6
+   ],
+   "analyst_trend_003": [
+    4,
+    4
+   ],
+   "analyst_trend_004": [
+    7,
+    7
+   ],
+   "analyst_trend_006": [
+    4,
+    5
+   ],
+   "analyst_trend_009": [
+    1,
+    1
+   ],
+   "analyst_trend_010": [
+    6,
+    6
+   ],
+   "analyst_trend_014": [
+    4,
+    5
+   ],
+   "analyst_trend_016": [
+    6,
+    7
+   ],
+   "analyst_trend_017": [
+    6,
+    6
+   ],
+   "analyst_trend_018": [
+    6,
+    6
+   ],
+   "analyst_trend_019": [
+    6,
+    6
+   ],
+   "analyst_trend_020": [
+    4,
+    4
+   ],
+   "analyst_trend_021": [
+    4,
+    5
+   ],
+   "analyst_trend_022": [
+    6,
+    6
+   ],
+   "analyst_trend_023": [
+    5,
+    5
+   ],
+   "analyst_trend_024": [
+    6,
+    6
+   ],
+   "analyst_trend_025": [
+    2,
+    2
+   ],
+   "analyst_trend_027": [
+    4,
+    4
+   ],
+   "analyst_trend_028": [
+    6,
+    6
+   ],
+   "analyst_trend_029": [
+    4,
+    5
+   ],
+   "analyst_trend_030": [
+    2,
+    2
+   ],
+   "analyst_trend_033": [
+    6,
+    6
+   ],
+   "analyst_unanswerable_001": [
+    17,
+    17
+   ],
+   "analyst_unanswerable_003": [
+    10,
+    10
+   ],
+   "analyst_unanswerable_004": [
+    11,
+    11
+   ],
+   "analyst_unanswerable_005": [
+    17,
+    18
+   ],
+   "analyst_unanswerable_006": [
+    18,
+    20
+   ],
+   "analyst_unanswerable_008": [
+    8,
+    9
+   ],
+   "analyst_unanswerable_009": [
+    18,
+    20
+   ],
+   "analyst_unanswerable_011": [
+    11,
+    11
+   ],
+   "analyst_unanswerable_014": [
+    16,
+    16
+   ]
+  }
+ }
+}

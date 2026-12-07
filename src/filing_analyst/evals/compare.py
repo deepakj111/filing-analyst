@@ -38,6 +38,12 @@ from filing_analyst.evals.stats import mcnemar_exact, paired_bootstrap_diff
 
 RESULTS = Path("evals/results/answers")
 OUT_DIR = Path("evals/results/compare")
+GOLD_ERRORS = Path("evals/datasets/analyst_gold_errors.json")
+
+
+def gold_errors(path: Path = GOLD_ERRORS) -> frozenset[str]:
+    """The analyst set's known gold errors (D-034), which paired comparisons leave out."""
+    return frozenset(json.loads(path.read_text(encoding="utf-8"))["errors"])
 
 
 def load(run: str, results: Path = RESULTS) -> dict[str, dict[str, Any]]:
@@ -78,16 +84,25 @@ def compare_metric(
 
 
 def compare_pair(
-    base: dict[str, dict[str, Any]], arm: dict[str, dict[str, Any]], describe: bool = False
+    base: dict[str, dict[str, Any]],
+    arm: dict[str, dict[str, Any]],
+    describe: bool = False,
+    leave_out: frozenset[str] = frozenset(),
 ) -> dict:
+    """`leave_out`: question ids dropped from both runs first (known gold errors)."""
     if set(base) != set(arm):
         raise SystemExit("the two runs answer different questions; not a paired comparison")
+    dropped = sorted(set(base) & leave_out)
+    base = {i: r for i, r in base.items() if i not in leave_out}
+    arm = {i: r for i, r in arm.items() if i not in leave_out}
     if not describe and not any("arm_applied" in r for r in arm.values()):
         raise SystemExit("the second run has no `arm_applied` field; is it an arm run?")
     unscored = ("unjudged", "error")
     ids = sorted(i for i in base if base[i]["label"] not in unscored
                  and arm[i]["label"] not in unscored)  # fmt: skip
     out: dict[str, Any] = {"paired": len(ids), "unjudged_or_failed": len(base) - len(ids)}
+    if dropped:
+        out["left_out"] = dropped
     # Questions that raised in either run: their outcome is unknown, so a decision
     # made without them could pass an arm on the very question it broke.
     out["failed"] = sum(1 for i in base if "error" in (base[i]["label"], arm[i]["label"]))
@@ -140,11 +155,19 @@ def main() -> None:
     parser.add_argument(
         "--describe", action="store_true", help="compare two settings, not an arm: no keep rule"
     )
+    parser.add_argument(
+        "--leave-out-gold-errors",
+        action="store_true",
+        help=f"drop the analyst set's known gold errors ({GOLD_ERRORS}) from both runs",
+    )
     args = parser.parse_args()
+    leave_out = gold_errors() if args.leave_out_gold_errors else frozenset()
     pairs = {}
     for pair in args.pairs:
         base_run, arm_run = pair.split(":")
-        pairs[pair] = compare_pair(load(base_run), load(arm_run), describe=args.describe)
+        pairs[pair] = compare_pair(
+            load(base_run), load(arm_run), describe=args.describe, leave_out=leave_out
+        )
     report: dict[str, Any] = {"arm": args.arm, "pairs": pairs}
     if args.describe:
         report["decision"] = None

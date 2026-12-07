@@ -1,0 +1,40 @@
+# The one run on the analyst test split (196 questions), with the setup frozen in D-037
+# and committed before it runs. Nothing here is changed after the run, whatever the result.
+dataset = "analyst"
+split = "test"
+
+judge_model = "gemini-3.1-pro-preview"
+
+# The v2 pipeline, the baseline the agent has to beat (settings as on dev, D-034).
+[[run]]
+name = "rag_w4000"
+context = "retrieval"
+word_budget = 4000
+expand_abbreviations = true
+
+# The gold evidence pages: the ceiling for any retrieval.
+[[run]]
+name = "oracle"
+context = "oracle"
+
+# The single agent with the verifier (D-035, D-036): xbrl_facts, search_filing and the
+# calculator, 6 steps. The reference for what the orchestrator and critic add.
+[[run]]
+name = "agent_verify"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+verify = true
+
+# The final agent: one worker per company, a combiner, the verifier, and the critic whose
+# revision the verifier checks (D-036). Questions it does not split replay the single
+# agent's cache, as on dev, so the two differ only where the final agent adds something.
+[[run]]
+name = "final"
+context = "agent"
+tools = "no_sections"
+step_limit = 6
+verify = true
+orchestrate = true
+critic = true
+replay_of = "agent_verify"

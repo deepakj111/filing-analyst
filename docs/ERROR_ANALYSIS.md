@@ -134,3 +134,21 @@ From [`test_settings.json`](../evals/results/compare/test_settings.json), with p
   - **Its wins:** the two unnamed-company or unnamed-period questions (00601, 02416), where it is handed the right filing; the retrieval miss (00651); 00521; and 02119.
   - **Its losses:** 00807 and 01328, both definition choices.
   - It costs about 8x more to generate ($19.69 vs $2.33 for 99 questions), with a median latency of 12.3 s vs 7.9 s.
+
+---
+
+# Analyst test split: the agent's misses (D-037)
+
+Every miss of the four settings run once on the 196 test questions, read from the answer, the judge's reason and the trace. This is analysis; no score depends on it.
+
+| Setting | Misses | What happened |
+|---|---|---|
+| Final agent | 1 | `analyst_ratio_053`: a gold error. The gold takes EOG's capital expenditures from one of the two lines the cash flow statement adds; the agent used both, and also gave the gold's figure as an alternative. Every setting but the oracle missed it; the oracle's answer, hedged the same way, was passed by the judge. |
+| Single agent with verifier | 3 | `analyst_peer_023` and `analyst_peer_027`: three-company peer questions where it reached its 6-step limit and returned an empty answer and the placeholder "dummy". The forced-final note and its retry (D-035) did not prevent it here. The orchestrator answers both by giving each company its own worker. Plus `analyst_ratio_053`. |
+| Oracle | 4 | Three screens whose replies were cut off at the output limit, as on stress (10 of 60 cut off there), and `analyst_single_018`, declined because the given pages did not show Intel's fiscal 2025 dividends. The oracle is a single call with no room to finish a long screen; it is a reference, not a ceiling, on screens. |
+| v2 pipeline | 13 | 11 declines on peer and screen questions, whose figures span filings the router does not combine. Plus the two gold-error questions. |
+
+**What it changes.**
+- The pipeline's only failure type on this split is the one the agent was built for (D-031). On single-filing questions it matches the agent.
+- A placeholder can still reach the user from the single agent at its step limit. The product should treat a final answer under 25 characters as no answer, not show it. That is for step 7.
+- The judge treats hedged answers inconsistently (ratio_053). D-019 noted the same on wrong-reason declines.

@@ -11,10 +11,26 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 > test split run once. **In progress:** analyst research across companies and years. An
 > agent answers with tools (XBRL facts, filing search, a calculator), and a verifier,
 > per-company workers and a critic are each kept only by a rule written before their run
-> (D-031 to D-036). Its numbers so far are development results, in
-> [`docs/DECISIONS.md`](docs/DECISIONS.md); the held-out test run is next (step 6 of
-> [`docs/ROADMAP.md`](docs/ROADMAP.md)). What it is for and why each component exists:
+> (D-031 to D-036). Its held-out test result is below (D-037); the product surface is
+> next (step 7 of [`docs/ROADMAP.md`](docs/ROADMAP.md)). What it is for and why each
+> component exists:
 > [`docs/PRODUCT.md`](docs/PRODUCT.md).
+
+## Agent results: analyst test split (run once)
+
+196 held-out questions over 10-Ks and earnings releases of 33 companies: single figures, trends, ratios, peer comparisons, screens, earnings releases, narrative, unanswerable and false-premise questions. No question or gold answer is written by a model or by hand: gold comes from XBRL or the filing text by program, and narrative candidates must also pass a model review (D-032). The setup was frozen and committed before the run (D-037). Judged by `gemini-3.1-pro-preview`, with 95% bootstrap intervals; cost is a high estimate from list prices.
+
+| Setting | Correct | Cost per 100 questions | Median latency |
+|---|---|---|---|
+| v2 pipeline (retrieval, one call) | 0.934 (0.898–0.969) | $2 | 6 s |
+| Oracle (gold evidence pages given) | 0.980 (0.959–0.995) | $2 | 6 s |
+| Single agent with verifier | 0.985 (0.969–1.000) | $8 | 35 s |
+| **Final agent:** per-company workers, verifier, critic | **0.995 (0.985–1.000)** | $16 | 46 s |
+
+- Against the pipeline: +5.6 points (paired 95% interval +2.6 to +8.7), 11 wins and no losses, p = 0.001. All the wins are questions spanning several companies, where the pipeline declines.
+- Against the single agent: 2 wins, no losses, not significant. The gain is confined to the 26 questions the orchestrator split by company.
+- The one miss is a gold error found in review (EOG's capital expenditures take only one of two lines). It is listed, not edited, and raw accuracy is the headline.
+- The set is built by the same code as the development sets, so this is a held-out split, not an outside benchmark.
 
 ## What v2 is
 
