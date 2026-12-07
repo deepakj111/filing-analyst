@@ -12,6 +12,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 PAGE = "../src/filing_analyst/ui.py"
+# AppTest allows 3 s per run by default; a cold first run with streamlit imports can take longer.
 QUESTION = "What was Walmart's capital expenditures for fiscal 2026?"
 PEER = (
     "Comparing each company's fiscal 2024, which of Walmart, Target and Costco had the lowest "
@@ -79,7 +80,7 @@ def stub(
 
 def test_ask_shows_the_answer_its_sources_and_checks(monkeypatch: pytest.MonkeyPatch) -> None:
     sent = stub(monkeypatch)
-    at = AppTest.from_file(PAGE).run()
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
     assert "33 companies · 144 filings" in at.sidebar.success[0].value
     assert at.sidebar.info  # replay mode is shown
     at.selectbox(key="ask_example").select(QUESTION).run()
@@ -95,7 +96,7 @@ def test_ask_shows_the_answer_its_sources_and_checks(monkeypatch: pytest.MonkeyP
 
 def test_compare_fills_its_form_from_an_evaluated_example(monkeypatch: pytest.MonkeyPatch) -> None:
     sent = stub(monkeypatch, body={**ANSWER, "question": PEER, "companies": ["Walmart", "Target"]})
-    at = AppTest.from_file(PAGE).run()
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
     at.selectbox(key="compare_example").select(PEER).run()
     assert at.multiselect(key="compare_tickers").value == ["WMT", "TGT", "COST"]
     assert at.radio(key="compare_which").value == "lowest"
@@ -105,7 +106,7 @@ def test_compare_fills_its_form_from_an_evaluated_example(monkeypatch: pytest.Mo
 
 def test_no_answer_and_api_errors_are_shown(monkeypatch: pytest.MonkeyPatch) -> None:
     stub(monkeypatch, body={**ANSWER, "status": "no_answer", "answer": "No answer: limits."})
-    at = AppTest.from_file(PAGE).run()
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
     at.text_area(key="ask_question").input("What was Walmart's capex?").run()
     at.button[0].click().run()
     assert [e.value for e in at.error] == ["No answer: limits."]
@@ -117,6 +118,6 @@ def test_no_answer_and_api_errors_are_shown(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_an_unreachable_api_disables_the_pages(monkeypatch: pytest.MonkeyPatch) -> None:
     stub(monkeypatch, up=False)
-    at = AppTest.from_file(PAGE).run()
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
     assert "API not reachable" in at.sidebar.error[0].value
     assert all(b.disabled for b in at.button)
