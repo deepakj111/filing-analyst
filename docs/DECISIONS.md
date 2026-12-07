@@ -1591,17 +1591,17 @@ Server CPU per request fell from 285 ms to 195 ms. Throughput rose to between 14
 
 - **With uvicorn's default 5-second health check,** failed requests lost their connection (`RemoteProtocolError`, and one `ReadError`). Each failed run that records it had one worker replaced: the supervisor kills a worker that misses its health check, and that drops the requests it had in flight.
 - **With the check raised to 60 s,** no worker was replaced, and both runs still failed. A worker stalled for longer than a facts query's 10-second limit.
-  - **5 requests returned 500.** The time-out was raised while the response was being built (`faithfulness.fact_values`), and nothing there catches it ([the server's tracebacks](../evals/results/api/load_four_workers_healthcheck60_errors.txt)).
+  - **5 requests returned 500.** The time-out was raised in the verifier's fact look-up (`faithfulness.fact_values`): 3 times in the agent loop's verifier check, and 2 times while the response was being built. Neither path catches it ([the server's tracebacks](../evals/results/api/load_four_workers_healthcheck60_errors.txt)).
   - **4 returned 503, a replay miss.** The likely path is the same time-out inside the agent: the loop hands a tool's error to the model, so the next turn's cache key differs. The agent's tool errors aren't logged, so this is not confirmed.
   - **4 lost their connection** (`ReadError`).
   - At 32 clients, p99 latency reached 25 s.
 - **Stalls show at low load too.** At 4 clients, single requests took 4.0 to 5.7 s in runs whose median was under 130 ms (`after_2`, `after_3`, `openblas1_1`).
 - **Not the cause:** OpenBLAS's threads. With one thread, both runs failed.
 - **The cause of the stalls is not found.**
-- **No gain over one process can be claimed on this machine.** Throughput with four workers varied between runs: at 32 clients, from 5 to 27 requests a second. The workers held 4.1 to 5.0 GB resident, against 1.6 GB for one process, on a 7.1 GB machine.
+- **No gain over one process can be claimed on this machine.** Throughput with four workers varied between runs: at 32 clients, from 5 to 27 requests a second. The workers held 3.7 to 5.0 GB resident, against 1.6 GB for one process, on a 7.1 GB machine.
 - **The service is fixed by not shipping workers.** The image and the compose stack already run one process. A deployment scales by adding containers until the stall is understood.
 
-**Found, not fixed.** A facts query that times out while the response is being built returns a 500, not an answer with that figure marked unconfirmed. This entry allowed one change, so `SCALING.md` lists the fix.
+**Found, not fixed.** A facts query that times out in the verifier's look-up returns a 500, not an answer with that figure marked unconfirmed. It happens at both call sites: the agent loop's verifier check, and building the response. This entry allowed one change, so `SCALING.md` lists the fix.
 
 **What `SCALING.md` takes from the final run's records (196 analyst test questions):**
 - **Model time:** median 45 s, p95 174 s, max 396 s.
