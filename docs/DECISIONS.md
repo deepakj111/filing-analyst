@@ -1412,3 +1412,30 @@ Raw accuracy is the headline. Since only misses were checked, the adjustment fav
 - **The trial.** Two questions (5 and 6) ran first, with the setup as committed now, to check the tools, the verifier, the critic and the grader end to end: no errors, about $0.61, and nothing changed after it. The trial used the run's own cache, so the full run replays those two answers and grades. Both stopped at the 6-step limit; the summary now counts why each answer stopped.
 - **Steps.** For a question split by company, `steps` adds up each worker's steps and the combining agent's, so it can exceed 6; `stopped` is the combining agent's reason.
 - **Downloads.** A filing is written to a temporary file and renamed, so with questions and workers running in parallel no thread reads one half-written. The two filing downloaders now share this code; the trial's 11 saved filings were checked complete.
+
+**Results (27 questions, run once on 2026-12-07; graded by `gemini-3.1-pro-preview`).** No setting was changed after the trial or after the run, and no question was run twice. Figures: [`finance_agent/final/summary.json`](../evals/results/finance_agent/final/summary.json). Intervals are 95% bootstrap intervals over questions.
+
+| Questions | n | Score (0–100) | All must-pass |
+|---|---|---|---|
+| All | 27 | 47.2 [33.5, 60.9] | 9 of 27, 0.33 [0.15, 0.52] |
+| Need no stock price | 20 | 52.3 [34.9, 68.9] | 9 of 20, 0.45 [0.25, 0.65] |
+| Need a stock price | 7 | 32.8 [20.2, 42.9] | 0 of 7 |
+
+- **By type** (3 questions each, so single cases): General Qualitative 86.7, Adjustments 66.7, Comparables 61.1, General Quantitative 60.0, Precedents 49.8, Disclosure 49.6, Market 37.6, Earnings 13.3, Financial Modeling 0.0.
+- **The 6-step limit decides most of it.** 20 of 27 answers stopped at the limit. The 12 questions the orchestrator split by company (6 steps per worker) average 63.2; the 15 answered by one agent (6 steps in all) average 34.4. Finding a filing takes `list_filings`, then one or more `search_filing` calls, where an analyst question was often one `xbrl_facts` query. 14 of the 15 single-agent questions used all 6 steps (the median question made 5 tool calls), and 9 of the 11 misses that need no price are among them. The comparison is descriptive: the two groups differ in question type too.
+- **Why the 18 misses missed** (a miss fails at least one must-pass criterion; read from the answer, the grader's reasons and the trace, which is analysis, not scoring):
+  - needs a stock price, declined as instructed: 7 (questions 7, 8, 9, 10, 12, 13, 26);
+  - no answer, or a one-sentence one, at the step limit: 3 (19, 20, 27);
+  - a part declined as not reported, after the steps ran out: 4 (15, 18, 22, 25);
+  - a figure that differs from the rubric's, not traced further: 4 (5, 14, 21, 23). The trial note above called question 5 an answer with no number; it gives figures, and they differ from the rubric's.
+- **Empty answers reached the output.** On 10 questions the forced final turn first came back empty; the retry (D-035) fixed 7. Questions 16, 19 and 20 stayed empty. The critic did not rescue 19 and 20: its reply was cut off at its 8,192-token limit (thinking included), and a cut-off review keeps the answer before it. On question 16 the critic replaced an empty answer with a full one, which met every criterion.
+- **Faithfulness:** 255 of 437 figures confirmed (58%), against 93.5% on stress. These answers compute more (multiples, margins, DCF and LBO steps), and a computed figure is never confirmed (D-036).
+- **Cost and time:** $7.73 to generate and $0.47 to grade, so about $29 per 100 questions to generate, against $16 for the final agent on the analyst test. Wall time per question, tools included, 2 questions at a time: median 119 s, 95th percentile 166 s. 0 errors and 0 API retries.
+- **Committed answers.** Some answers restate their question. In the committed rows, any run of 40 or more characters an answer copies from its own question is replaced by "[question text]" (14 answers); scores were computed on the full answers, which stay in `data/`.
+- **The grader.** Its reasons for the 14 answers scoring under 50 were read against the answers; each names what the answer states or leaves out. There is no second grader, so its leniency on wording is not measured.
+
+**What it means.**
+- The frozen agent is built for questions a filing or two answers. On these, its 6-step limit, chosen on analyst dev (D-035), is the binding constraint for a single agent. A larger limit was not tried: it would be tuned on these 27 questions.
+- The product must not show an empty answer. The rule from D-037 (a final answer under 25 characters is no answer) is for step 7, and so is a larger output limit for the critic.
+- Price questions need a price source. Without one the agent can at best score their filing parts.
+- The leaderboard's figures are accuracy on a private set, with a different grader and with tools for prices and web search, so this score is not placed next to them.

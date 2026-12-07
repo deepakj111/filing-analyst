@@ -198,12 +198,38 @@ def evaluate_safely(q: Question, **kwargs: Any) -> dict[str, Any]:
 
 
 # Committed rows leave out the question, the grader's reasons (which quote the criteria)
-# and the trace (which repeats the question).
+# and the trace (which repeats the question). An answer that copies a run of the question
+# has it replaced by a marker.
 PRIVATE = ("question", "reasons", "trace")
+COPIED = 40  # characters in a row shared with the question
+MARKER = "[question text]"
+
+
+def without_question(answer: str, question: str, n: int = COPIED) -> str:
+    """The answer with every run of `n` or more characters copied from the question
+    replaced by a marker."""
+    spans: list[tuple[int, int]] = []
+    for i in range(len(question) - n + 1):
+        start = answer.find(question[i : i + n])
+        while start != -1:
+            spans.append((start, start + n))
+            start = answer.find(question[i : i + n], start + 1)
+    merged: list[list[int]] = []
+    for a, b in sorted(spans):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    for a, b in reversed(merged):
+        answer = answer[:a] + MARKER + answer[b:]
+    return answer
 
 
 def public(row: dict[str, Any]) -> dict[str, Any]:
-    return {k: v for k, v in row.items() if k not in PRIVATE}
+    kept = {k: v for k, v in row.items() if k not in PRIVATE}
+    if "answer" in kept:
+        kept["answer"] = without_question(kept["answer"], row.get("question", ""))
+    return kept
 
 
 def group(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:

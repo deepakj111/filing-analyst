@@ -152,3 +152,21 @@ Every miss of the four settings run once on the 196 test questions, read from th
 - The pipeline's only failure type on this split is the one the agent was built for (D-031). On single-filing questions it matches the agent.
 - A placeholder can still reach the user from the single agent at its step limit. The product should treat a final answer under 25 characters as no answer, not show it. That is for step 7.
 - The judge treats hedged answers inconsistently (ratio_053). D-019 noted the same on wrong-reason declines.
+
+---
+
+# Finance Agent Benchmark public questions: the misses (D-038)
+
+The 18 of 27 answers that fail at least one must-pass criterion, read from the answer, the grader's reasons and the trace (kept in `data/`, since the questions are not licensed for the repo). This is analysis; no score depends on it.
+
+| Cause | Questions | What happened |
+|---|---|---|
+| Needs a stock price | 7, 8, 9, 10, 12, 13, 26 | The agent has no price tool, says so as instructed, and answers the filing parts. None of the 7 can meet every must-pass criterion. |
+| No answer at the step limit | 19, 20, 27 | Single-agent questions that used all 6 steps. The forced final answer came back empty twice for 19 and 20, and the critic's review was cut off at its output limit, so the empty answer stood. 27 gave one sentence saying what it still needed. |
+| Part declined after the steps ran out | 15, 18, 22, 25 | The agent said the filings do not report a figure it had not yet found: a target company's revenue, guidance in an earnings release, a purchase price allocation's earlier amounts. 18 also read the question's two dates as fiscal period ends. |
+| A different figure | 5, 14, 21, 23 | Figures that differ from the rubric's: the rent added to Adjusted EBITDA (5), the revenue and adjusted EBITDA behind two multiples (14), guidance beats and misses (21), and restructuring differences left out with a percentage not at the precision asked (23). Why each differs was not traced to its source. |
+
+**What it changes.**
+- 9 of the 11 misses that need no price are single-agent questions that used all 6 steps. On analyst questions one `xbrl_facts` query often sufficed; here finding a filing takes a `list_filings` call before any search. The step limit was fixed on analyst dev (D-035) and was not raised for this run.
+- The forced-final retry (D-035) did not stop empty answers here: 3 of 10 first-empty final turns stayed empty, and the critic rescued one. The product's rule that an answer under 25 characters is no answer (D-037) is for step 7, with a larger output limit for the critic.
+- Earnings Analysis (13.3) and Financial Modeling (0.0) are the weakest types: they need guidance from 8-K exhibits across several quarters, or a model built from many inputs, both long for 6 steps.

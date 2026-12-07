@@ -236,6 +236,15 @@ def test_committed_rows_hold_no_question_or_rubric_text() -> None:
     assert not {"question", "reasons", "trace"} & set(kept) and kept["score"] == 100.0
 
 
+def test_committed_answers_drop_runs_copied_from_the_question() -> None:
+    q = "Using the midpoint of the company's guidance for fiscal 2027, what is implied revenue?"
+    a = "Taking the midpoint of the company's guidance for fiscal 2027, revenue is $10."
+    assert runner.without_question(a, q) == "Tak[question text]revenue is $10."
+    assert runner.without_question("Revenue is $10.", q) == "Revenue is $10."
+    kept = runner.public(row(1, 100.0, True, question=q, answer=a))
+    assert "guidance for fiscal 2027" not in kept["answer"]
+
+
 def test_the_frozen_run_is_the_final_agent() -> None:
     run = runner.frozen_run()
     assert (run["step_limit"], run["judge_model"]) == (6, "gemini-3.1-pro-preview")
