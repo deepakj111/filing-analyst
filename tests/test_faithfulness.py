@@ -5,6 +5,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
 from filing_analyst.evals import faithfulness as f
 
 
@@ -74,3 +76,27 @@ def test_cut_off_and_failed_answers_are_left_out() -> None:
     ]
     report = f.score_run(rows)
     assert (report["answers"], report["cut_off_left_out"], report["share"]) == (1, 1, None)
+
+
+def test_only_the_verifier_reads_a_timed_out_fact_look_up_as_not_found(monkeypatch: Any) -> None:
+    """D-041: the verifier goes on without the fact; the metric still raises, so a slow
+    query cannot lower a score, and any other failure still raises in both."""
+    fact = ("WMT_FY2026_10K", "Revenues 0000104169-26-000055")
+
+    def timed_out(query: str, path: Any = None) -> dict[str, Any]:
+        raise TimeoutError("query stopped after 10 s")
+
+    monkeypatch.setattr(f.facts, "sql", timed_out)
+    assert f.verifier_fact_values(*fact) == []
+    with pytest.raises(TimeoutError):
+        f.fact_values(*fact)
+    row = {"answer": "Revenue was $5 million.", "cited_pages": [], "cited_facts": [fact]}
+    with pytest.raises(TimeoutError):
+        f.score_row(row, page=lambda d, p: "")
+
+    def failed(query: str, path: Any = None) -> dict[str, Any]:
+        raise ValueError("query failed: no such table")
+
+    monkeypatch.setattr(f.facts, "sql", failed)
+    with pytest.raises(ValueError):
+        f.verifier_fact_values(*fact)

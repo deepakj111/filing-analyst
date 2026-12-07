@@ -37,7 +37,7 @@ One `uvicorn` process serves the 188 replayable test questions from the response
 **Four workers in one container failed 7 of 9 runs** (D-040).
 - Workers stall for seconds at a time, for a reason not yet found.
 - With uvicorn's default 5-second health check, its supervisor killed a stalled worker, and the requests in flight were dropped.
-- With the check raised to 60 s, no worker was killed, but a stalled worker's facts query passed its 10-second limit. Requests then returned 500 or 503.
+- With the check raised to 60 s, no worker was killed, but a stalled worker's facts query passed its 10-second limit. Requests then returned 500 or 503. The 500s came from the verifier's fact look-up; since D-041 a time-out there leaves the figure unconfirmed instead of failing the request.
 - Four workers held 3.7 to 5.0 GB resident, and their throughput varied too much between runs to claim a gain.
 - So the image runs one process, and capacity comes from more containers.
 
@@ -111,6 +111,6 @@ Measured on the analyst corpus: 33 companies and 144 filings (111 10-Ks and 33 e
 2. A shared limiter against the model provider's quota, counting each per-company agent.
 3. A shared response cache.
 4. `OPENBLAS_NUM_THREADS=1` (measured: half the CPU, same latency).
-5. A facts query that times out in the verifier, whether in the agent loop or while the response is built, should mark that figure unconfirmed instead of returning a 500 (found in D-040).
+5. Done in D-041: a facts query that times out in the verifier leaves that figure unconfirmed instead of returning a 500 (found in D-040). While the response is built, the answer is a 200 with the figure unconfirmed. In the agent loop the figure is sent back to the model like any unconfirmed one: live, that is one more model turn; in replay, that note was never recorded, so the request gets the replay miss's 503. The four-worker load test was not run again.
 6. Several workers per container, only once the stall in D-040 is found.
 7. Larger output limits for the critic and the combining agent (D-038, D-039), measured against a rule written first.

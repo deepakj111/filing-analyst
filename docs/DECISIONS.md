@@ -1601,7 +1601,7 @@ Server CPU per request fell from 285 ms to 195 ms. Throughput rose to between 14
 - **No gain over one process can be claimed on this machine.** Throughput with four workers varied between runs: at 32 clients, from 5 to 27 requests a second. The workers held 3.7 to 5.0 GB resident, against 1.6 GB for one process, on a 7.1 GB machine.
 - **The service is fixed by not shipping workers.** The image and the compose stack already run one process. A deployment scales by adding containers until the stall is understood.
 
-**Found, not fixed.** A facts query that times out in the verifier's look-up returns a 500, not an answer with that figure marked unconfirmed. It happens at both call sites: the agent loop's verifier check, and building the response. This entry allowed one change, so `SCALING.md` lists the fix.
+**Found, not fixed.** A facts query that times out in the verifier's look-up returns a 500, not an answer with that figure marked unconfirmed. It happens at both call sites: the agent loop's verifier check, and building the response. This entry allowed one change, so `SCALING.md` lists the fix. Fixed in D-041.
 
 **What `SCALING.md` takes from the final run's records (196 analyst test questions):**
 - **Model time:** median 45 s, p95 174 s, max 396 s.
@@ -1610,3 +1610,34 @@ Server CPU per request fell from 285 ms to 195 ms. Throughput rose to between 14
 - **Estimated cost:** $0.16 per question on average, and $1.39 for a screen question.
 
 Live, the model sets the pace, not the container.
+
+---
+
+## D-041 A facts look-up that times out in the verifier leaves the figure unconfirmed
+
+**Context.** D-040 found that a facts query past its 10-second limit in the verifier's look-up (`faithfulness.fact_values`) raises `TimeoutError`, and nothing catches it. Under load with four workers it happened at both call sites: the agent loop's verifier check, and building the response. Either way the API returned 500 ([the server's tracebacks](../evals/results/api/load_four_workers_healthcheck60_errors.txt)). **This entry is written before the code.**
+
+**The rule.**
+- In the verifier, a cited fact whose look-up times out gives no values, as if the fact were not found. A figure it would have confirmed is unconfirmed, unless a cited page confirms it.
+- This holds at both call sites. The response is a 200, with that figure in `verifier.unconfirmed`.
+- Each time-out is logged as a warning, without the question.
+- Only `TimeoutError` is caught. Any other failed look-up still raises.
+- The faithfulness metric (`score_run`) still raises on a time-out. A score must not drop because a query was slow; the scoring is run again instead.
+
+**What it changes in the agent loop.** The loop sends the verifier's unconfirmed figures back to the model as a note (D-036). A figure left unconfirmed by a time-out goes into that note like any other. So:
+- Live, the model gets the verifier's one extra final-answer turn.
+- In replay, that note is not in the recorded run, so the next turn's cache key differs and the API returns the replay miss's 503, not a 500. If a cited page confirms the figure, the note is unchanged and the replay matches.
+- No recorded run had a time-out: no answer row and no API record contains one; only the D-040 server log does. A run without a time-out takes the same path as before, so no eval row and no replayed answer can change.
+
+**Kept only if:**
+- the D-039 replay check is unchanged: 188 identical, and the 8 return 503;
+- the suite passes, with tests that make `facts.sql` raise `TimeoutError` at each call site and get a 200 with the figure unconfirmed.
+
+**Result (2026-12-07). Kept: both conditions hold.**
+- The D-039 replay check is unchanged: 188 identical, and the 8 return 503. Every replayed answer's log line (status, steps, citations, facts, unconfirmed figures) is identical before and after the change.
+- The suite passes. New tests make `facts.sql` raise `TimeoutError`:
+  - while the response is built: a 200, the figure in `verifier.unconfirmed`, and the warning logged;
+  - in the agent loop, with a scripted model: a 200, the figure sent back once and still unconfirmed;
+  - in the metric: `fact_values` and `score_row` still raise, and a look-up that fails any other way still raises in the verifier.
+- The change is one function, `faithfulness.verifier_fact_values`, used by both call sites. The Finance Agent Benchmark's verifier (D-038) is left as it is: its look-up also scores the answer.
+- Not measured: the four-worker load test was not run again. Its 500s came from this path, but its stalls and dropped connections have another cause, still not found (D-040).

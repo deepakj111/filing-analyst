@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -39,6 +40,7 @@ from filing_analyst.tools import facts
 
 RESULTS = Path("evals/results/answers")
 OUT_DIR = Path("evals/results/faithfulness")
+logger = logging.getLogger(__name__)
 
 _FIGURE = re.compile(
     r"(?<![\w.,-])(?P<dollar>\$)?\s?(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
@@ -113,6 +115,18 @@ def fact_values(filing: str, description: str, path: Path | None = None) -> list
     if "error" in result:
         raise RuntimeError(f"fact lookup failed: {result['error']}")
     return [float(row[0]) for row in result["rows"]]
+
+
+def verifier_fact_values(filing: str, description: str, path: Path | None = None) -> list[float]:
+    """`fact_values` for the verifier, in the agent loop and in the API's response. A look-up
+    that times out gives no values, as if the fact were not found: the figures it would have
+    confirmed are left unconfirmed instead of failing the request (D-041). The metric calls
+    `fact_values`, which still raises, so a slow query cannot lower a score."""
+    try:
+        return fact_values(filing, description, path)
+    except TimeoutError:
+        logger.warning("fact look-up timed out; its figures are left unconfirmed")
+        return []
 
 
 @lru_cache(maxsize=64)
