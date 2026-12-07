@@ -127,7 +127,11 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 - The test found each XBRL query reopening the database; fixing that cut the single-client median from 174 ms to 49 ms.
 - Four workers per container failed 7 of 9 runs: workers stall for a reason not yet found, and uvicorn killed them or a query ran past its time limit. The image runs one process.
 
-Next: the README rewrite and the walkthrough. The plan as first written follows.
+**Verifier time-outs done (2026-12-07, D-041):** a facts query that times out in the verifier leaves its figure unconfirmed instead of returning 500, the bug the load test found. Replay unchanged: 188 identical, 8 return 503. An eval row names any fact whose look-up timed out.
+
+**README and walkthrough done (2026-12-07):** the README leads with the product and the three levels of evaluation; [`WALKTHROUGH.md`](WALKTHROUGH.md) is the script for the recorded demo, run in replay mode. The recording itself is made from that script.
+
+The plan as first written follows.
 
 - **API:**
   - `/ask` (agent);

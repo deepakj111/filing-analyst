@@ -150,7 +150,7 @@ Every miss of the four settings run once on the 196 test questions, read from th
 
 **What it changes.**
 - The pipeline's only failure type on this split is the one the agent was built for (D-031). On single-filing questions it matches the agent.
-- A placeholder can still reach the user from the single agent at its step limit. The product should treat a final answer under 25 characters as no answer, not show it. That is for step 7.
+- A placeholder can still reach the user from the single agent at its step limit. The API returns a final answer under 25 characters with the status "no answer", not the text (D-039).
 - The judge treats hedged answers inconsistently (ratio_053). D-019 noted the same on wrong-reason declines.
 
 ---
@@ -168,5 +168,5 @@ The 18 of 27 answers that fail at least one must-pass criterion, read from the a
 
 **What it changes.**
 - 9 of the 11 misses that need no price are single-agent questions that used all 6 steps. On analyst questions one `xbrl_facts` query often sufficed; here finding a filing takes a `list_filings` call before any search. The step limit was fixed on analyst dev (D-035) and was not raised for this run.
-- The forced-final retry (D-035) did not stop empty answers here: 3 of 10 first-empty final turns stayed empty, and the critic rescued one. The product's rule that an answer under 25 characters is no answer (D-037) is for step 7, with a larger output limit for the critic.
+- The forced-final retry (D-035) did not stop empty answers here: 3 of 10 first-empty final turns stayed empty, and the critic rescued one. The API now returns an answer under 25 characters as "no answer" (D-039). The critic's output limit was not raised: it is part of the cached request, so raising it would stop the tested answers from replaying. It is a change for a live version, measured against a rule written then.
 - Earnings Analysis (13.3) and Financial Modeling (0.0) are the weakest types: they need guidance from 8-K exhibits across several quarters, or a model built from many inputs, both long for 6 steps.
