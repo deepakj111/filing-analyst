@@ -1,4 +1,5 @@
-# Only pyproject.toml, uv.lock, README.md and src/ are copied into the image.
+# Only pyproject.toml, uv.lock, README.md, src/ and the analyst set's files
+# (evals/datasets, which the API reads) are copied into the image.
 # Everything else stays out of the build context: data is mounted at run time,
 # and local-only files must never reach an image.
 *
@@ -6,4 +7,5 @@
 !uv.lock
 !README.md
 !src/
+!evals/datasets/
 **/__pycache__

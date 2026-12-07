@@ -12,8 +12,9 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 > agent answers with tools (XBRL facts, filing search, a calculator), and a verifier,
 > per-company workers and a critic are each kept only by a rule written before their run
 > (D-031 to D-036). Its held-out test result is below (D-037), with the public Finance
-> Agent Benchmark questions as an outside reference (D-038). The product surface is next
-> (step 7 of [`docs/ROADMAP.md`](docs/ROADMAP.md)). What it is for and why each
+> Agent Benchmark questions as an outside reference (D-038). The product surface is in
+> progress (step 7 of [`docs/ROADMAP.md`](docs/ROADMAP.md)): the API and the pages run the
+> final agent and replay its test answers (D-039). What it is for and why each
 > component exists:
 > [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
@@ -141,22 +142,37 @@ Raw per-question results are under [`evals/results/`](evals/results/).
 docker compose up --build    # then open http://localhost:8501
 ```
 
-The page asks the API, which runs the evaluated pipeline (D-027): routing, retrieval with finance abbreviations spelled out, then an answer with page citations, or a decline when the filings don't support one. By default it runs in **replay mode**, answering from the response cache with no cloud credentials, so the example questions work offline. Live answers from Vertex AI use `compose.live.yaml`, which mounts gcloud application-default credentials.
+The pages ask the API, which runs the final agent exactly as it was tested (D-037, D-039):
+- **Ask** takes any question about the 33 covered companies;
+- **Compare** asks which of a few companies had the highest or lowest value of a ratio in a fiscal year;
+- **Screen** asks which of a list of companies saw a ratio fall from one fiscal year to the next.
 
-To check that the running stack answers exactly as the evaluation did (51 of 51 dev questions, D-027):
+Compare and Screen write their question in the analyst set's own wording. Every answer comes with:
+- its status: answered, declined, or no answer (never an empty one);
+- the cited pages, each linked to the filing on EDGAR, and the cited XBRL facts;
+- the calculations;
+- what the verifier and the critic found;
+- steps, tokens, an estimated cost, and the trace.
+
+By default the stack runs in **replay mode**: answers come from the response cache, with no cloud credentials. Only the evaluated questions are served, which the pages list: 188 of the 196 analyst test questions. The other 8 had a model turn the cache did not store at the time (D-039). Live answers from Vertex AI use `compose.live.yaml`, which mounts gcloud application-default credentials.
+
+To check that the API answers exactly as the evaluation did, run this against the running stack. It checks every analyst test question: the 188 must be identical in answer, cited pages and cited facts, and the 8 must return 503 ([`replay_analyst_test_final_http.json`](evals/results/api/replay_analyst_test_final_http.json)). Without `--url`, it starts the API in-process.
 
 ```bash
-uv run python -m filing_analyst.evals.api_replay fb_dev_arms rag_w4000_abbrev --url http://localhost:8000
+uv run python -m filing_analyst.evals.api_replay analyst_test final --url http://localhost:8000
 ```
 
-Both need the FinanceBench files and the shared index under `data/`:
-- `uv run python -m filing_analyst.datasets.financebench download` fetches the files, pinned and hash-checked.
-- The first retrieval eval run builds the index; this embeds the corpus and needs Vertex AI.
+Both need the analyst corpus under `data/`:
+- `python -m filing_analyst.datasets.analyst_filings fetch`, then `... analyst_filings exhibits` and `... analyst_releases fetch`, download the 10-Ks and earnings releases from EDGAR (set `SEC_USER_AGENT`).
+- `python -m filing_analyst.tools.facts load --analyst-set` loads the XBRL facts store.
+- Replay also needs the response cache, which the eval runs wrote and which is not in the repository. Without it, use live mode.
 
 ```bash
-curl -s localhost:8000/ask -H 'content-type: application/json' \
-  -d '{"question": "How much has the effective tax rate of American Express changed between FY2021 and FY2022?"}'
+curl -s localhost:8000/compare -H 'content-type: application/json' \
+  -d '{"tickers": ["MSFT", "ORCL", "CRM"], "ratio": "operating_margin", "fiscal_year": 2025}'
 ```
+
+`GET /examples` lists every evaluated question with the request body that asks it. `GET /companies` and `GET /metrics` list what `/compare` and `/screen` accept.
 
 ## Development
 

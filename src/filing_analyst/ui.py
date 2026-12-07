@@ -1,9 +1,11 @@
-"""A single Streamlit page over the API: ask a question, read the cited pages.
+"""Streamlit pages over the API: ask a question, compare peers, screen companies.
 
     uv run --extra ui streamlit run src/filing_analyst/ui.py
 
-It talks to the API over HTTP (FILING_ANALYST_API_URL, default http://localhost:8000)
-and holds no state of its own.
+Each answer shows its status, the cited pages (with a link to the filing on EDGAR), the
+XBRL facts, the calculations, what the verifier and the critic found, and the agent's
+trace. The page talks to the API over HTTP (FILING_ANALYST_API_URL, default
+http://localhost:8000) and holds no state beyond the session's last answers.
 """
 
 from __future__ import annotations
@@ -15,91 +17,257 @@ import httpx
 import streamlit as st
 
 API_URL = os.environ.get("FILING_ANALYST_API_URL", "http://localhost:8000")
-TIMEOUT = 120.0  # seconds; a long answer with thinking can take a while
-
-# FinanceBench dev questions the evaluated pipeline answers correctly. In the last,
-# the model answers for FY2023 and says what the retrieved pages don't cover.
-# In replay mode these are answerable from the response cache.
-EXAMPLES = [
-    "What is the FY2018 capital expenditure amount (in USD millions) for 3M? Give a response "
-    "to the question by relying on the details shown in the cash flow statement.",
-    "How much has the effective tax rate of American Express changed between FY2021 and FY2022?",
-    "In 2022 Q2, which of JPM's business segments had the highest net income?",
-    "Is Boeing's business subject to cyclicality?",
-    "What are major acquisitions that AMCOR has done in FY2023, FY2022 and FY2021?",
-]
+TIMEOUT = 600.0  # seconds; a live comparison of many companies can take minutes
 
 
-def get(path: str) -> dict[str, Any] | None:
+@st.cache_data(ttl=60, show_spinner=False)
+def get(path: str) -> Any:
     try:
         r = httpx.get(f"{API_URL}{path}", timeout=10.0)
         r.raise_for_status()
-        result: dict[str, Any] = r.json()
-        return result
+        return r.json()
     except httpx.HTTPError:
         return None
 
 
-def ask(question: str) -> tuple[int, dict[str, Any]]:
-    r = httpx.post(f"{API_URL}/ask", json={"question": question}, timeout=TIMEOUT)
+def post(path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    r = httpx.post(f"{API_URL}{path}", json=body, timeout=TIMEOUT)
     return r.status_code, r.json()
 
 
 def show_answer(body: dict[str, Any]) -> None:
-    if body["answerable"]:
+    if body["status"] == "no_answer":
+        st.error(body["answer"])
+    elif body["status"] == "declined":
+        st.warning("The filings don't support a full answer; see what is missing.")
         st.markdown(body["answer"])
     else:
-        st.warning("The retrieved pages don't fully answer this; see what's missing.", icon="⚠️")
         st.markdown(body["answer"])
-    timings = body["timings_ms"]
-    searched = body["filings_searched"]
-    st.caption(
-        f"{body['excerpts']} excerpts, {body['context_words']:,} words from "
-        f"{'all filings' if searched is None else ', '.join(searched)} · "
-        f"retrieval {timings['retrieve']:.0f} ms · generation {timings['generate']:.0f} ms · "
-        f"{body['model']}"
+
+    usage = body["usage"]
+    split = (
+        f" · split by company: {', '.join(body['companies'])}" if len(body["companies"]) > 1 else ""
     )
+    st.caption(
+        f"{body['steps']} steps, {body['tool_calls']} tool calls, "
+        f"stopped: {body['stopped']}{split} · "
+        f"{usage['input_tokens']:,} tokens in, {usage['output_tokens']:,} out · "
+        f"~${usage['cost_usd']:.3f} · model time {usage['model_seconds']:.0f} s · {body['model']}"
+        + (" · replayed from the cache" if body["replay"] else "")
+    )
+
+    verifier = body["verifier"]
+    if verifier["figures"]:
+        found = verifier["figures"] - len(verifier["unconfirmed"])
+        st.info(
+            f"Verifier: {found} of {verifier['figures']} figures found in what the answer cites."
+            + (
+                f" Not found: {', '.join(verifier['unconfirmed'])}. A figure computed from "
+                "cited inputs is not counted as found; see the calculations."
+                if verifier["unconfirmed"]
+                else ""
+            )
+        )
+    critic = body["critic"]
+    if critic and critic["revised"]:
+        st.caption(f"The critic revised the answer: {critic['problem']}")
+    elif critic:
+        st.caption("The critic accepted the answer.")
+
     if body["citations"]:
         st.subheader("Cited pages")
     for c in body["citations"]:
-        filing = c["doc_name"].replace("_", " ")
-        title = f"[{c['excerpt']}] {c['company']} · {filing} · page {c['page']}"
-        with st.expander(title):
-            st.text(c["text"])
+        with st.expander(
+            f"{c['company'] or c['filing']} · {c['filing'].replace('_', ' ')} · page {c['page']}"
+        ):
+            if c["url"]:
+                st.markdown(f"[The filing on EDGAR]({c['url']})")
+            st.text(c["text"] or "(not in the corpus)")
+    if body["facts"]:
+        st.subheader("XBRL facts")
+        st.table([{"filing": f["filing"], "fact": f["fact"]} for f in body["facts"]])
+    if body["calculations"]:
+        st.subheader("Calculations")
+        st.table([
+            {"company": c["worker"] or "", "expression": c["expression"],
+             "inputs": ", ".join(f"{k} = {v:,.6g}" for k, v in c["inputs"].items()),
+             "result": "" if c["result"] is None else f"{c['result']:,.6g}",
+             "error": c["error"] or ""}
+            for c in body["calculations"]
+        ])  # fmt: skip
+    with st.expander("Trace"):
+        st.json(body["trace"], expanded=False)
+
+
+def run(path: str, request: dict[str, Any], key: str) -> None:
+    with st.spinner("The agent is reading the filings…"):
+        try:
+            status, body = post(path, request)
+        except httpx.HTTPError as exc:
+            st.session_state[key] = {"error": f"Request failed: {exc}"}
+            return
+    if status == 200:
+        st.session_state[key] = body
+    else:
+        detail = body.get("detail", f"HTTP {status}")
+        st.session_state[key] = {"error": detail if isinstance(detail, str) else str(detail)}
+
+
+def show_result(key: str) -> None:
+    body = st.session_state.get(key)
+    if body is None:
+        return
+    if "error" in body:
+        st.error(body["error"])
+    else:
+        if body["question"]:
+            st.caption(f"Asked: {body['question']}")
+        show_answer(body)
+
+
+def pick(examples: list[dict[str, Any]], endpoint: str, prefix: str) -> None:
+    """A selectbox of the evaluated questions for one endpoint. Choosing one fills the
+    form below it, through the form widgets' session-state keys."""
+    mine = {e["question"]: e["request"] for e in examples if e["endpoint"] == endpoint}
+    if not mine:
+        return
+
+    def fill() -> None:
+        request = mine.get(st.session_state[f"{prefix}_example"])
+        if request is None:
+            return
+        if endpoint == "/ask":
+            st.session_state["ask_question"] = request["question"]
+            return
+        st.session_state[f"{prefix}_tickers"] = list(request["tickers"])
+        st.session_state[f"{prefix}_ratio"] = request["ratio"]
+        if endpoint == "/compare":
+            st.session_state["compare_year"] = int(request["fiscal_year"])
+            st.session_state["compare_which"] = "highest" if request["highest"] else "lowest"
+        else:
+            st.session_state["screen_year"] = int(request["to_year"])
+
+    st.selectbox(
+        f"Evaluated questions ({len(mine)})", ["", *mine], key=f"{prefix}_example",
+        on_change=fill, format_func=lambda q: q or "Choose one, or write your own below",
+    )  # fmt: skip
+
+
+def ask_page(examples: list[dict[str, Any]], ready: bool) -> None:
+    st.write("Any question about the covered companies' filings and XBRL figures.")
+    pick(examples, "/ask", "ask")
+    question = st.text_area("Question", key="ask_question", height=100, max_chars=1000)
+    if st.button("Ask", type="primary", disabled=not ready or len(question.strip()) < 3):
+        run("/ask", {"question": question.strip()}, "ask_result")
+    show_result("ask_result")
+
+
+def form_defaults(prefix: str, metrics: list[dict[str, Any]], year: int) -> None:
+    st.session_state.setdefault(f"{prefix}_tickers", [])
+    st.session_state.setdefault(f"{prefix}_ratio", metrics[0]["key"] if metrics else "")
+    st.session_state.setdefault(f"{prefix}_year", year)
+
+
+def company_options(companies: list[dict[str, Any]]) -> dict[str, str]:
+    return {c["ticker"]: f"{c['name']} ({c['ticker']})" for c in companies}
+
+
+def compare_page(
+    examples: list[dict[str, Any]], companies: list[dict[str, Any]],
+    metrics: list[dict[str, Any]], ready: bool,
+) -> None:  # fmt: skip
+    st.write(
+        "Which of a few companies had the highest or lowest value of a ratio in a fiscal year."
+    )
+    pick(examples, "/compare", "compare")
+    form_defaults("compare", metrics, 2025)
+    st.session_state.setdefault("compare_which", "highest")
+    options = company_options(companies)
+    labels = {m["key"]: m["label"] for m in metrics}
+    tickers = st.multiselect(
+        "Companies",
+        list(options),
+        key="compare_tickers",
+        format_func=lambda t: options.get(t, t),
+        max_selections=12,
+    )
+    ratio = st.selectbox(
+        "Ratio", list(labels), key="compare_ratio", format_func=lambda k: labels.get(k, k)
+    )
+    year = st.number_input("Fiscal year (each company's own label)", 2023, 2026,
+                           key="compare_year")  # fmt: skip
+    which = st.radio("Which", ["highest", "lowest"], key="compare_which", horizontal=True)
+    if st.button("Compare", type="primary", disabled=not ready or len(tickers) < 2):
+        body = {"tickers": tickers, "ratio": ratio, "fiscal_year": int(year),
+                "highest": which == "highest"}  # fmt: skip
+        run("/compare", body, "compare_result")
+    show_result("compare_result")
+
+
+def screen_page(
+    examples: list[dict[str, Any]], companies: list[dict[str, Any]],
+    metrics: list[dict[str, Any]], ready: bool,
+) -> None:  # fmt: skip
+    st.write("Which of a list of companies saw a ratio fall from one fiscal year to the next.")
+    pick(examples, "/screen", "screen")
+    form_defaults("screen", metrics, 2025)
+    options = company_options(companies)
+    labels = {m["key"]: m["label"] for m in metrics}
+    tickers = st.multiselect(
+        "Companies",
+        list(options),
+        key="screen_tickers",
+        format_func=lambda t: options.get(t, t),
+        max_selections=20,
+    )
+    ratio = st.selectbox(
+        "Ratio", list(labels), key="screen_ratio", format_func=lambda k: labels.get(k, k)
+    )
+    y1 = st.number_input("Fiscal year", 2024, 2026, key="screen_year")
+    st.caption(f"Compared with fiscal {int(y1) - 1}.")
+    if st.button("Screen", type="primary", disabled=not ready or len(tickers) < 2):
+        body = {"tickers": tickers, "ratio": ratio, "from_year": int(y1) - 1, "to_year": int(y1)}
+        run("/screen", body, "screen_result")
+    show_result("screen_result")
 
 
 def main() -> None:
     st.set_page_config(page_title="filing-analyst", page_icon="📄", layout="centered")
     st.title("filing-analyst")
-    st.caption("Answers from SEC filings, citing the pages they come from.")
+    st.caption("Answers from SEC filings and XBRL figures, with every source cited and checked.")
 
     health = get("/health")
+    companies = get("/companies") or []
+    metrics = get("/metrics") or []
+    examples = get("/examples") or []
     with st.sidebar:
         if health is None:
             st.error(f"API not reachable at {API_URL}")
         else:
-            st.success(f"{health['filings']} filings · {health['chunks']:,} chunks")
+            st.success(f"{health['companies']} companies · {health['filings']} filings")
             if health["replay"]:
-                st.info("Replay mode: only questions already asked can be answered.")
+                st.info(
+                    "Replay mode: answers come from the evaluation's cache, so only the "
+                    "evaluated questions can be answered. Pick one from a list."
+                )
         st.markdown(
-            "Retrieval is routed to the company and fiscal year the question names. "
-            "The model answers only from the retrieved pages and declines when they "
-            "don't contain the answer."
+            "An agent queries XBRL figures, searches the 10-Ks and computes with a "
+            "calculator. A question about several companies gets one worker per company. "
+            "A verifier checks every figure against what the answer cites, and a critic "
+            "reviews the answer before it is returned."
         )
+        if companies:
+            with st.expander("Covered companies"):
+                st.write(", ".join(f"{c['name']} ({c['ticker']})" for c in companies))
 
-    example = st.selectbox("Example questions", ["", *EXAMPLES])
-    question = st.text_area("Question", value=example, height=100, max_chars=1000)
-    if st.button("Ask", type="primary", disabled=health is None or len(question.strip()) < 3):
-        with st.spinner("Searching the filings…"):
-            try:
-                status, body = ask(question.strip())
-            except httpx.HTTPError as exc:
-                st.error(f"Request failed: {exc}")
-                return
-        if status == 200:
-            show_answer(body)
-        else:
-            st.error(body.get("detail", f"HTTP {status}"))
+    ready = health is not None
+    ask_tab, compare_tab, screen_tab = st.tabs(["Ask", "Compare", "Screen"])
+    with ask_tab:
+        ask_page(examples, ready)
+    with compare_tab:
+        compare_page(examples, companies, metrics, ready)
+    with screen_tab:
+        screen_page(examples, companies, metrics, ready)
 
 
 main()

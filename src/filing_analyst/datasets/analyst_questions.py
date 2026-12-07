@@ -306,6 +306,21 @@ def screen_outcome(changes: dict[str, tuple[float, float]]) -> tuple[list[str], 
     return kept, fell
 
 
+def peer_question(names: list[str], ratio: str, year: int, highest: bool) -> str:
+    """A peer question's wording; the API's /compare writes its question with it too."""
+    listed = ", ".join(names[:-1]) + " and " + names[-1]
+    word = "highest" if highest else "lowest"
+    return (f"Comparing each company's fiscal {year}, which of {listed} had the {word} "
+            f"{RATIOS[ratio].label}?")  # fmt: skip
+
+
+def screen_question(names: list[str], ratio: str, y0: int, y1: int) -> str:
+    """A screen question's wording; the API's /screen writes its question with it too."""
+    return (f"Of the following companies, which had a lower {RATIOS[ratio].label} in their "
+            f"fiscal {y1} than in their fiscal {y0}: {', '.join(names)}? List every one that "
+            "did.")  # fmt: skip
+
+
 def peer(
     b: Build, group: list[str], ratio: str, year: int, highest: bool
 ) -> AnalystQuestion | None:
@@ -322,10 +337,7 @@ def peer(
     if too_close(scored[0][0], scored[1][0], RATIOS[ratio].unit):
         b.dropped.append(f"peer:{'/'.join(group)}:{ratio}:FY{year}: too close")
         return None
-    names = [name(b, t) for t in group]
-    word = "highest" if highest else "lowest"
-    q = (f"Comparing each company's fiscal {year}, which of {names[0]}, {names[1]} and {names[2]} "
-         f"had the {word} {RATIOS[ratio].label}?")  # fmt: skip
+    q = peer_question([name(b, t) for t in group], ratio, year, highest)
     detail = "; ".join(
         f"{name(b, t)} {v:.1f}" + ("%" if RATIOS[ratio].unit == "percent" else "")
         for v, t in scored
@@ -358,9 +370,7 @@ def screen(b: Build, tickers: list[str], ratio: str, y0: int, y1: int) -> Analys
     fell = [name(b, t) for t in fallers]
     inputs = [i for t in kept for i in used[t]]
     lines = [f"{name(b, t)} {changes[t][0]:.1f} -> {changes[t][1]:.1f}" for t in kept]
-    listed = ", ".join(name(b, t) for t in kept)
-    q = (f"Of the following companies, which had a lower {RATIOS[ratio].label} in their fiscal "
-         f"{y1} than in their fiscal {y0}: {listed}? List every one that did.")  # fmt: skip
+    q = screen_question([name(b, t) for t in kept], ratio, y0, y1)
     return AnalystQuestion("", "screen", q, ", ".join(sorted(fell)), sorted(fell), "companies",
                            {}, kept, [y0, y1], inputs, "; ".join(lines))  # fmt: skip
 
