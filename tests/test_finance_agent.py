@@ -248,3 +248,28 @@ def test_committed_answers_drop_runs_copied_from_the_question() -> None:
 def test_the_frozen_run_is_the_final_agent() -> None:
     run = runner.frozen_run()
     assert (run["step_limit"], run["judge_model"]) == (6, "gemini-3.1-pro-preview")
+
+
+def test_a_cited_name_that_names_no_filing_confirms_nothing(monkeypatch, tmp_path):
+    def missing(doc_name: str) -> list[str]:
+        raise LookupError(doc_name)
+
+    monkeypatch.setattr(edgar_wide, "pages_of", missing)
+    page, _ = runner.edgar_sources(tmp_path / "facts.duckdb")
+    assert page("XYZ_10-K_0000000000-25-000001", 0) == ""
+
+
+def test_a_failed_download_fails_the_question_and_is_not_cached(monkeypatch, tmp_path):
+    calls = []
+
+    def flaky(doc_name: str) -> list[str]:
+        calls.append(doc_name)
+        if len(calls) == 1:
+            raise OSError("connection reset")
+        return ["page zero", "page one"]
+
+    monkeypatch.setattr(edgar_wide, "pages_of", flaky)
+    page, _ = runner.edgar_sources(tmp_path / "facts.duckdb")
+    with pytest.raises(OSError):
+        page("ABC_10-K_0000000000-25-000001", 1)
+    assert page("ABC_10-K_0000000000-25-000001", 1) == "page one"

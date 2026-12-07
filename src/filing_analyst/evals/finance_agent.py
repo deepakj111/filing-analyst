@@ -92,8 +92,11 @@ def edgar_sources(store: Path) -> tuple[Page, Lookup]:
     def pages(doc_name: str) -> tuple[str, ...]:
         try:
             return tuple(edgar_wide.pages_of(doc_name))
-        except (LookupError, ValueError, StopIteration, OSError):
-            return ()  # a cited filing that isn't there confirms nothing
+        except (LookupError, ValueError, StopIteration):
+            # A cited name that names no filing confirms nothing. A network or disk
+            # failure is not caught: it fails the question, which is then counted as an
+            # error, rather than being cached as a filing with no pages.
+            return ()
 
     def page(doc_name: str, number: int) -> str:
         found = pages(doc_name)
