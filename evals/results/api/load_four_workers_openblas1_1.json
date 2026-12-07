@@ -1,0 +1,146 @@
+{
+  "label": "four_workers_openblas1_1",
+  "target": "http://localhost:8012",
+  "server_command": "OPENBLAS_NUM_THREADS=1 uvicorn filing_analyst.api:app --workers 4  --log-level warning",
+  "namespace": "answers:analyst_test:agent_verify:r0",
+  "questions": 188,
+  "order": "shuffled, seed 0",
+  "warm_up": {
+    "concurrency": 1,
+    "seconds": 20.96,
+    "errors": 0
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 188,
+      "seconds": 14.66,
+      "requests_per_second": 12.82,
+      "p50_ms": 51.1,
+      "p95_ms": 199.3,
+      "p99_ms": 698.6,
+      "max_ms": 1090.0,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 2,
+      "requests": 188,
+      "seconds": 11.58,
+      "requests_per_second": 16.23,
+      "p50_ms": 81.7,
+      "p95_ms": 287.3,
+      "p99_ms": 968.4,
+      "max_ms": 1029.5,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 188,
+      "seconds": 10.97,
+      "requests_per_second": 17.14,
+      "p50_ms": 77.5,
+      "p95_ms": 316.7,
+      "p99_ms": 5544.1,
+      "max_ms": 5656.9,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 8,
+      "requests": 188,
+      "seconds": 11.55,
+      "requests_per_second": 16.28,
+      "p50_ms": 179.6,
+      "p95_ms": 609.7,
+      "p99_ms": 5452.4,
+      "max_ms": 5615.6,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 16,
+      "requests": 188,
+      "seconds": 6.37,
+      "requests_per_second": 29.5,
+      "p50_ms": 352.5,
+      "p95_ms": 1216.2,
+      "p99_ms": 2184.6,
+      "max_ms": 2963.2,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 32,
+      "requests": 188,
+      "seconds": 14.14,
+      "requests_per_second": 13.29,
+      "p50_ms": 1270.0,
+      "p95_ms": 5280.3,
+      "p99_ms": 6915.4,
+      "max_ms": 7825.3,
+      "errors": 5,
+      "differs": [
+        {
+          "id": "analyst_single_016",
+          "status": 0,
+          "ms": 7616.8,
+          "differs": [
+            "error RemoteProtocolError"
+          ]
+        },
+        {
+          "id": "analyst_false_premise_007",
+          "status": 0,
+          "ms": 7595.0,
+          "differs": [
+            "error RemoteProtocolError"
+          ]
+        },
+        {
+          "id": "analyst_unanswerable_011",
+          "status": 0,
+          "ms": 7875.4,
+          "differs": [
+            "error RemoteProtocolError"
+          ]
+        },
+        {
+          "id": "analyst_single_057",
+          "status": 0,
+          "ms": 7462.6,
+          "differs": [
+            "error RemoteProtocolError"
+          ]
+        },
+        {
+          "id": "analyst_single_008",
+          "status": 0,
+          "ms": 7178.9,
+          "differs": [
+            "error RemoteProtocolError"
+          ]
+        }
+      ]
+    }
+  ],
+  "requests_sent": 1316,
+  "server": {
+    "cpu_seconds": 186.2,
+    "processes_replaced": 1,
+    "processes": 6,
+    "resident_mb": 4103.7
+  },
+  "server_cpu_ms_per_request": 141.5,
+  "client_cpu_seconds": 6.0,
+  "machine": {
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cores": 12,
+    "memory_gb": 7.1,
+    "system": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.11.9"
+  },
+  "passed": false,
+  "note": "timings and memory depend on the machine and on the load generator running beside the server; the match counts don't"
+}

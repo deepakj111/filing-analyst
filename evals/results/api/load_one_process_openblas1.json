@@ -1,0 +1,105 @@
+{
+  "label": "one_process_openblas1",
+  "target": "http://localhost:8012",
+  "server_command": "OPENBLAS_NUM_THREADS=1 uvicorn filing_analyst.api:app --workers 1  --log-level warning",
+  "namespace": "answers:analyst_test:agent_verify:r0",
+  "questions": 188,
+  "order": "shuffled, seed 0",
+  "warm_up": {
+    "concurrency": 1,
+    "seconds": 12.78,
+    "errors": 0
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 188,
+      "seconds": 13.25,
+      "requests_per_second": 14.19,
+      "p50_ms": 51.2,
+      "p95_ms": 169.3,
+      "p99_ms": 454.6,
+      "max_ms": 476.3,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 2,
+      "requests": 188,
+      "seconds": 11.36,
+      "requests_per_second": 16.55,
+      "p50_ms": 84.5,
+      "p95_ms": 290.0,
+      "p99_ms": 701.7,
+      "max_ms": 871.1,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 188,
+      "seconds": 10.93,
+      "requests_per_second": 17.2,
+      "p50_ms": 180.1,
+      "p95_ms": 486.4,
+      "p99_ms": 979.5,
+      "max_ms": 1618.7,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 8,
+      "requests": 188,
+      "seconds": 12.69,
+      "requests_per_second": 14.82,
+      "p50_ms": 458.7,
+      "p95_ms": 1046.4,
+      "p99_ms": 1795.4,
+      "max_ms": 2849.5,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 16,
+      "requests": 188,
+      "seconds": 12.61,
+      "requests_per_second": 14.91,
+      "p50_ms": 951.5,
+      "p95_ms": 1850.2,
+      "p99_ms": 2979.1,
+      "max_ms": 3864.8,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 32,
+      "requests": 188,
+      "seconds": 14.13,
+      "requests_per_second": 13.3,
+      "p50_ms": 2098.1,
+      "p95_ms": 3704.2,
+      "p99_ms": 5542.5,
+      "max_ms": 5611.1,
+      "errors": 0,
+      "differs": []
+    }
+  ],
+  "requests_sent": 1316,
+  "server": {
+    "cpu_seconds": 130.6,
+    "processes_replaced": 0,
+    "processes": 1,
+    "resident_mb": 1642.7
+  },
+  "server_cpu_ms_per_request": 99.2,
+  "client_cpu_seconds": 4.0,
+  "machine": {
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cores": 12,
+    "memory_gb": 7.1,
+    "system": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.11.9"
+  },
+  "passed": true,
+  "note": "timings and memory depend on the machine and on the load generator running beside the server; the match counts don't"
+}

@@ -12,9 +12,10 @@ comparison (answer text, cited pages, cited facts). The test fails on any non-20
 difference: under load, a difference is a concurrency bug.
 
 Writes evals/results/api/load_<label>.json: p50/p95/p99/max latency, requests per second
-and errors per level, the machine, and with --pid the server's resident memory (the
-process and its children, such as uvicorn's workers). Needs a running server in replay
-mode and no API access.
+and errors per level, the load generator's CPU time, and the machine. With --pid, also the
+server's CPU time, resident memory and how many of its processes were replaced during the
+run (a uvicorn worker killed and restarted), counting the process and its children. Needs a
+running server in replay mode and no API access.
 """
 
 from __future__ import annotations
@@ -101,8 +102,8 @@ def summarize(concurrency: int, results: list[dict[str, Any]], seconds: float) -
     }
 
 
-def resident_mb(pid: int) -> float:
-    """Resident memory of `pid` and its descendants, in MB, from /proc."""
+def process_tree(pid: int) -> set[int]:
+    """`pid` and its descendants, such as uvicorn's workers, from /proc."""
     parents: dict[int, int] = {}
     for entry in Path("/proc").iterdir():
         if entry.name.isdigit():
@@ -116,14 +117,43 @@ def resident_mb(pid: int) -> float:
         children = [p for p, parent in parents.items() if parent in frontier and p not in tree]
         tree.update(children)
         frontier = children
+    return tree
+
+
+def resident_mb(pids: set[int]) -> float:
+    """Resident memory of these processes, in MB."""
     kb = 0
-    for p in tree:
+    for p in pids:
         try:
             status = Path(f"/proc/{p}/status").read_text()
         except OSError:
             continue
         kb += next((int(x.split()[1]) for x in status.splitlines() if x.startswith("VmRSS")), 0)
     return round(kb / 1024, 1)
+
+
+def cpu_seconds(pids: set[int]) -> dict[int, float]:
+    """User plus system CPU time each live process has used so far."""
+    tick = os.sysconf("SC_CLK_TCK")
+    out = {}
+    for p in pids:
+        try:
+            fields = Path(f"/proc/{p}/stat").read_text().rsplit(")", 1)[1].split()
+        except OSError:
+            continue
+        out[p] = (int(fields[11]) + int(fields[12])) / tick
+    return out
+
+
+def server_usage(
+    before: dict[int, float], after: dict[int, float], tree_after: set[int]
+) -> dict[str, Any]:
+    """What the server used between two samples. A process replaced in between (a worker
+    killed and restarted) loses the CPU time it used, so the total is then a lower bound."""
+    replaced = sorted(set(before) - set(after))
+    used = sum(after[p] - before.get(p, 0.0) for p in after)
+    return {"cpu_seconds": round(used, 1), "processes_replaced": len(replaced),
+            "processes": len(tree_after), "resident_mb": resident_mb(tree_after)}  # fmt: skip
 
 
 def machine() -> dict[str, Any]:
@@ -150,6 +180,9 @@ async def main_async(args: argparse.Namespace) -> dict[str, Any]:
         examples = (await client.get("/examples")).json()
         random.Random(0).shuffle(examples)  # noqa: S311 (a fixed order, not a secret)
 
+        tree = process_tree(args.pid) if args.pid else set()
+        server_before = cpu_seconds(tree)
+        client_before = time.process_time()
         warm, warm_s = await run_level(client, examples, rows, args.levels[0])
         levels = []
         for c in args.levels:
@@ -157,10 +190,16 @@ async def main_async(args: argparse.Namespace) -> dict[str, Any]:
             level = summarize(c, results, seconds)
             levels.append(level)
             print(json.dumps({k: v for k, v in level.items() if k != "differs"}))
+    client_cpu = time.process_time() - client_before
+    server = None
+    if args.pid:
+        tree_after = process_tree(args.pid)
+        server = server_usage(server_before, cpu_seconds(tree_after), tree_after)
+    sent = len(warm) + sum(level["requests"] for level in levels)
     return {
         "label": args.label,
         "target": args.url,
-        "server": args.server,
+        "server_command": args.server,
         "namespace": health["namespace"],
         "questions": len(examples),
         "order": "shuffled, seed 0",
@@ -170,7 +209,12 @@ async def main_async(args: argparse.Namespace) -> dict[str, Any]:
             "errors": sum(r["status"] != 200 for r in warm),
         },
         "levels": levels,
-        "server_resident_mb": resident_mb(args.pid) if args.pid else None,
+        "requests_sent": sent,
+        "server": server,
+        "server_cpu_ms_per_request": round(server["cpu_seconds"] * 1000 / sent, 1)
+        if server
+        else None,
+        "client_cpu_seconds": round(client_cpu, 1),
         "machine": machine(),
         "passed": all(not level["differs"] for level in levels),
         "note": "timings and memory depend on the machine and on the load generator "
@@ -183,7 +227,9 @@ def main() -> None:
     parser.add_argument("--url", default="http://localhost:8000")
     parser.add_argument("--label", required=True, help="names the output file")
     parser.add_argument("--server", default="", help="how the server was started, recorded")
-    parser.add_argument("--pid", type=int, help="the server's process id, for its memory")
+    parser.add_argument(
+        "--pid", type=int, help="the server's process id: its CPU time, memory and restarts"
+    )
     parser.add_argument(
         "--levels",
         type=lambda s: tuple(int(x) for x in s.split(",")),

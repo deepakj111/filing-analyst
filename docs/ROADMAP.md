@@ -124,8 +124,8 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 
 **Load test and `SCALING.md` done (2026-12-07, D-040):**
 - One process passes at up to 32 clients: every response is identical to the evaluation.
-- The test found each XBRL query reopening the database; fixing that cut the single-client median from 181 ms to 46 ms.
-- Four workers per container failed: uvicorn killed stalled workers, dropping requests. The image runs one process.
+- The test found each XBRL query reopening the database; fixing that cut the single-client median from 174 ms to 49 ms.
+- Four workers per container failed 7 of 9 runs: workers stall for a reason not yet found, and uvicorn killed them or a query ran past its time limit. The image runs one process.
 
 Next: the README rewrite and the walkthrough. The plan as first written follows.
 

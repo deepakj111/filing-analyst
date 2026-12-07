@@ -70,3 +70,21 @@ def test_a_different_answer_or_a_failure_under_load_is_reported() -> None:
     differs = {r["id"]: r["differs"] for r in level["differs"]}
     assert differs == {"q1": ["answer"], "q2": ["status 503"], "q3": ["error ReadTimeout"]}
     assert level["errors"] == 2
+
+
+def test_server_usage_counts_cpu_and_a_replaced_worker() -> None:
+    from filing_analyst.evals.load_test import server_usage
+
+    before = {1: 1.0, 2: 10.0, 3: 20.0}
+    after = {1: 1.5, 2: 14.0, 4: 3.0}  # worker 3 was killed and replaced by 4
+    usage = server_usage(before, after, set())
+    assert usage["cpu_seconds"] == 7.5 and usage["processes_replaced"] == 1
+
+
+def test_this_process_is_found_with_its_cpu_time() -> None:
+    import os
+
+    from filing_analyst.evals.load_test import cpu_seconds, process_tree
+
+    me = os.getpid()
+    assert me in process_tree(me) and cpu_seconds({me})[me] > 0

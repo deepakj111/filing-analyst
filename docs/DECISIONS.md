@@ -1547,44 +1547,61 @@ Live latency is dominated by the model. It is taken from the final run's recorde
 
 Anything not measured is marked as an estimate.
 
-**Result (2026-12-07).** Four runs:
-- [`load_one_process_before.json`](../evals/results/api/load_one_process_before.json) and [`load_one_process_after.json`](../evals/results/api/load_one_process_after.json);
-- [`load_four_workers_before.json`](../evals/results/api/load_four_workers_before.json) and [`load_four_workers_after.json`](../evals/results/api/load_four_workers_after.json).
+**Result (2026-12-07).** Every figure below comes from a saved run in `evals/results/api/`. Besides the latencies, each run records the server's CPU time, its resident memory and how many of its processes were replaced, read from `/proc` over the server's process tree. CPU per request is the server's CPU time divided by all 1,316 requests of a run, warm-up included.
 
-**One process, the way the image runs it: passes.** Every response matched the eval at every level, before and after the change.
+**One process, the way the image runs it: passes.** Every response matched the eval at every level, before and after the change ([`load_one_process_before.json`](../evals/results/api/load_one_process_before.json), [`load_one_process_after.json`](../evals/results/api/load_one_process_after.json)).
 
 | Concurrency | Before: req/s | Before: p50 / p95 ms | After: req/s | After: p50 / p95 ms |
 |---|---|---|---|---|
-| 1 | 4.5 | 181 / 494 | 14.9 | 46 / 183 |
-| 2 | 11.6 | 134 / 424 | 16.8 | 84 / 283 |
-| 4 | 14.3 | 223 / 653 | 14.2 | 202 / 668 |
-| 8 | 14.7 | 459 / 970 | 13.9 | 484 / 1,064 |
-| 16 | 14.2 | 971 / 1,838 | 13.5 | 1,061 / 1,908 |
-| 32 | 13.2 | 2,154 / 3,873 | 12.8 | 2,186 / 3,906 |
+| 1 | 4.6 | 174 / 504 | 13.7 | 49 / 199 |
+| 2 | 10.7 | 144 / 416 | 17.0 | 79 / 317 |
+| 4 | 14.2 | 220 / 619 | 16.3 | 187 / 554 |
+| 8 | 10.3 | 631 / 1,637 | 14.9 | 437 / 995 |
+| 16 | 11.2 | 1,189 / 2,300 | 15.5 | 905 / 1,772 |
+| 32 | 9.2 | 2,825 / 6,454 | 14.2 | 1,922 / 3,541 |
 
 **The connection change is kept.** It met all three conditions:
 - the D-039 replay check is unchanged: 188 identical, and the 8 return 503;
 - the suite passes, with new tests for connection reuse, reopening after a rebuild, 16 threads querying at once, and the time limit;
-- the single-client median fell from 181 ms to 46 ms. In-process it fell from about 170 ms to 54 ms.
+- the single-client median fell from 174 ms to 49 ms. In-process it fell from about 170 ms to 54 ms ([`replay_analyst_test_final.json`](../evals/results/api/replay_analyst_test_final.json)).
 
-It did not raise the ceiling. One process still levels off at about 14 requests a second from concurrency 2 to 4, and past that only latency grows. Its resident memory rose from 1.35 GB to 1.64 GB, because the open connection keeps DuckDB's buffers.
+Server CPU per request fell from 285 ms to 195 ms. Throughput rose to between 14 and 17 requests a second, and levels off there: past 2 clients only latency grows. Resident memory rose from 1.37 GB to 1.65 GB, because the open connection keeps DuckDB's buffers.
 
-**Where the ceiling comes from. These diagnostic runs were not saved.**
-- The load generator is not the limit: it used 3.5 CPU-seconds in a 42-second run.
-- The server used 95 CPU-seconds for 564 requests, about 170 ms of CPU each against a 44 ms median. NumPy's OpenBLAS starts a thread per core for the vector search. Limited to one thread (`OPENBLAS_NUM_THREADS=1`), the server used 45 CPU-seconds, with the same latency and throughput.
-- What is left is Python running about 80 ms of work per request, one thread at a time.
-- The OpenBLAS setting is not applied: this entry allowed one change. `SCALING.md` lists it.
+**Where the ceiling comes from.**
+- **Not the load generator.** It used 4.9 CPU-seconds over the whole after-run.
+- **More than one thread is busy.** The server used 195 ms of CPU per request against a 49 ms single-client median. NumPy's OpenBLAS starts a thread per core for each vector search. With `OPENBLAS_NUM_THREADS=1` ([`load_one_process_openblas1.json`](../evals/results/api/load_one_process_openblas1.json)), CPU per request fell to 99 ms. That run passed, with the same latency (median 51 ms at one client, 2.10 s at 32) and the same throughput (13 to 17 requests a second).
+- **What is left is Python, one thread at a time.** At 14 to 17 requests a second, that is about 60 to 70 ms of work per request.
+- **The OpenBLAS setting is not applied:** this entry allowed one change. `SCALING.md` lists it.
 
-**Four workers: fails, before and after.**
-- **What happened.** 12 requests before the change and 3 after lost their connection after about 6 s.
-- **Why the connections dropped.** uvicorn's supervisor kills a worker that misses its 5-second health check, and that drops every request the worker had in flight. With the check raised to 60 s, one run had no kills and no errors. Workers still stalled for up to 9 s.
-- **Not the cause:**
-  - swapping (none);
-  - the client;
-  - OpenBLAS's threads (with one thread, one of two runs still had a worker killed).
+**Four workers: fails.** Two of nine runs passed. The OpenBLAS and 60-second runs are diagnostics added after the plan; nothing they test ships.
+
+| Run | Setting | Failed requests | Workers replaced | Result |
+|---|---|---|---|---|
+| [`before_1`](../evals/results/api/load_four_workers_before_1.json) | defaults | 12 | not recorded¹ | fail |
+| [`before_2`](../evals/results/api/load_four_workers_before_2.json) | defaults | 0 | 0 | pass |
+| [`after_1`](../evals/results/api/load_four_workers_after_1.json) | defaults | 3 | not recorded¹ | fail |
+| [`after_2`](../evals/results/api/load_four_workers_after_2.json) | defaults | 8 | 1 | fail |
+| [`after_3`](../evals/results/api/load_four_workers_after_3.json) | defaults | 0 | 0 | pass |
+| [`openblas1_1`](../evals/results/api/load_four_workers_openblas1_1.json) | `OPENBLAS_NUM_THREADS=1` | 5 | 1 | fail |
+| [`openblas1_2`](../evals/results/api/load_four_workers_openblas1_2.json) | `OPENBLAS_NUM_THREADS=1` | 3 | 1 | fail |
+| [`healthcheck60_1`](../evals/results/api/load_four_workers_healthcheck60_1.json) | 60 s health check | 1 | 0 | fail |
+| [`healthcheck60_2`](../evals/results/api/load_four_workers_healthcheck60_2.json) | 60 s health check | 12 | 0 | fail |
+
+¹ Run with an earlier version of the script, which recorded latencies and memory only.
+
+- **With uvicorn's default 5-second health check,** failed requests lost their connection (`RemoteProtocolError`, and one `ReadError`). Each failed run that records it had one worker replaced: the supervisor kills a worker that misses its health check, and that drops the requests it had in flight.
+- **With the check raised to 60 s,** no worker was replaced, and both runs still failed. A worker stalled for longer than a facts query's 10-second limit.
+  - **5 requests returned 500.** The time-out was raised while the response was being built (`faithfulness.fact_values`), and nothing there catches it ([the server's tracebacks](../evals/results/api/load_four_workers_healthcheck60_errors.txt)).
+  - **4 returned 503, a replay miss.** The likely path is the same time-out inside the agent: the loop hands a tool's error to the model, so the next turn's cache key differs. The agent's tool errors aren't logged, so this is not confirmed.
+  - **4 lost their connection** (`ReadError`).
+  - At 32 clients, p99 latency reached 25 s.
+- **Stalls show at low load too.** At 4 clients, single requests took 4.0 to 5.7 s in runs whose median was under 130 ms (`after_2`, `after_3`, `openblas1_1`).
+- **Not the cause:** OpenBLAS's threads. With one thread, both runs failed.
 - **The cause of the stalls is not found.**
-- **Throughput** with four workers swung from 12 to 35 requests a second between runs, so no gain over one process can be claimed on this machine.
+- **No gain over one process can be claimed on this machine.** Throughput with four workers varied between runs: at 32 clients, from 5 to 27 requests a second. The workers held 4.1 to 5.0 GB resident, against 1.6 GB for one process, on a 7.1 GB machine.
 - **The service is fixed by not shipping workers.** The image and the compose stack already run one process. A deployment scales by adding containers until the stall is understood.
+
+**Found, not fixed.** A facts query that times out while the response is being built returns a 500, not an answer with that figure marked unconfirmed. This entry allowed one change, so `SCALING.md` lists the fix.
 
 **What `SCALING.md` takes from the final run's records (196 analyst test questions):**
 - **Model time:** median 45 s, p95 174 s, max 396 s.

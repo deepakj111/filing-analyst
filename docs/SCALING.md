@@ -15,14 +15,15 @@ One `uvicorn` process serves the 188 replayable test questions from the response
 
 | Clients at once | Requests/s | p50 | p95 | p99 |
 |---|---|---|---|---|
-| 1 | 14.9 | 46 ms | 183 ms | 463 ms |
-| 2 | 16.8 | 84 ms | 283 ms | 537 ms |
-| 4 | 14.2 | 202 ms | 668 ms | 922 ms |
-| 16 | 13.5 | 1.06 s | 1.91 s | 2.77 s |
-| 32 | 12.8 | 2.19 s | 3.91 s | 6.04 s |
+| 1 | 13.7 | 49 ms | 199 ms | 503 ms |
+| 2 | 17.0 | 79 ms | 317 ms | 558 ms |
+| 4 | 16.3 | 187 ms | 554 ms | 927 ms |
+| 8 | 14.9 | 437 ms | 995 ms | 1.80 s |
+| 16 | 15.5 | 905 ms | 1.77 s | 2.77 s |
+| 32 | 14.2 | 1.92 s | 3.54 s | 5.16 s |
 
-- **The ceiling is about 14 requests a second.** Past 2 to 4 clients, only the wait grows.
-- **Each request is about 80 ms of Python work, and one process runs it one thread at a time.** A replayed answer still runs:
+- **The ceiling is 14 to 17 requests a second.** Past 2 clients, only the wait grows.
+- **Each request is about 60 to 70 ms of Python work, and one process runs it one thread at a time.** A replayed answer still runs:
   - the agent loop;
   - the XBRL queries;
   - the filing search;
@@ -31,11 +32,13 @@ One `uvicorn` process serves the 188 replayable test questions from the response
 
   It skips only the model.
 - **Resident memory is 1.6 GB.** This covers filing pages and search indexes loaded on first use, plus DuckDB's buffers.
-- **The load test found and removed one cost.** Each facts query opened the DuckDB file again, which took about 19 ms of every 25 ms query. Opening it once per process cut the single-client median from 181 ms to 46 ms (D-040).
+- **The load test found and removed one cost.** Each facts query opened the DuckDB file again, which took about 19 ms of every 25 ms query. Opening it once per process cut the single-client median from 174 ms to 49 ms ([`load_one_process_before.json`](../evals/results/api/load_one_process_before.json), D-040).
 
-**Four workers in one container failed the test.**
-- uvicorn's supervisor killed workers that missed its 5-second health check, and the requests in flight were dropped.
-- Workers stall for 5 to 9 s at times, for a reason not yet found.
+**Four workers in one container failed 7 of 9 runs** (D-040).
+- Workers stall for seconds at a time, for a reason not yet found.
+- With uvicorn's default 5-second health check, its supervisor killed a stalled worker, and the requests in flight were dropped.
+- With the check raised to 60 s, no worker was killed, but a stalled worker's facts query passed its 10-second limit. Requests then returned 500 or 503.
+- Four workers held 4.1 to 5.0 GB resident, and their throughput varied too much between runs to claim a gain.
 - So the image runs one process, and capacity comes from more containers.
 
 ### Live mode: from the final run's records
@@ -79,7 +82,7 @@ A live question is different work. The agent calls the model a median of 8 times
 - **Not built:**
   - **Authentication and per-user limits.** v1's sessions were removed because they had no authentication (V1_POSTMORTEM).
   - **Metrics.** The logs record counts only, never question text. Every response already carries what a dashboard would plot: model time, tokens, cost, the reason the run stopped, figures the verifier couldn't confirm, and critic revisions.
-- **One setting to apply first:** `OPENBLAS_NUM_THREADS=1`. NumPy's default starts a thread per core for each vector search. In D-040 it doubled CPU use with no gain in latency. It wasn't applied there, because D-040 allowed one change.
+- **One setting to apply first:** `OPENBLAS_NUM_THREADS=1`. NumPy's default starts a thread per core for each vector search. In D-040, one thread cut the server's CPU per request from 195 ms to 99 ms, at the same latency ([`load_one_process_openblas1.json`](../evals/results/api/load_one_process_openblas1.json)). It wasn't applied there, because D-040 allowed one change.
 
 ## All of EDGAR instead of 33 companies
 
@@ -108,5 +111,6 @@ Measured on the analyst corpus: 33 companies and 144 filings (111 10-Ks and 33 e
 2. A shared limiter against the model provider's quota, counting each per-company agent.
 3. A shared response cache.
 4. `OPENBLAS_NUM_THREADS=1` (measured: half the CPU, same latency).
-5. Several workers per container, only once the stall in D-040 is found.
-6. Larger output limits for the critic and the combining agent (D-038, D-039), measured against a rule written first.
+5. A facts query that times out while the response is built should mark that figure unconfirmed, not return a 500 (found in D-040).
+6. Several workers per container, only once the stall in D-040 is found.
+7. Larger output limits for the critic and the combining agent (D-038, D-039), measured against a rule written first.
