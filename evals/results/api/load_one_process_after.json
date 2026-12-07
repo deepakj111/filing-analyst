@@ -1,0 +1,97 @@
+{
+  "label": "one_process_after",
+  "target": "http://localhost:8012",
+  "server": "uvicorn filing_analyst.api:app --workers 1 --log-level warning",
+  "namespace": "answers:analyst_test:agent_verify:r0",
+  "questions": 188,
+  "order": "shuffled, seed 0",
+  "warm_up": {
+    "concurrency": 1,
+    "seconds": 14.62,
+    "errors": 0
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 188,
+      "seconds": 12.62,
+      "requests_per_second": 14.9,
+      "p50_ms": 46.4,
+      "p95_ms": 182.8,
+      "p99_ms": 463.3,
+      "max_ms": 527.6,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 2,
+      "requests": 188,
+      "seconds": 11.2,
+      "requests_per_second": 16.78,
+      "p50_ms": 84.5,
+      "p95_ms": 282.6,
+      "p99_ms": 536.8,
+      "max_ms": 853.1,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 188,
+      "seconds": 13.2,
+      "requests_per_second": 14.25,
+      "p50_ms": 202.3,
+      "p95_ms": 668.2,
+      "p99_ms": 922.4,
+      "max_ms": 1887.5,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 8,
+      "requests": 188,
+      "seconds": 13.53,
+      "requests_per_second": 13.9,
+      "p50_ms": 484.1,
+      "p95_ms": 1064.5,
+      "p99_ms": 1775.6,
+      "max_ms": 3013.9,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 16,
+      "requests": 188,
+      "seconds": 13.94,
+      "requests_per_second": 13.49,
+      "p50_ms": 1060.8,
+      "p95_ms": 1907.5,
+      "p99_ms": 2770.3,
+      "max_ms": 3700.7,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 32,
+      "requests": 188,
+      "seconds": 14.66,
+      "requests_per_second": 12.82,
+      "p50_ms": 2185.9,
+      "p95_ms": 3906.3,
+      "p99_ms": 6043.4,
+      "max_ms": 6308.5,
+      "errors": 0,
+      "differs": []
+    }
+  ],
+  "server_resident_mb": 1637.8,
+  "machine": {
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cores": 12,
+    "memory_gb": 7.1,
+    "system": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.11.9"
+  },
+  "passed": true,
+  "note": "timings and memory depend on the machine and on the load generator running beside the server; the match counts don't"
+}

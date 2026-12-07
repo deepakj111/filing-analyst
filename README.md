@@ -174,6 +174,12 @@ curl -s localhost:8000/compare -H 'content-type: application/json' \
 
 `GET /examples` lists every evaluated question with the request body that asks it. `GET /companies` and `GET /metrics` list what `/compare` and `/screen` accept.
 
+**Load.** In replay mode, one API process answers a single client in 46 ms at the median and levels off at about 14 requests a second. Every response stayed identical to the evaluation at up to 32 clients at once ([`load_one_process_after.json`](evals/results/api/load_one_process_after.json), D-040). The load test also found that every XBRL query reopened the facts database; opening it once per process cut the median from 181 ms. Live, the model sets the pace: 45 s of model time and about $0.16 per question on the final run. [`docs/SCALING.md`](docs/SCALING.md) covers what changes for many users and for all of EDGAR.
+
+```bash
+uv run python -m filing_analyst.evals.load_test --url http://localhost:8000 --label mine
+```
+
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/).

@@ -1501,7 +1501,7 @@ Both stay in PRODUCT.md, marked as not built.
 
 **Result (2026-12-07).** The pass condition is met ([`replay_analyst_test_final.json`](../evals/results/api/replay_analyst_test_final.json) in-process, [`replay_analyst_test_final_http.json`](../evals/results/api/replay_analyst_test_final_http.json) against `uvicorn` over HTTP).
 - 188 of 196 questions are identical through `POST /ask` in answer text, cited pages and cited facts. The 8 above return 503.
-- Replayed, the median response takes about 170 ms, and startup about 2 s. These timings are from one machine.
+- Replayed, the median response takes about 170 ms, and startup about 2 s. These timings are from one machine. The in-process file was re-run for D-040 after its connection change and now records 54 ms (startup 6.5 s on that run); the match counts are unchanged.
 - The shared agent setup changed no eval row. Replayed offline through the runner, the 188 rows match the committed ones in every field, the trace included, except the tools' own wall time.
 - `/compare` and `/screen` write all 39 peer and screen questions of the analyst set word for word from their tickers, ratio and years. `GET /examples` gives each test question with the request body that asks it, and a test sends every one.
 - The Docker image now carries `evals/datasets`. It was not built here (no Docker on this machine), so `docker compose up` is untested after this change.
@@ -1546,3 +1546,50 @@ Live latency is dominated by the model. It is taken from the final run's recorde
 - what changes for many users, and for all of EDGAR rather than 33 companies.
 
 Anything not measured is marked as an estimate.
+
+**Result (2026-12-07).** Four runs:
+- [`load_one_process_before.json`](../evals/results/api/load_one_process_before.json) and [`load_one_process_after.json`](../evals/results/api/load_one_process_after.json);
+- [`load_four_workers_before.json`](../evals/results/api/load_four_workers_before.json) and [`load_four_workers_after.json`](../evals/results/api/load_four_workers_after.json).
+
+**One process, the way the image runs it: passes.** Every response matched the eval at every level, before and after the change.
+
+| Concurrency | Before: req/s | Before: p50 / p95 ms | After: req/s | After: p50 / p95 ms |
+|---|---|---|---|---|
+| 1 | 4.5 | 181 / 494 | 14.9 | 46 / 183 |
+| 2 | 11.6 | 134 / 424 | 16.8 | 84 / 283 |
+| 4 | 14.3 | 223 / 653 | 14.2 | 202 / 668 |
+| 8 | 14.7 | 459 / 970 | 13.9 | 484 / 1,064 |
+| 16 | 14.2 | 971 / 1,838 | 13.5 | 1,061 / 1,908 |
+| 32 | 13.2 | 2,154 / 3,873 | 12.8 | 2,186 / 3,906 |
+
+**The connection change is kept.** It met all three conditions:
+- the D-039 replay check is unchanged: 188 identical, and the 8 return 503;
+- the suite passes, with new tests for connection reuse, reopening after a rebuild, 16 threads querying at once, and the time limit;
+- the single-client median fell from 181 ms to 46 ms. In-process it fell from about 170 ms to 54 ms.
+
+It did not raise the ceiling. One process still levels off at about 14 requests a second from concurrency 2 to 4, and past that only latency grows. Its resident memory rose from 1.35 GB to 1.64 GB, because the open connection keeps DuckDB's buffers.
+
+**Where the ceiling comes from. These diagnostic runs were not saved.**
+- The load generator is not the limit: it used 3.5 CPU-seconds in a 42-second run.
+- The server used 95 CPU-seconds for 564 requests, about 170 ms of CPU each against a 44 ms median. NumPy's OpenBLAS starts a thread per core for the vector search. Limited to one thread (`OPENBLAS_NUM_THREADS=1`), the server used 45 CPU-seconds, with the same latency and throughput.
+- What is left is Python running about 80 ms of work per request, one thread at a time.
+- The OpenBLAS setting is not applied: this entry allowed one change. `SCALING.md` lists it.
+
+**Four workers: fails, before and after.**
+- **What happened.** 12 requests before the change and 3 after lost their connection after about 6 s.
+- **Why the connections dropped.** uvicorn's supervisor kills a worker that misses its 5-second health check, and that drops every request the worker had in flight. With the check raised to 60 s, one run had no kills and no errors. Workers still stalled for up to 9 s.
+- **Not the cause:**
+  - swapping (none);
+  - the client;
+  - OpenBLAS's threads (with one thread, one of two runs still had a worker killed).
+- **The cause of the stalls is not found.**
+- **Throughput** with four workers swung from 12 to 35 requests a second between runs, so no gain over one process can be claimed on this machine.
+- **The service is fixed by not shipping workers.** The image and the compose stack already run one process. A deployment scales by adding containers until the stall is understood.
+
+**What `SCALING.md` takes from the final run's records (196 analyst test questions):**
+- **Model time:** median 45 s, p95 174 s, max 396 s.
+- **Tokens:** median 43k in and 2.3k out; mean 79k and 4.3k.
+- **Model calls:** median 8 per question, p95 26.
+- **Estimated cost:** $0.16 per question on average, and $1.39 for a screen question.
+
+Live, the model sets the pace, not the container.

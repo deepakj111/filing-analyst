@@ -1,0 +1,124 @@
+{
+  "label": "four_workers_after",
+  "target": "http://localhost:8012",
+  "server": "uvicorn filing_analyst.api:app --workers 4 --log-level warning",
+  "namespace": "answers:analyst_test:agent_verify:r0",
+  "questions": 188,
+  "order": "shuffled, seed 0",
+  "warm_up": {
+    "concurrency": 1,
+    "seconds": 22.84,
+    "errors": 0
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 188,
+      "seconds": 20.08,
+      "requests_per_second": 9.36,
+      "p50_ms": 60.6,
+      "p95_ms": 214.1,
+      "p99_ms": 1101.7,
+      "max_ms": 3831.1,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 2,
+      "requests": 188,
+      "seconds": 10.58,
+      "requests_per_second": 17.78,
+      "p50_ms": 80.6,
+      "p95_ms": 283.3,
+      "p99_ms": 564.8,
+      "max_ms": 951.3,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 188,
+      "seconds": 11.53,
+      "requests_per_second": 16.31,
+      "p50_ms": 90.3,
+      "p95_ms": 471.4,
+      "p99_ms": 1901.1,
+      "max_ms": 5074.0,
+      "errors": 1,
+      "differs": [
+        {
+          "id": "analyst_screen_005",
+          "status": 0,
+          "ms": 6360.4,
+          "differs": [
+            "error RemoteProtocolError"
+          ]
+        }
+      ]
+    },
+    {
+      "concurrency": 8,
+      "requests": 188,
+      "seconds": 15.77,
+      "requests_per_second": 11.92,
+      "p50_ms": 318.0,
+      "p95_ms": 1124.7,
+      "p99_ms": 2004.7,
+      "max_ms": 2483.6,
+      "errors": 1,
+      "differs": [
+        {
+          "id": "analyst_peer_025",
+          "status": 0,
+          "ms": 6311.2,
+          "differs": [
+            "error RemoteProtocolError"
+          ]
+        }
+      ]
+    },
+    {
+      "concurrency": 16,
+      "requests": 188,
+      "seconds": 13.22,
+      "requests_per_second": 14.22,
+      "p50_ms": 461.7,
+      "p95_ms": 2226.2,
+      "p99_ms": 3836.5,
+      "max_ms": 4789.6,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 32,
+      "requests": 188,
+      "seconds": 7.44,
+      "requests_per_second": 25.27,
+      "p50_ms": 1036.2,
+      "p95_ms": 2311.7,
+      "p99_ms": 3040.8,
+      "max_ms": 3243.4,
+      "errors": 1,
+      "differs": [
+        {
+          "id": "analyst_single_011",
+          "status": 0,
+          "ms": 6047.5,
+          "differs": [
+            "error RemoteProtocolError"
+          ]
+        }
+      ]
+    }
+  ],
+  "server_resident_mb": 3735.6,
+  "machine": {
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cores": 12,
+    "memory_gb": 7.1,
+    "system": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.11.9"
+  },
+  "passed": false,
+  "note": "timings and memory depend on the machine and on the load generator running beside the server; the match counts don't"
+}

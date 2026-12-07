@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -100,8 +101,47 @@ def test_results_stop_at_the_row_limit(store: Path, monkeypatch: pytest.MonkeyPa
 
 
 def test_loading_a_company_again_replaces_its_rows(store: Path) -> None:
-    facts.load(["TGT"], store)
     assert facts.sql("SELECT count(*) FROM facts", store)["rows"] == [[5]]
+    facts.load(["TGT"], store)  # while this process holds a read connection to the store
+    assert facts.sql("SELECT count(*) FROM facts", store)["rows"] == [[5]]
+
+
+def test_queries_reuse_one_connection_until_the_file_changes(
+    store: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import duckdb
+
+    opened: list[str] = []
+    connect = duckdb.connect
+
+    def counting(database: str, **kw: Any) -> duckdb.DuckDBPyConnection:
+        opened.append(database)
+        return connect(database, **kw)
+
+    monkeypatch.setattr(facts.duckdb, "connect", counting)
+    facts.close_reader(store)
+    for _ in range(5):
+        facts.sql("SELECT count(*) FROM facts", store)
+    assert len(opened) == 1
+    stat = store.stat()
+    os.utime(store, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))  # rebuilt elsewhere
+    facts.sql("SELECT count(*) FROM facts", store)
+    assert len(opened) == 2
+
+
+def test_threads_querying_at_once_each_get_their_own_rows(store: Path) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    queries = [
+        "SELECT fiscal_year, value FROM facts ORDER BY 1, 2",
+        "SELECT fiscal_year, value FROM facts WHERE fiscal_year >= 2024 ORDER BY 1, 2",
+        "SELECT concept, count(*) FROM facts GROUP BY concept ORDER BY 1",
+        "SELECT max(value) FROM facts",
+    ] * 25
+    alone = {q: facts.sql(q, store)["rows"] for q in set(queries)}
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        together = list(pool.map(lambda q: facts.sql(q, store)["rows"], queries))
+    assert together == [alone[q] for q in queries]
 
 
 @pytest.mark.parametrize("query", [
@@ -158,3 +198,12 @@ def test_a_query_without_order_by_returns_the_same_rows_every_time(tmp_path: Pat
     first = facts.sql(query, store)["rows"]
     assert len(first) == 200  # cut at the row limit, so the order is what is compared
     assert all(facts.sql(query, store)["rows"] == first for _ in range(8))
+
+
+def test_a_query_past_the_time_limit_is_stopped_and_the_next_one_runs(
+    store: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(facts, "TIMEOUT_S", 0.2)
+    with pytest.raises(TimeoutError):
+        facts.sql("SELECT count(*) FROM range(10000000000) a, range(1000) b", store)
+    assert facts.sql("SELECT count(*) FROM facts", store)["rows"] == [[5]]

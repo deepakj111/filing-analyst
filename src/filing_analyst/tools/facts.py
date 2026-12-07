@@ -187,6 +187,7 @@ def load(
     resolve = resolve or edgar.company
     path = path or store_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+    close_reader(path)  # DuckDB won't open a file for writing while this process reads it
     con = duckdb.connect(str(path))
     try:
         con.execute(
@@ -241,19 +242,51 @@ def check_sql(sql: str) -> str:
     return text
 
 
+# One read-only connection per store file and process, opened on first use. Opening the
+# file took about 19 ms of each 25 ms query, most of a replayed answer's time (D-040).
+_readers: dict[str, tuple[int, duckdb.DuckDBPyConnection]] = {}
+_readers_lock = threading.Lock()
+
+
+def _reader(path: Path) -> duckdb.DuckDBPyConnection:
+    """A cursor on this process's read-only connection to the store, reopened if the file
+    changed since. Each query gets its own cursor, so threads never share one."""
+    key = str(path.resolve())
+    mtime = path.stat().st_mtime_ns
+    with _readers_lock:
+        open_ = _readers.get(key)
+        if open_ is None or open_[0] != mtime:
+            if open_ is not None:
+                open_[1].close()
+            # The engine enforces what the regex only screens: with external access off, no
+            # query can read a file (SELECT * FROM '.env', parquet_scan(...)) or the
+            # network. One thread: a query without ORDER BY then returns its rows in the
+            # same order every time. With several, DISTINCT and GROUP BY results came back
+            # in a different order from run to run, which changed the text an agent saw and
+            # broke exact replay (D-035). Both settings belong to the database, so every
+            # cursor has them.
+            con = duckdb.connect(
+                key, read_only=True, config={"enable_external_access": False, "threads": 1}
+            )
+            _readers[key] = open_ = (mtime, con)
+        return open_[1].cursor()
+
+
+def close_reader(path: Path) -> None:
+    """Close this process's read-only connection to `path`, if it has one."""
+    with _readers_lock:
+        open_ = _readers.pop(str(path.resolve()), None)
+    if open_ is not None:
+        open_[1].close()
+
+
 def sql(query: str, path: Path | None = None) -> dict[str, Any]:
     """Run one read-only query: column names, up to MAX_ROWS rows, and whether it was cut."""
     text = check_sql(query)
-    # The engine enforces what the regex only screens: with external access off, no
-    # query can read a file (SELECT * FROM '.env', parquet_scan(...)) or the network.
-    # One thread: a query without ORDER BY then returns its rows in the same order every
-    # time. With several, DISTINCT and GROUP BY results came back in a different order from
-    # run to run, which changed the text an agent saw and broke exact replay (D-035).
-    con = duckdb.connect(
-        str(path or store_path()),
-        read_only=True,
-        config={"enable_external_access": False, "threads": 1},
-    )
+    try:
+        con = _reader(path or store_path())
+    except duckdb.Error as e:
+        raise ValueError(f"query failed: {e}") from e
     timer = threading.Timer(TIMEOUT_S, con.interrupt)
     timer.start()
     try:
@@ -266,7 +299,7 @@ def sql(query: str, path: Path | None = None) -> dict[str, Any]:
         raise ValueError(f"query failed: {e}") from e
     finally:
         timer.cancel()
-        con.close()
+        con.close()  # the cursor; the connection stays open
     return {
         "columns": columns,
         "rows": [[v.isoformat() if isinstance(v, date) else v for v in r] for r in rows[:MAX_ROWS]],
