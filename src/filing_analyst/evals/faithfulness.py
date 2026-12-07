@@ -117,15 +117,23 @@ def fact_values(filing: str, description: str, path: Path | None = None) -> list
     return [float(row[0]) for row in result["rows"]]
 
 
-def verifier_fact_values(filing: str, description: str, path: Path | None = None) -> list[float]:
+def verifier_fact_values(
+    filing: str,
+    description: str,
+    path: Path | None = None,
+    timed_out: list[str] | None = None,
+) -> list[float]:
     """`fact_values` for the verifier, in the agent loop and in the API's response. A look-up
     that times out gives no values, as if the fact were not found: the figures it would have
-    confirmed are left unconfirmed instead of failing the request (D-041). The metric calls
-    `fact_values`, which still raises, so a slow query cannot lower a score."""
+    confirmed are left unconfirmed instead of failing the request (D-041). The fact is
+    added to `timed_out` when one is given. The metric calls `fact_values`, which still
+    raises, so a slow query cannot lower a score."""
     try:
         return fact_values(filing, description, path)
     except TimeoutError:
         logger.warning("fact look-up timed out; its figures are left unconfirmed")
+        if timed_out is not None:
+            timed_out.append(f"{filing} {description}")
         return []
 
 
