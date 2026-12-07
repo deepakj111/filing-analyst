@@ -61,7 +61,7 @@ from filing_analyst.datasets.financebench import (
     split,
 )
 from filing_analyst.evals.evidence import EvidenceMatcher
-from filing_analyst.evals.faithfulness import check_row, fact_values
+from filing_analyst.evals.faithfulness import check_row, verifier_fact_values
 from filing_analyst.evals.judge import JUDGE_VERSION, Verdict, judge
 from filing_analyst.evals.numeric import score as score_numeric
 from filing_analyst.evals.retrieval import git_state
@@ -193,7 +193,8 @@ class ContextBuilder:
 
 def verifier(contexts: ContextBuilder) -> Callable[[Answer], list[str]]:
     """The figures of an answer that nothing it cites confirms, as written (D-036). The
-    check is the faithfulness metric's own, over the filings of the run's dataset."""
+    check is the faithfulness metric's own, over the filings of the run's dataset; a fact
+    look-up that times out confirms nothing (D-041)."""
 
     def page(doc_name: str, number: int) -> str:
         try:
@@ -208,7 +209,7 @@ def verifier(contexts: ContextBuilder) -> Callable[[Answer], list[str]]:
             "cited_pages": answer.cited_pages,
             "cited_facts": answer.cited_facts,
         }
-        _, missing = check_row(row, page, fact_values)
+        _, missing = check_row(row, page, verifier_fact_values)
         return [f.text for f in missing]
 
     return check

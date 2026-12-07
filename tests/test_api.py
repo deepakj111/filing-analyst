@@ -20,9 +20,11 @@ from google.genai import errors
 
 from filing_analyst import api
 from filing_analyst.agent.final import FINAL, AgentSetup
-from filing_analyst.agent.loop import AgentResult
+from filing_analyst.agent.loop import AgentResult, run_agent
+from filing_analyst.evals import answers, faithfulness
 from filing_analyst.generate.answer import Answer
-from filing_analyst.llm import CacheMissError
+from filing_analyst.llm import CacheMissError, Step
+from filing_analyst.tools import facts
 
 DOC = "WMT_FY2026_10K"
 NUMERIC = [
@@ -68,7 +70,7 @@ class FakeService:
 def _corpus(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(api, "filing_urls", lambda: {DOC: URL})
     # The XBRL files under data/ are not in the repo, so CI has none; no cited fact confirms.
-    monkeypatch.setattr(api, "fact_values", lambda filing, text: [])
+    monkeypatch.setattr(api, "verifier_fact_values", lambda filing, text: [])
     yield
     api.app.dependency_overrides.clear()
 
@@ -242,3 +244,90 @@ def test_replay_check_compares_answer_status_and_sources() -> None:
     assert compare(row, {**body, "citations": [{"filing": DOC, "page": 1}]}) == ["pages"]
     short = {**row, "answer": "dummy"}
     assert compare(short, {**body, "status": "no_answer", "answer": api.NO_ANSWER}) == []
+
+
+# D-041: a facts look-up that times out in the verifier leaves its figure unconfirmed. The
+# accession in the cited fact means no filing under data/ is read to find it.
+FACT = "PaymentsToAcquirePropertyPlantAndEquipment 0000104169-26-000055"
+EXTRA = "Its capex was $30,000 million in fiscal 2027."  # on no cited page; only the fact holds it
+
+
+def facts_time_out(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The real verifier look-up, over a `facts.sql` that always times out."""
+    queries: list[str] = []
+
+    def sql(query: str, path: Path | None = None) -> dict[str, Any]:
+        queries.append(query)
+        raise TimeoutError("query stopped after 10 s")
+
+    monkeypatch.setattr(api, "verifier_fact_values", faithfulness.verifier_fact_values)
+    monkeypatch.setattr(facts, "sql", sql)
+    return queries
+
+
+def test_a_fact_that_holds_the_figure_confirms_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(api, "verifier_fact_values", faithfulness.verifier_fact_values)
+    monkeypatch.setattr(facts, "sql", lambda query, path=None: {"rows": [[30_000_000_000.0]]})
+    answer = Answer(f"{TEXT} {EXTRA}", True, [], cited_pages=[(DOC, 1)], cited_facts=[(DOC, FACT)])
+    c, _ = client(AgentResult(answer, [], []))
+    assert (
+        c.post("/ask", json={"question": "Walmart capex?"}).json()["verifier"]["unconfirmed"] == []
+    )
+
+
+def test_a_fact_look_up_that_times_out_while_the_response_is_built_leaves_the_figure_unconfirmed(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    queries = facts_time_out(monkeypatch)
+    answer = Answer(f"{TEXT} {EXTRA}", True, [], cited_pages=[(DOC, 1)], cited_facts=[(DOC, FACT)])
+    c, _ = client(AgentResult(answer, [], []))
+    r = c.post("/ask", json={"question": "Walmart capex?"})
+    assert r.status_code == 200
+    assert r.json()["verifier"] == {
+        "figures": 3,
+        "unconfirmed": ["$30,000 million"],
+        "sent_back": [],
+    }
+    assert len(queries) == 1
+    assert "fact look-up timed out" in caplog.text
+
+
+class Script:
+    """A model that replies in order; the agent loop and its verifier run for real."""
+
+    def __init__(self, *texts: str) -> None:
+        self.texts = list(texts)
+        self.sent: list[list[dict[str, Any]]] = []
+
+    def chat(self, messages: list[dict[str, Any]], **kw: Any) -> Step:
+        self.sent.append(list(messages))
+        cites = [{"filing": DOC, "page": 2}, {"filing": DOC, "fact": FACT}]
+        args = {"answer": self.texts.pop(0), "answerable": True, "citations": cites}
+        return Step("", [{"name": "final_answer", "args": args}], "m", 100, 10, False, "STOP", 0.1)
+
+
+def test_a_fact_look_up_that_times_out_in_the_agent_loop_leaves_the_figure_unconfirmed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    queries = facts_time_out(monkeypatch)
+    llm = Script(f"{TEXT} {EXTRA}", f"{TEXT} {EXTRA}")
+
+    class LoopService(FakeService):
+        def run(self, question: str) -> AgentResult:
+            check = answers.verifier(self.contexts)  # type: ignore[arg-type]
+            return run_agent(llm, question, [], model="m", check=check)  # type: ignore[arg-type]
+
+    service = LoopService(Exception("unused"))
+    api.app.dependency_overrides[api.get_service] = lambda: service
+    r = TestClient(api.app).post("/ask", json={"question": "Walmart capex?"})
+    assert r.status_code == 200
+    body = r.json()
+    # As if the fact were not found: the loop sent the figure back once, and the response
+    # still reports it unconfirmed.
+    assert body["verifier"] == {
+        "figures": 3,
+        "unconfirmed": ["$30,000 million"],
+        "sent_back": ["$30,000 million"],
+    }
+    assert len(llm.sent) == 2 and "$30,000 million" in json.dumps(llm.sent[1][-1])
+    assert len(queries) == 2  # the loop's check, then the response's

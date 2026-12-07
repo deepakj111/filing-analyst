@@ -54,8 +54,9 @@ from filing_analyst.cache import ResponseCache
 from filing_analyst.config import get_settings
 from filing_analyst.datasets import analyst_corpus, analyst_filings, analyst_set
 from filing_analyst.datasets.analyst_questions import RATIOS, peer_question, screen_question
+from filing_analyst.evals import faithfulness
 from filing_analyst.evals.answers import ContextBuilder, estimate_cost, verifier
-from filing_analyst.evals.faithfulness import check_row, fact_values
+from filing_analyst.evals.faithfulness import check_row, verifier_fact_values
 from filing_analyst.llm import LLM, CacheMissError
 from filing_analyst.tools import calc, edgar
 
@@ -252,13 +253,15 @@ def filing_urls() -> dict[str, str]:
 
 
 def configure_logging() -> None:
-    """uvicorn sets up only its own loggers; without a handler, request lines are dropped."""
-    if not logger.handlers:
-        handler = logging.StreamHandler()
-        handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s %(message)s"))
-        logger.addHandler(handler)
-        logger.setLevel(logging.INFO)
-        logger.propagate = False
+    """uvicorn sets up only its own loggers; without a handler, request lines are dropped.
+    The verifier's fact look-up logs its time-outs (D-041) the same way."""
+    for log in (logger, faithfulness.logger):
+        if not log.handlers:
+            handler = logging.StreamHandler()
+            handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s %(message)s"))
+            log.addHandler(handler)
+            log.setLevel(logging.INFO)
+            log.propagate = False
 
 
 @asynccontextmanager
@@ -319,7 +322,9 @@ def respond(service: Service, question: str, result: AgentResult) -> AnswerRespo
     stated, missing = check_row(
         {"answer": answer.text, "cited_pages": cited_pages, "cited_facts": answer.cited_facts},
         text_of,
-        fact_values,  # named here so tests can replace it: it reads the XBRL files under data/
+        # Named here so tests can replace it: it reads the XBRL files under data/. A look-up
+        # that times out leaves its figures unconfirmed (D-041).
+        verifier_fact_values,
     )
     sent_back = [f for t in result.trace if "worker" not in t for f in (t.get("verify") or [])]
     critic = next((t for t in result.trace if "critic" in t), None)
