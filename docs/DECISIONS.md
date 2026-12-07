@@ -1505,3 +1505,44 @@ Both stay in PRODUCT.md, marked as not built.
 - The shared agent setup changed no eval row. Replayed offline through the runner, the 188 rows match the committed ones in every field, the trace included, except the tools' own wall time.
 - `/compare` and `/screen` write all 39 peer and screen questions of the analyst set word for word from their tickers, ratio and years. `GET /examples` gives each test question with the request body that asks it, and a test sends every one.
 - The Docker image now carries `evals/datasets`. It was not built here (no Docker on this machine), so `docker compose up` is untested after this change.
+
+---
+
+## D-040 Load test of the replay service, and what scaling would change
+
+**Context.** D-039 left a load test of the replay service and `SCALING.md` for step 7. In replay mode no model is called, so the test measures the service's own work:
+- replaying the agent's turns from the response cache;
+- the tools: XBRL queries on the facts store, and filing search over the local indexes;
+- the verifier, the critic's recorded turn, and building the response.
+
+Live latency is dominated by the model. It is taken from the final run's recorded model time, not from this test. **This entry is written before the load-test code and before any run.**
+
+**Profile, before this entry.** One replayed answer takes about 170 ms. Profiling 60 of them in-process found where the time goes:
+- About 77% is in `facts.sql`, roughly 5 queries per answer at about 25 ms each.
+- Of each query, about 19 ms is opening the 27 MB DuckDB file read-only; the query itself takes about 3 ms.
+- The verifier looks up each answer's cited facts twice: once in the run, and once in the API's response.
+
+**What is measured.**
+- **Server.** `uvicorn filing_analyst.api:app`: one process, as the Dockerfile runs it. Replay mode, on the final run's namespace. Then the same with `--workers 4`, because the replay work is Python on one core per process.
+- **Machine.** A laptop: an AMD Ryzen 5 5600H (12 logical cores) under WSL2 with 7.1 GB of memory. The load generator runs on the same machine. Every number here is from this machine.
+- **Requests.** The 188 replayable test questions, each sent through the endpoint `GET /examples` gives it (`/ask`, `/compare` or `/screen`), in a fixed shuffled order (seed 0).
+- **Load.** A closed loop at concurrency 1, 2, 4, 8, 16 and 32: each of c clients sends its next request when the last one returns. At each level all 188 are sent once, after one warm-up pass that isn't recorded.
+- **Reported, per level:** p50, p95, p99 and maximum latency; requests per second; errors; the server's resident memory after the run.
+
+**Pass condition.** At every level, every response must be 200 and identical to the eval's record, by the D-039 check (answer text, cited pages, cited facts). A difference under load is a concurrency bug: it fails the test, and the service is fixed, not the check.
+
+**The one change allowed, with its rule.** Reuse one read-only DuckDB connection per process, and open a cursor for each query, instead of a new connection per query.
+- Kept only if:
+  - the D-039 replay check stays as it is (188 identical, and the 8 return 503);
+  - the test suite passes;
+  - the median single-client latency is lower.
+- The query, its engine settings (one thread, no external access) and its timeout stay as they are, so the rows an agent sees cannot change.
+- The load test is run before and after, and both are reported.
+- Nothing else is tuned to the test.
+
+**`SCALING.md`** is written from these numbers and from the final run's records (model time, tokens, cost per question). It covers:
+- what one container serves in replay and live;
+- what limits live serving;
+- what changes for many users, and for all of EDGAR rather than 33 companies.
+
+Anything not measured is marked as an estimate.
