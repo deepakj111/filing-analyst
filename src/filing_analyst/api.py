@@ -55,7 +55,7 @@ from filing_analyst.config import get_settings
 from filing_analyst.datasets import analyst_corpus, analyst_filings, analyst_set
 from filing_analyst.datasets.analyst_questions import RATIOS, peer_question, screen_question
 from filing_analyst.evals.answers import ContextBuilder, estimate_cost, verifier
-from filing_analyst.evals.faithfulness import check_row
+from filing_analyst.evals.faithfulness import check_row, fact_values
 from filing_analyst.llm import LLM, CacheMissError
 from filing_analyst.tools import calc, edgar
 
@@ -319,6 +319,7 @@ def respond(service: Service, question: str, result: AgentResult) -> AnswerRespo
     stated, missing = check_row(
         {"answer": answer.text, "cited_pages": cited_pages, "cited_facts": answer.cited_facts},
         text_of,
+        fact_values,  # named here so tests can replace it: it reads the XBRL files under data/
     )
     sent_back = [f for t in result.trace if "worker" not in t for f in (t.get("verify") or [])]
     critic = next((t for t in result.trace if "critic" in t), None)

@@ -67,6 +67,8 @@ class FakeService:
 @pytest.fixture(autouse=True)
 def _corpus(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(api, "filing_urls", lambda: {DOC: URL})
+    # The XBRL files under data/ are not in the repo, so CI has none; no cited fact confirms.
+    monkeypatch.setattr(api, "fact_values", lambda filing, text: [])
     yield
     api.app.dependency_overrides.clear()
 
