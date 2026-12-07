@@ -1,7 +1,10 @@
 """The agent's tools and instructions for questions about any company on EDGAR (D-038).
 
 The loop, the orchestrator, the verifier and the critic are the frozen ones of D-037.
-Only the tools and the instructions that name them differ from the analyst agent's.
+The tools differ, and so does the system prompt: it names these tools and adds a fixed
+date, where filings hold earnings releases and deal news (8-K items and exhibits), a rule
+to decline the parts of a question that need a stock price, and a citation format for
+these filings (D-038, second addendum).
 """
 
 from __future__ import annotations

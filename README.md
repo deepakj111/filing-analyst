@@ -35,7 +35,7 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 
 ## Outside reference: Finance Agent Benchmark public questions (run once)
 
-The 27 public questions of the [Finance Agent Benchmark](https://huggingface.co/datasets/vals-ai/finance_agent) (Vals AI, v2.1): analyst tasks over 41 companies, most outside the corpus above, each graded by a rubric of weighted criteria. The frozen final agent ran unchanged, with tools that reach any company on EDGAR as it stood on 2026-03-31 (D-038). It has no stock-price or web-search tool. Each answer is graded against its rubric by `gemini-3.1-pro-preview`.
+The 27 public questions of the [Finance Agent Benchmark](https://huggingface.co/datasets/vals-ai/finance_agent) (Vals AI, v2.1): analyst tasks over 41 companies, most outside the corpus above, each graded by a rubric of weighted criteria. The frozen final agent's orchestrator, verifier, critic, model and 6-step limit ran unchanged. Its tools reach any company on EDGAR as it stood on 2026-03-31, and its system prompt was adapted to them: a fixed date, where filings hold earnings releases and deal news, and a rule to decline the price parts of a question (D-038). It has no stock-price or web-search tool. Each answer is graded against its rubric by `gemini-3.1-pro-preview`.
 
 | Questions | Score (0–100) | All must-pass criteria met |
 |---|---|---|
