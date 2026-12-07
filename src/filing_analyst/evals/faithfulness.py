@@ -93,8 +93,9 @@ def printed_numbers(text: str) -> set[float]:
     return {float(n.replace(",", "")) for n in _PRINTED.findall(text)}
 
 
-def fact_values(filing: str, description: str) -> list[float]:
-    """The values of the cited concepts in the cited filing, from the facts table."""
+def fact_values(filing: str, description: str, path: Path | None = None) -> list[float]:
+    """The values of the cited concepts in the cited filing, from the facts table (the
+    analyst store, or the one at `path`)."""
     accessions = _ACCESSION.findall(f"{filing} {description}")
     if not accessions:
         accessions = [d.accession for d in analyst_corpus.documents() if d.doc_name == filing]
@@ -106,7 +107,8 @@ def fact_values(filing: str, description: str) -> list[float]:
     accession_list, concept_list = quoted
     result = facts.sql(
         "SELECT DISTINCT value FROM facts "  # noqa: S608
-        f"WHERE accession IN ({accession_list}) AND concept IN ({concept_list})"
+        f"WHERE accession IN ({accession_list}) AND concept IN ({concept_list})",
+        path,
     )
     if "error" in result:
         raise RuntimeError(f"fact lookup failed: {result['error']}")

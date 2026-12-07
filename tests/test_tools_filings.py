@@ -86,3 +86,20 @@ def test_read_section_cites_pages_one_based_and_pages_through_long_items(
     assert rest["next_offset"] is None and rest["text"].endswith("more")
     missing = sections.read_section("X", 2025, "8")
     assert not missing["found"] and missing["items_found"] == ["1A", "7"]
+
+
+def test_save_writes_once_and_leaves_no_temporary_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fetched: list[str] = []
+
+    def document(cik: str, accession: str, name: str) -> bytes:
+        fetched.append(name)
+        return b"<html>ok</html>"
+
+    monkeypatch.setattr(edgar, "document", document)
+    path = filings.save(tmp_path / "X", CIK, "0000000001-26-000001", "main.htm")
+    assert path.read_bytes() == b"<html>ok</html>"
+    assert filings.save(tmp_path / "X", CIK, "0000000001-26-000001", "main.htm") == path
+    assert fetched == ["main.htm"]
+    assert [p.name for p in (tmp_path / "X").iterdir()] == [path.name]

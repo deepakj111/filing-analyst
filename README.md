@@ -11,8 +11,9 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 > test split run once. **In progress:** analyst research across companies and years. An
 > agent answers with tools (XBRL facts, filing search, a calculator), and a verifier,
 > per-company workers and a critic are each kept only by a rule written before their run
-> (D-031 to D-036). Its held-out test result is below (D-037); the product surface is
-> next (step 7 of [`docs/ROADMAP.md`](docs/ROADMAP.md)). What it is for and why each
+> (D-031 to D-036). Its held-out test result is below (D-037), with the public Finance
+> Agent Benchmark questions as an outside reference (D-038). The product surface is next
+> (step 7 of [`docs/ROADMAP.md`](docs/ROADMAP.md)). What it is for and why each
 > component exists:
 > [`docs/PRODUCT.md`](docs/PRODUCT.md).
 
@@ -31,6 +32,22 @@ Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its
 - Against the single agent: 2 wins, no losses, not significant. The gain is confined to the 26 questions the orchestrator split by company.
 - The one miss is a gold error found in review (EOG's capital expenditures take only one of two lines). It is listed, not edited, and raw accuracy is the headline.
 - The set is built by the same code as the development sets, so this is a held-out split, not an outside benchmark.
+
+## Outside reference: Finance Agent Benchmark public questions (run once)
+
+The 27 public questions of the [Finance Agent Benchmark](https://huggingface.co/datasets/vals-ai/finance_agent) (Vals AI, v2.1): analyst tasks over 41 companies, most outside the corpus above, each graded by a rubric of weighted criteria. The frozen final agent's orchestrator, verifier, critic, model and 6-step limit ran unchanged. Its tools reach any company on EDGAR as it stood on 2026-03-31, and its system prompt was adapted to them: a fixed date, where filings hold earnings releases and deal news, and a rule to decline the price parts of a question (D-038). It has no stock-price or web-search tool. Each answer is graded against its rubric by `gemini-3.1-pro-preview`.
+
+| Questions | Score (0–100) | All must-pass criteria met |
+|---|---|---|
+| All 27 | 47.2 (33.5–60.9) | 9 of 27 |
+| 20 that need no stock price | 52.3 (34.9–68.9) | 9 of 20 |
+| 7 that need a stock price | 32.8 (20.2–42.9) | 0 of 7 |
+
+- **This is a reference, not a benchmark score.** The benchmark's grader is not public, the leaderboard uses a private test set, and 27 questions give wide intervals.
+- **The 6-step limit, chosen on the analyst set, decides most of it.** 20 answers stopped there. Questions split by company (6 steps per worker) average 63; those one agent answers average 34.
+- **Two answers came back empty** at the step limit. The product will treat such an answer as no answer (step 7).
+- About $29 per 100 questions to generate; median 2 minutes per question.
+- The dataset has no license, so the repo holds the answers and verdicts but not the questions or rubrics.
 
 ## What v2 is
 

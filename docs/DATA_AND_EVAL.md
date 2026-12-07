@@ -56,6 +56,14 @@ Fiscal years use each company's own naming: Target's fiscal 2024 ended February 
 
 **The stress set** (60 questions, D-036) is a harder dev set from the same builders and checks, made once the agent scored 0.99 on analyst dev. Each question covers 5 to 11 companies: peer comparisons, screens, one-year changes and group ratios. It was frozen with fingerprints before any technique ran, and every agent technique was kept or removed on it. It is a development set, now close to its ceiling.
 
+### Finance Agent Benchmark public questions (outside reference, D-038)
+
+The 27 public questions of the Finance Agent Benchmark (Vals AI, v2.1), downloaded to `data/finance_agent/` and not tracked, since the dataset declares no license. They name 41 companies, 5 of them in the analyst corpus, and need 10-Ks, 10-Qs and 8-K exhibits; 7 also need stock prices, a group fixed before the run. Each question has a rubric of 3 to 14 criteria, with severity weights and a must-pass flag on some.
+
+- **Tools as of a fixed date.** The agent sees EDGAR as it stood on 2026-03-31: no later filing is listed or searched, and later XBRL facts are deleted from a separate facts store. A re-run months later sees the same filings.
+- **Rubric grading.** One call per answer to `gemini-3.1-pro-preview` returns met or not met for each criterion (`evals/rubric.py`). The score is the severity-weighted share met; "all must-pass" is whether every must-pass criterion is met. The file has no reference answers, and the benchmark's own grader is not public.
+- **What is committed.** Question numbers, types, answers, verdicts and costs, in [`evals/results/finance_agent/final/`](../evals/results/finance_agent/final/summary.json). The question text, rubric text and the grader's reasons, which quote the criteria, stay in `data/`; where an answer copies 40 or more characters of its question, the committed copy shows "[question text]" instead.
+
 ## How answers are scored
 
 **Retrieval, with no model involved.** Each question has gold evidence pages, and we measure:
@@ -96,6 +104,7 @@ Since then it is `gemini-3.1-pro-preview`, after the cloud project in use began 
 | | Oracle | 0.980 [0.959, 0.995] | [`oracle`](../evals/results/answers/analyst_test/oracle/summary.json) |
 | | Single agent with verifier | 0.985 [0.969, 1.000] | [`agent_verify`](../evals/results/answers/analyst_test/agent_verify/summary.json) |
 | | Final agent (workers, verifier, critic) | 0.995 [0.985, 1.000]; against the pipeline +0.056 [+0.026, +0.087], 11–0 | [`final`](../evals/results/answers/analyst_test/final/summary.json) |
+| Finance Agent Benchmark public (27), run once (D-038) | Final agent, EDGAR-wide tools | score 47.2 of 100 [33.5, 60.9]; all must-pass 9 of 27; without the 7 price questions 52.3 [34.9, 68.9] | [`final`](../evals/results/finance_agent/final/summary.json) |
 | FinanceBench test (99) | Retrieval, shared index, routed | evidence hit@5 0.92, MRR@20 0.63 | [`fb_test_shared/final_routed`](../evals/results/retrieval/fb_test_shared/final_routed/summary.json) |
 | FinanceBench test (99), run once | Closed-book | 0.53 correct [0.42, 0.63] | [`closed_book`](../evals/results/answers/fb_test_answers/closed_book/summary.json) |
 | | Oracle | 0.91 [0.85, 0.96] | [`oracle`](../evals/results/answers/fb_test_answers/oracle/summary.json) |

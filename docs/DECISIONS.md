@@ -1376,3 +1376,66 @@ Raw accuracy is the headline. Since only misses were checked, the adjustment fav
 - On held-out questions, the agent beats the v2 pipeline, and the gain is where the design says it should be: questions that span several companies. On the 170 questions the orchestrator did not split, the agent and the pipeline give the same verdicts; the pipeline was already strong on single-filing questions (D-034).
 - **This set is near its ceiling for agents:** the single agent already scores 0.985. The test cannot separate the orchestrator and critic from a cheaper single agent, except on the 26 split questions. For routing (step 7), the evidence is: split questions gain from the orchestrator; on the rest, the single agent gives the same verdicts at about half the cost.
 - The questions are built from templates by the same code as dev and stress (D-032), so this is a held-out split of one distribution, not an outside benchmark. The Finance Agent Benchmark extension is the outside reference.
+
+---
+
+## D-038 The Finance Agent Benchmark's public questions: an outside reference, with EDGAR-wide tools and a rubric grader
+
+**Context.** The analyst test (D-037) is a held-out split of questions this project generated. The outside reference planned since D-031 is the public sample of the Finance Agent Benchmark (Vals AI), v2.1: 27 questions, each with a rubric of 3 to 14 weighted criteria. The questions name 41 companies, only 5 of them in the analyst corpus. Answering them needs 10-Ks, 10-Qs and 8-K exhibits (earnings releases, merger announcements), and 7 also need stock prices. **This entry is written before any tool is built or any question is run.**
+
+**What is run.** The frozen agent of D-037, with the same orchestrator, verifier, critic, model, 6-step limit and prompts, but with tools that reach any company on EDGAR. No setting is tuned on these questions.
+- `xbrl_facts`: the same SQL tool, over a separate facts store (so the analyst runs' store is untouched). It is loaded before the run with the companyfacts of every company the questions name, taken from their ticker references by a program.
+- `list_filings`: a company's filings in a date range: form, date, accession, 8-K items and exhibits.
+- `search_filing`: search one filing document (a 10-K, a 10-Q, or an 8-K exhibit) by meaning, returning passages with page numbers. Each document is indexed on first use.
+- `calculator`, unchanged.
+- The system prompt names the new tools; the agent's loop is otherwise unchanged. There is no price tool and no web search.
+
+**Grading.** The benchmark's own grader (a judge jury on the Vals platform) is not public. Each answer is graded here by `gemini-3.1-pro-preview` against its rubric: one call per question returns met or not met for each criterion.
+- **Score:** the severity-weighted share of criteria met, 0 to 100, averaged over questions with a 95% bootstrap interval.
+- **All must-pass:** the share of questions that meet every must-pass criterion.
+- Both are reported overall, by question type, and for two groups fixed now: the 20 questions that need no stock price, and the 7 that do (questions 7, 8, 9, 10, 12, 13 and 26 in file order). The price questions are run and scored like the others; the agent can only decline their price parts.
+
+**How it is reported.** As a reference, not a benchmark score: the grader differs from the benchmark's, the leaderboard uses a private test set, and 27 questions give a wide interval. The published reference harness was not run; it needs keys for a paid EDGAR API and a web search API.
+
+**Data.** The dataset declares no license. Its files stay in `data/` (not tracked). Committed results hold question numbers, types, the agent's answers and the met / not-met verdicts, but not the question or rubric text.
+
+**Addendum (written after the tools were built, before any question is run).**
+- **A fixed date.** The tools see EDGAR as of 2026-03-31. `list_filings` lists nothing filed later, `search_filing` refuses a later filing, and facts filed later are deleted from the store after it is loaded. The system prompt says "Today is March 31, 2026". The latest date any question names is 2026-02-27. With the date fixed, "the most recent filing" means the same thing on a re-run months later.
+- **Companies no longer listed.** Five named companies (EA, GTLS, SGEN, SKYT, VSCO) are missing from SEC's current ticker list. Their CIKs are fixed in a table in `tools/edgar_wide.py`, each checked against the company name in SEC's submissions file.
+- **The verifier and the critic** check figures against the pages `search_filing` returned and against this run's facts store, as in D-036.
+- **The grader** sees the question, the numbered criteria and the answer; the file has no reference answer. It runs at temperature 0, and a reply cut off mid-JSON is asked again with a larger budget, as the answer judge is (D-037). Criteria without a severity count 1.
+- **Workers:** 2 questions at a time, as the API throttle allows.
+
+**Second addendum (written after a two-question trial, before the full run).**
+- **What the prompt adds.** The entry above says only the tool names change. The instructions (`agent/edgar_tools.py`) also add, beyond naming `list_filings` and `search_filing`: the fixed date; where filings hold what the questions ask for (earnings releases are exhibit 99.1 of 8-Ks with item 2.02, deals are in 8-Ks with items such as 1.01, 7.01 or 8.01, a 10-Q covers one quarter); that the tools hold no stock prices, so the agent says so and answers every other part; and that a citation names the filing and page `search_filing` returned, or the filing, concept, fiscal year and accession of a fact. The analyst prompt's lines on fiscal years, XBRL, the calculator, rounding and declining are kept, apart from the tool names; its line on `read_section` and the earnings-release form is replaced by the line on 8-Ks. The orchestrator, verifier and critic prompts name no tool and are unchanged.
+- **What `search_filing` searches.** Not one document, as written above, but a filing's main document together with its press-release (EX-99) and annual-report (EX-13) exhibits, or only the document the agent names. An earnings release is an exhibit of an 8-K whose main document is a cover page.
+- **The trial.** Two questions (5 and 6) ran first, with the setup as committed now, to check the tools, the verifier, the critic and the grader end to end: no errors, about $0.61, and nothing changed after it. The trial used the run's own cache, so the full run replays those two answers and grades. Both stopped at the 6-step limit; the summary now counts why each answer stopped.
+- **Steps.** For a question split by company, `steps` adds up each worker's steps and the combining agent's, so it can exceed 6; `stopped` is the combining agent's reason.
+- **Downloads.** A filing is written to a temporary file and renamed, so with questions and workers running in parallel no thread reads one half-written. The two filing downloaders now share this code; the trial's 11 saved filings were checked complete.
+
+**Results (27 questions, run once on 2026-12-07; graded by `gemini-3.1-pro-preview`).** No setting was changed after the trial or after the run, and no question was run twice. Figures: [`finance_agent/final/summary.json`](../evals/results/finance_agent/final/summary.json). Intervals are 95% bootstrap intervals over questions.
+
+| Questions | n | Score (0–100) | All must-pass |
+|---|---|---|---|
+| All | 27 | 47.2 [33.5, 60.9] | 9 of 27, 0.33 [0.15, 0.52] |
+| Need no stock price | 20 | 52.3 [34.9, 68.9] | 9 of 20, 0.45 [0.25, 0.65] |
+| Need a stock price | 7 | 32.8 [20.2, 42.9] | 0 of 7 |
+
+- **By type** (3 questions each, so single cases): General Qualitative 86.7, Adjustments 66.7, Comparables 61.1, General Quantitative 60.0, Precedents 49.8, Disclosure 49.6, Market 37.6, Earnings 13.3, Financial Modeling 0.0.
+- **The 6-step limit decides most of it.** 20 of 27 answers stopped at the limit. The 12 questions the orchestrator split by company (6 steps per worker) average 63.2; the 15 answered by one agent (6 steps in all) average 34.4. Finding a filing takes `list_filings`, then one or more `search_filing` calls, where an analyst question was often one `xbrl_facts` query. 14 of the 15 single-agent questions used all 6 steps (the median question made 5 tool calls), and 9 of the 11 misses that need no price are among them. The comparison is descriptive: the two groups differ in question type too.
+- **Why the 18 misses missed** (a miss fails at least one must-pass criterion; read from the answer, the grader's reasons and the trace, which is analysis, not scoring):
+  - needs a stock price, declined as instructed: 7 (questions 7, 8, 9, 10, 12, 13, 26);
+  - no answer, or a one-sentence one, at the step limit: 3 (19, 20, 27);
+  - a part declined as not reported, after the steps ran out: 4 (15, 18, 22, 25);
+  - a figure that differs from the rubric's, not traced further: 4 (5, 14, 21, 23).
+- **Empty answers reached the output.** On 10 questions the forced final turn first came back empty; the retry (D-035) fixed 7. Questions 16, 19 and 20 stayed empty. The critic did not rescue 19 and 20: its reply was cut off at its 8,192-token limit (thinking included), and a cut-off review keeps the answer before it. On question 16 the critic replaced an empty answer with a full one, which met every criterion.
+- **Faithfulness:** 255 of 437 figures confirmed (58%), against 93.5% on stress. These answers compute more (multiples, margins, DCF and LBO steps), and a computed figure is never confirmed (D-036). After the run, the check was narrowed so that a failed download or disk read fails the question instead of counting as a filing with no pages; recomputed that way from the full answers, every cited filing loads and the count is unchanged.
+- **Cost and time:** $7.73 to generate and $0.47 to grade, so about $29 per 100 questions to generate, against $16 for the final agent on the analyst test. Wall time per question, tools included, 2 questions at a time: median 119 s, 95th percentile 166 s. 0 errors and 0 API retries.
+- **Committed answers.** Some answers restate their question. In the committed rows, any run of 40 or more characters an answer copies from its own question is replaced by "[question text]" (14 answers); scores were computed on the full answers, which stay in `data/`.
+- **The grader.** Its reasons for the 15 answers scoring under 50 were read against the answers; each names what the answer states or leaves out. It is strict on rounding: on question 26 it failed an exit value of $13,483.51 million against the rubric's $13,483.54 million. There is no second grader, so its leniency or strictness on wording is not measured.
+
+**What it means.**
+- The frozen agent is built for questions a filing or two answers. On these, its 6-step limit, chosen on analyst dev (D-035), is the binding constraint for a single agent. A larger limit was not tried: it would be tuned on these 27 questions.
+- The product must not show an empty answer. The rule from D-037 (a final answer under 25 characters is no answer) is for step 7, and so is a larger output limit for the critic.
+- Price questions need a price source. Without one the agent can at best score their filing parts.
+- The leaderboard's figures are accuracy on a private set, with a different grader and with tools for prices and web search, so this score is not placed next to them.

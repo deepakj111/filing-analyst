@@ -124,9 +124,12 @@ def run_agent(
     time_limit_s: float = 600.0,
     thinking_budget: int | None = None,
     check: Callable[[Answer], list[str]] | None = None,
+    system: str = SYSTEM,
 ) -> AgentResult:
     """With `check` (the verifier), the figures it returns for the final answer are sent
-    back once, for one more final_answer turn outside the step limit."""
+    back once, for one more final_answer turn outside the step limit. `system` is the
+    instructions; another tool set (D-038) names its own tools."""
+    base = system
     by_name = {t.name: t for t in tools}
     declared = [t.declaration() for t in tools] + [FINAL_ANSWER]
     messages: list[dict[str, Any]] = [{"role": "user", "text": question}]
@@ -147,7 +150,7 @@ def run_agent(
         )  # fmt: skip
         if reason:
             stopped = reason
-        system = SYSTEM + (FORCED_NOTE if reason else "")
+        system = base + (FORCED_NOTE if reason else "")
         turn = llm.chat(
             messages, model=model, system=system, tools=declared,
             only_tool=FINAL if reason else None, thinking_budget=thinking_budget,
@@ -160,7 +163,7 @@ def run_agent(
             model_time += turn.latency_s or 0.0
             trace.append({"step": step, "calls": [], "empty_turn": True})
             stopped = "empty_turn"
-            system = SYSTEM + FORCED_NOTE
+            system = base + FORCED_NOTE
             turn = llm.chat(
                 messages, model=model, system=system, tools=declared,
                 only_tool=FINAL, thinking_budget=thinking_budget,
@@ -224,7 +227,7 @@ def run_agent(
                 {"role": "tool", "results": [{"name": FINAL, "response": {"error": note}}]}
             )
             turn = llm.chat(
-                messages, model=model, system=SYSTEM, tools=declared,
+                messages, model=model, system=base, tools=declared,
                 only_tool=FINAL, thinking_budget=thinking_budget,
             )  # fmt: skip
             in_tokens += turn.input_tokens

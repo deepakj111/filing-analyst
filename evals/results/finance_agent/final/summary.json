@@ -1,0 +1,273 @@
+{
+  "dataset": "finance_agent v2.1 public questions",
+  "as_of": "2026-03-31",
+  "run": {
+    "name": "final",
+    "context": "agent",
+    "tools": "no_sections",
+    "step_limit": 6,
+    "verify": true,
+    "orchestrate": true,
+    "critic": true,
+    "replay_of": "agent_verify",
+    "judge_model": "gemini-3.1-pro-preview"
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "grader": "gemini-3.1-pro-preview"
+  },
+  "versions": {
+    "rubric": "rubric-v1"
+  },
+  "questions": 27,
+  "results": {
+    "overall": {
+      "questions": 27,
+      "graded": 27,
+      "score": {
+        "mean": 47.2,
+        "ci": [
+          33.5,
+          60.9
+        ]
+      },
+      "all_must_pass": {
+        "share": 0.333,
+        "ci": [
+          0.148,
+          0.519
+        ]
+      }
+    },
+    "no_price": {
+      "questions": 20,
+      "graded": 20,
+      "score": {
+        "mean": 52.3,
+        "ci": [
+          34.9,
+          68.9
+        ]
+      },
+      "all_must_pass": {
+        "share": 0.45,
+        "ci": [
+          0.25,
+          0.65
+        ]
+      }
+    },
+    "price": {
+      "questions": 7,
+      "graded": 7,
+      "score": {
+        "mean": 32.8,
+        "ci": [
+          20.2,
+          42.9
+        ]
+      },
+      "all_must_pass": {
+        "share": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "by_type": {
+      "Adjustments": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 66.7,
+          "ci": [
+            0.0,
+            100.0
+          ]
+        },
+        "all_must_pass": {
+          "share": 0.667,
+          "ci": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "Comparables": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 61.1,
+          "ci": [
+            33.3,
+            100.0
+          ]
+        },
+        "all_must_pass": {
+          "share": 0.333,
+          "ci": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "Disclosure Analysis": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 49.6,
+          "ci": [
+            30.0,
+            62.5
+          ]
+        },
+        "all_must_pass": {
+          "share": 0.333,
+          "ci": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "Earnings Analysis": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 13.3,
+          "ci": [
+            0.0,
+            40.0
+          ]
+        },
+        "all_must_pass": {
+          "share": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "Financial Modeling": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "all_must_pass": {
+          "share": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "General Qualitative Analysis": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 86.7,
+          "ci": [
+            72.7,
+            100.0
+          ]
+        },
+        "all_must_pass": {
+          "share": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "General Quantitative Analysis": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 60.0,
+          "ci": [
+            0.0,
+            100.0
+          ]
+        },
+        "all_must_pass": {
+          "share": 0.667,
+          "ci": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "Market Analysis": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 37.6,
+          "ci": [
+            25.0,
+            46.1
+          ]
+        },
+        "all_must_pass": {
+          "share": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "Precedents": {
+        "questions": 3,
+        "graded": 3,
+        "score": {
+          "mean": 49.8,
+          "ci": [
+            33.3,
+            70.0
+          ]
+        },
+        "all_must_pass": {
+          "share": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "errors": 0,
+    "stopped": {
+      "answered": 4,
+      "empty_turn": 2,
+      "no_answer": 1,
+      "step_limit": 20
+    },
+    "faithfulness": {
+      "figures": 437,
+      "confirmed": 255,
+      "share": 0.5835
+    },
+    "estimated_cost_usd": {
+      "generation": 7.725,
+      "grader": 0.469
+    },
+    "seconds": {
+      "p50": 119.0,
+      "p95": 166.1
+    }
+  },
+  "git": {
+    "commit": "6227ea7e4bdf34654d25ba0f3fc74570c6452b30",
+    "uncommitted": []
+  },
+  "seconds": 1819.5,
+  "api_retries": {
+    "generation": {},
+    "grader": {}
+  },
+  "offline": false
+}
