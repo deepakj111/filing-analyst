@@ -120,7 +120,14 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 - Write up: README, DATA_AND_EVAL, ERROR_ANALYSIS for the agent's misses, and the decisions.
 
 ## Step 7: product surface (no model calls)
-**API and pages done (2026-12-07, D-039):** `/ask`, `/compare` and `/screen` run the final agent, built by the same function as the eval runner, and the pages show each answer's citations, calculations, checks and trace. Through the API in replay mode, 188 of the 196 analyst test answers come back identical; the other 8 had a model turn the cache did not store, and return 503. `/diff` and `/brief` are not built: change detection was cut (D-032), and no brief was ever evaluated. Next: the load test, `SCALING.md`, the README rewrite and the walkthrough. The plan as first written follows.
+**API and pages done (2026-12-07, D-039):** `/ask`, `/compare` and `/screen` run the final agent, built by the same function as the eval runner, and the pages show each answer's citations, calculations, checks and trace. Through the API in replay mode, 188 of the 196 analyst test answers come back identical; the other 8 had a model turn the cache did not store, and return 503. `/diff` and `/brief` are not built: change detection was cut (D-032), and no brief was ever evaluated.
+
+**Load test and `SCALING.md` done (2026-12-07, D-040):**
+- One process passes at up to 32 clients: every response is identical to the evaluation.
+- The test found each XBRL query reopening the database; fixing that cut the single-client median from 174 ms to 49 ms.
+- Four workers per container failed 7 of 9 runs: workers stall for a reason not yet found, and uvicorn killed them or a query ran past its time limit. The image runs one process.
+
+Next: the README rewrite and the walkthrough. The plan as first written follows.
 
 - **API:**
   - `/ask` (agent);

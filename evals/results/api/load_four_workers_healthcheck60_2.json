@@ -1,0 +1,202 @@
+{
+  "label": "four_workers_healthcheck60_2",
+  "target": "http://localhost:8012",
+  "server_command": "uvicorn filing_analyst.api:app --workers 4 --timeout-worker-healthcheck 60 --log-level warning",
+  "namespace": "answers:analyst_test:agent_verify:r0",
+  "questions": 188,
+  "order": "shuffled, seed 0",
+  "warm_up": {
+    "concurrency": 1,
+    "seconds": 18.32,
+    "errors": 0
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 188,
+      "seconds": 15.58,
+      "requests_per_second": 12.07,
+      "p50_ms": 54.4,
+      "p95_ms": 197.9,
+      "p99_ms": 765.3,
+      "max_ms": 787.2,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 2,
+      "requests": 188,
+      "seconds": 13.53,
+      "requests_per_second": 13.9,
+      "p50_ms": 98.1,
+      "p95_ms": 423.4,
+      "p99_ms": 656.7,
+      "max_ms": 1139.2,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 188,
+      "seconds": 15.13,
+      "requests_per_second": 12.43,
+      "p50_ms": 138.1,
+      "p95_ms": 748.5,
+      "p99_ms": 4666.9,
+      "max_ms": 4719.7,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 8,
+      "requests": 188,
+      "seconds": 8.05,
+      "requests_per_second": 23.35,
+      "p50_ms": 233.0,
+      "p95_ms": 851.3,
+      "p99_ms": 1645.0,
+      "max_ms": 1725.2,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 16,
+      "requests": 188,
+      "seconds": 8.14,
+      "requests_per_second": 23.09,
+      "p50_ms": 518.9,
+      "p95_ms": 1554.8,
+      "p99_ms": 2542.9,
+      "max_ms": 3052.8,
+      "errors": 0,
+      "differs": []
+    },
+    {
+      "concurrency": 32,
+      "requests": 188,
+      "seconds": 34.55,
+      "requests_per_second": 5.44,
+      "p50_ms": 2141.7,
+      "p95_ms": 22443.6,
+      "p99_ms": 24949.2,
+      "max_ms": 26330.0,
+      "errors": 12,
+      "differs": [
+        {
+          "id": "analyst_narrative_028",
+          "status": 500,
+          "ms": 18478.5,
+          "differs": [
+            "status 500"
+          ]
+        },
+        {
+          "id": "analyst_ratio_055",
+          "status": 0,
+          "ms": 869.8,
+          "differs": [
+            "error ReadError"
+          ]
+        },
+        {
+          "id": "analyst_release_003",
+          "status": 503,
+          "ms": 17938.7,
+          "differs": [
+            "status 503"
+          ]
+        },
+        {
+          "id": "analyst_trend_001",
+          "status": 503,
+          "ms": 17919.8,
+          "differs": [
+            "status 503"
+          ]
+        },
+        {
+          "id": "analyst_ratio_041",
+          "status": 503,
+          "ms": 20684.3,
+          "differs": [
+            "status 503"
+          ]
+        },
+        {
+          "id": "analyst_unanswerable_008",
+          "status": 503,
+          "ms": 20701.2,
+          "differs": [
+            "status 503"
+          ]
+        },
+        {
+          "id": "analyst_ratio_060",
+          "status": 500,
+          "ms": 20625.8,
+          "differs": [
+            "status 500"
+          ]
+        },
+        {
+          "id": "analyst_single_040",
+          "status": 0,
+          "ms": 3927.8,
+          "differs": [
+            "error ReadError"
+          ]
+        },
+        {
+          "id": "analyst_single_028",
+          "status": 500,
+          "ms": 24639.4,
+          "differs": [
+            "status 500"
+          ]
+        },
+        {
+          "id": "analyst_trend_033",
+          "status": 500,
+          "ms": 26275.0,
+          "differs": [
+            "status 500"
+          ]
+        },
+        {
+          "id": "analyst_single_021",
+          "status": 0,
+          "ms": 63.3,
+          "differs": [
+            "error ReadError"
+          ]
+        },
+        {
+          "id": "analyst_ratio_022",
+          "status": 0,
+          "ms": 36.0,
+          "differs": [
+            "error ReadError"
+          ]
+        }
+      ]
+    }
+  ],
+  "requests_sent": 1316,
+  "server": {
+    "cpu_seconds": 481.8,
+    "processes_replaced": 0,
+    "processes": 6,
+    "resident_mb": 5038.3
+  },
+  "server_cpu_ms_per_request": 366.1,
+  "client_cpu_seconds": 8.9,
+  "machine": {
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cores": 12,
+    "memory_gb": 7.1,
+    "system": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.11.9"
+  },
+  "passed": false,
+  "note": "timings and memory depend on the machine and on the load generator running beside the server; the match counts don't"
+}

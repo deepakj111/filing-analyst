@@ -1501,7 +1501,112 @@ Both stay in PRODUCT.md, marked as not built.
 
 **Result (2026-12-07).** The pass condition is met ([`replay_analyst_test_final.json`](../evals/results/api/replay_analyst_test_final.json) in-process, [`replay_analyst_test_final_http.json`](../evals/results/api/replay_analyst_test_final_http.json) against `uvicorn` over HTTP).
 - 188 of 196 questions are identical through `POST /ask` in answer text, cited pages and cited facts. The 8 above return 503.
-- Replayed, the median response takes about 170 ms, and startup about 2 s. These timings are from one machine.
+- Replayed, the median response takes about 170 ms, and startup about 2 s. These timings are from one machine. The in-process file was re-run for D-040 after its connection change and now records 54 ms (startup 6.5 s on that run); the match counts are unchanged.
 - The shared agent setup changed no eval row. Replayed offline through the runner, the 188 rows match the committed ones in every field, the trace included, except the tools' own wall time.
 - `/compare` and `/screen` write all 39 peer and screen questions of the analyst set word for word from their tickers, ratio and years. `GET /examples` gives each test question with the request body that asks it, and a test sends every one.
 - The Docker image now carries `evals/datasets`. It was not built here (no Docker on this machine), so `docker compose up` is untested after this change.
+
+---
+
+## D-040 Load test of the replay service, and what scaling would change
+
+**Context.** D-039 left a load test of the replay service and `SCALING.md` for step 7. In replay mode no model is called, so the test measures the service's own work:
+- replaying the agent's turns from the response cache;
+- the tools: XBRL queries on the facts store, and filing search over the local indexes;
+- the verifier, the critic's recorded turn, and building the response.
+
+Live latency is dominated by the model. It is taken from the final run's recorded model time, not from this test. **This entry is written before the load-test code and before any run.**
+
+**Profile, before this entry.** One replayed answer takes about 170 ms. Profiling 60 of them in-process found where the time goes:
+- About 77% is in `facts.sql`, roughly 5 queries per answer at about 25 ms each.
+- Of each query, about 19 ms is opening the 27 MB DuckDB file read-only; the query itself takes about 3 ms.
+- The verifier looks up each answer's cited facts twice: once in the run, and once in the API's response.
+
+**What is measured.**
+- **Server.** `uvicorn filing_analyst.api:app`: one process, as the Dockerfile runs it. Replay mode, on the final run's namespace. Then the same with `--workers 4`, because the replay work is Python on one core per process.
+- **Machine.** A laptop: an AMD Ryzen 5 5600H (12 logical cores) under WSL2 with 7.1 GB of memory. The load generator runs on the same machine. Every number here is from this machine.
+- **Requests.** The 188 replayable test questions, each sent through the endpoint `GET /examples` gives it (`/ask`, `/compare` or `/screen`), in a fixed shuffled order (seed 0).
+- **Load.** A closed loop at concurrency 1, 2, 4, 8, 16 and 32: each of c clients sends its next request when the last one returns. At each level all 188 are sent once, after one warm-up pass that isn't recorded.
+- **Reported, per level:** p50, p95, p99 and maximum latency; requests per second; errors; the server's resident memory after the run.
+
+**Pass condition.** At every level, every response must be 200 and identical to the eval's record, by the D-039 check (answer text, cited pages, cited facts). A difference under load is a concurrency bug: it fails the test, and the service is fixed, not the check.
+
+**The one change allowed, with its rule.** Reuse one read-only DuckDB connection per process, and open a cursor for each query, instead of a new connection per query.
+- Kept only if:
+  - the D-039 replay check stays as it is (188 identical, and the 8 return 503);
+  - the test suite passes;
+  - the median single-client latency is lower.
+- The query, its engine settings (one thread, no external access) and its timeout stay as they are, so the rows an agent sees cannot change.
+- The load test is run before and after, and both are reported.
+- Nothing else is tuned to the test.
+
+**`SCALING.md`** is written from these numbers and from the final run's records (model time, tokens, cost per question). It covers:
+- what one container serves in replay and live;
+- what limits live serving;
+- what changes for many users, and for all of EDGAR rather than 33 companies.
+
+Anything not measured is marked as an estimate.
+
+**Result (2026-12-07).** Every figure below comes from a saved run in `evals/results/api/`. Besides the latencies, each run records the server's CPU time, its resident memory and how many of its processes were replaced, read from `/proc` over the server's process tree. CPU per request is the server's CPU time divided by all 1,316 requests of a run, warm-up included.
+
+**One process, the way the image runs it: passes.** Every response matched the eval at every level, before and after the change ([`load_one_process_before.json`](../evals/results/api/load_one_process_before.json), [`load_one_process_after.json`](../evals/results/api/load_one_process_after.json)).
+
+| Concurrency | Before: req/s | Before: p50 / p95 ms | After: req/s | After: p50 / p95 ms |
+|---|---|---|---|---|
+| 1 | 4.6 | 174 / 504 | 13.7 | 49 / 199 |
+| 2 | 10.7 | 144 / 416 | 17.0 | 79 / 317 |
+| 4 | 14.2 | 220 / 619 | 16.3 | 187 / 554 |
+| 8 | 10.3 | 631 / 1,637 | 14.9 | 437 / 995 |
+| 16 | 11.2 | 1,189 / 2,300 | 15.5 | 905 / 1,772 |
+| 32 | 9.2 | 2,825 / 6,454 | 14.2 | 1,922 / 3,541 |
+
+**The connection change is kept.** It met all three conditions:
+- the D-039 replay check is unchanged: 188 identical, and the 8 return 503;
+- the suite passes, with new tests for connection reuse, reopening after a rebuild, 16 threads querying at once, and the time limit;
+- the single-client median fell from 174 ms to 49 ms. In-process it fell from about 170 ms to 54 ms ([`replay_analyst_test_final.json`](../evals/results/api/replay_analyst_test_final.json)).
+
+Server CPU per request fell from 285 ms to 195 ms. Throughput rose to between 14 and 17 requests a second, and levels off there: past 2 clients only latency grows. Resident memory rose from 1.37 GB to 1.65 GB, because the open connection keeps DuckDB's buffers.
+
+**Where the ceiling comes from.**
+- **Not the load generator.** It used 4.9 CPU-seconds over the whole after-run.
+- **More than one thread is busy.** The server used 195 ms of CPU per request against a 49 ms single-client median. NumPy's OpenBLAS starts a thread per core for each vector search. With `OPENBLAS_NUM_THREADS=1` ([`load_one_process_openblas1.json`](../evals/results/api/load_one_process_openblas1.json)), CPU per request fell to 99 ms. That run passed, with the same latency (median 51 ms at one client, 2.10 s at 32) and the same throughput (13 to 17 requests a second).
+- **What is left is Python, one thread at a time.** At 14 to 17 requests a second, that is about 60 to 70 ms of work per request.
+- **The OpenBLAS setting is not applied:** this entry allowed one change. `SCALING.md` lists it.
+
+**Four workers: fails.** Two of nine runs passed. The OpenBLAS and 60-second runs are diagnostics added after the plan; nothing they test ships.
+
+| Run | Setting | Failed requests | Workers replaced | Result |
+|---|---|---|---|---|
+| [`before_1`](../evals/results/api/load_four_workers_before_1.json) | defaults | 12 | not recorded¹ | fail |
+| [`before_2`](../evals/results/api/load_four_workers_before_2.json) | defaults | 0 | 0 | pass |
+| [`after_1`](../evals/results/api/load_four_workers_after_1.json) | defaults | 3 | not recorded¹ | fail |
+| [`after_2`](../evals/results/api/load_four_workers_after_2.json) | defaults | 8 | 1 | fail |
+| [`after_3`](../evals/results/api/load_four_workers_after_3.json) | defaults | 0 | 0 | pass |
+| [`openblas1_1`](../evals/results/api/load_four_workers_openblas1_1.json) | `OPENBLAS_NUM_THREADS=1` | 5 | 1 | fail |
+| [`openblas1_2`](../evals/results/api/load_four_workers_openblas1_2.json) | `OPENBLAS_NUM_THREADS=1` | 3 | 1 | fail |
+| [`healthcheck60_1`](../evals/results/api/load_four_workers_healthcheck60_1.json) | 60 s health check | 1 | 0 | fail |
+| [`healthcheck60_2`](../evals/results/api/load_four_workers_healthcheck60_2.json) | 60 s health check | 12 | 0 | fail |
+
+¹ Run with an earlier version of the script, which recorded latencies and memory only.
+
+- **With uvicorn's default 5-second health check,** failed requests lost their connection (`RemoteProtocolError`, and one `ReadError`). Each failed run that records it had one worker replaced: the supervisor kills a worker that misses its health check, and that drops the requests it had in flight.
+- **With the check raised to 60 s,** no worker was replaced, and both runs still failed. A worker stalled for longer than a facts query's 10-second limit.
+  - **5 requests returned 500.** The time-out was raised in the verifier's fact look-up (`faithfulness.fact_values`): 3 times in the agent loop's verifier check, and 2 times while the response was being built. Neither path catches it ([the server's tracebacks](../evals/results/api/load_four_workers_healthcheck60_errors.txt)).
+  - **4 returned 503, a replay miss.** The likely path is the same time-out inside the agent: the loop hands a tool's error to the model, so the next turn's cache key differs. The agent's tool errors aren't logged, so this is not confirmed.
+  - **4 lost their connection** (`ReadError`).
+  - At 32 clients, p99 latency reached 25 s.
+- **Stalls show at low load too.** At 4 clients, single requests took 4.0 to 5.7 s in runs whose median was under 130 ms (`after_2`, `after_3`, `openblas1_1`).
+- **Not the cause:** OpenBLAS's threads. With one thread, both runs failed.
+- **The cause of the stalls is not found.**
+- **No gain over one process can be claimed on this machine.** Throughput with four workers varied between runs: at 32 clients, from 5 to 27 requests a second. The workers held 3.7 to 5.0 GB resident, against 1.6 GB for one process, on a 7.1 GB machine.
+- **The service is fixed by not shipping workers.** The image and the compose stack already run one process. A deployment scales by adding containers until the stall is understood.
+
+**Found, not fixed.** A facts query that times out in the verifier's look-up returns a 500, not an answer with that figure marked unconfirmed. It happens at both call sites: the agent loop's verifier check, and building the response. This entry allowed one change, so `SCALING.md` lists the fix.
+
+**What `SCALING.md` takes from the final run's records (196 analyst test questions):**
+- **Model time:** median 45 s, p95 174 s, max 396 s.
+- **Tokens:** median 43k in and 2.3k out; mean 79k and 4.3k.
+- **Model calls:** median 8 per question, p95 26.
+- **Estimated cost:** $0.16 per question on average, and $1.39 for a screen question.
+
+Live, the model sets the pace, not the container.

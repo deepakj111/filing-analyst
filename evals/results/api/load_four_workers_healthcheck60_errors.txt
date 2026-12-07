@@ -1,0 +1,532 @@
+# The server's ERROR entries from the two four-worker runs with --timeout-worker-healthcheck 60
+# (load_four_workers_healthcheck60_1.json and _2.json). Each traceback is kept from its ERROR line to the
+# exception it ends with; INFO lines (answer counts only) are left out; paths are relative to the repository.
+
+## load_four_workers_healthcheck60_1
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "src/filing_analyst/tools/facts.py", line 293, in sql
+    cursor = con.execute(text)
+             ^^^^^^^^^^^^^^^^^
+_duckdb.InterruptException: INTERRUPT Error: Interrupted!
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File ".venv/.../site-packages/uvicorn/protocols/http/h11_impl.py", line 407, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File ".venv/.../site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File ".venv/.../site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 1375, in handle
+    await super().handle(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 289, in handle
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 175, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/routing.py", line 161, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 762, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 383, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 462, in ask
+    return answer(service, request.question)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 395, in answer
+    body = respond(service, question, result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 319, in respond
+    stated, missing = check_row(
+                      ^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in check_row
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in <listcomp>
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+                                                                        ^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 108, in fact_values
+    result = facts.sql(
+             ^^^^^^^^^^
+  File "src/filing_analyst/tools/facts.py", line 297, in sql
+    raise TimeoutError(f"query stopped after {TIMEOUT_S:.0f} s") from e
+TimeoutError: query stopped after 10 s
+
+
+## load_four_workers_healthcheck60_2
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "src/filing_analyst/tools/facts.py", line 293, in sql
+    cursor = con.execute(text)
+             ^^^^^^^^^^^^^^^^^
+_duckdb.InterruptException: INTERRUPT Error: Interrupted!
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File ".venv/.../site-packages/uvicorn/protocols/http/h11_impl.py", line 407, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File ".venv/.../site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File ".venv/.../site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 1375, in handle
+    await super().handle(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 289, in handle
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 175, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/routing.py", line 161, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 762, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 383, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 462, in ask
+    return answer(service, request.question)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 378, in answer
+    result = service.run(question)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 205, in run
+    return run_setup(FINAL, self.gen_llm, question, self.tools, verifier(self.contexts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/final.py", line 63, in run_setup
+    result = loop(
+             ^^^^^
+  File "src/filing_analyst/agent/orchestrator.py", line 96, in run_orchestrator
+    single = agent(question, tools, check=check)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/orchestrator.py", line 88, in agent
+    return run_agent(llm, task, tools, model=model, step_limit=step_limit,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/loop.py", line 221, in run_agent
+    problems = check(answer)
+               ^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/answers.py", line 211, in check
+    _, missing = check_row(row, page, fact_values)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in check_row
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in <listcomp>
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+                                                                        ^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 108, in fact_values
+    result = facts.sql(
+             ^^^^^^^^^^
+  File "src/filing_analyst/tools/facts.py", line 297, in sql
+    raise TimeoutError(f"query stopped after {TIMEOUT_S:.0f} s") from e
+TimeoutError: query stopped after 10 s
+
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "src/filing_analyst/tools/facts.py", line 295, in sql
+    rows = cursor.fetchmany(MAX_ROWS + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_duckdb.InterruptException: INTERRUPT Error: Interrupted!
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File ".venv/.../site-packages/uvicorn/protocols/http/h11_impl.py", line 407, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File ".venv/.../site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File ".venv/.../site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 1375, in handle
+    await super().handle(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 289, in handle
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 175, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/routing.py", line 161, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 762, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 383, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 462, in ask
+    return answer(service, request.question)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 378, in answer
+    result = service.run(question)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 205, in run
+    return run_setup(FINAL, self.gen_llm, question, self.tools, verifier(self.contexts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/final.py", line 63, in run_setup
+    result = loop(
+             ^^^^^
+  File "src/filing_analyst/agent/orchestrator.py", line 96, in run_orchestrator
+    single = agent(question, tools, check=check)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/orchestrator.py", line 88, in agent
+    return run_agent(llm, task, tools, model=model, step_limit=step_limit,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/loop.py", line 221, in run_agent
+    problems = check(answer)
+               ^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/answers.py", line 211, in check
+    _, missing = check_row(row, page, fact_values)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in check_row
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in <listcomp>
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+                                                                        ^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 108, in fact_values
+    result = facts.sql(
+             ^^^^^^^^^^
+  File "src/filing_analyst/tools/facts.py", line 297, in sql
+    raise TimeoutError(f"query stopped after {TIMEOUT_S:.0f} s") from e
+TimeoutError: query stopped after 10 s
+
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "src/filing_analyst/tools/facts.py", line 293, in sql
+    cursor = con.execute(text)
+             ^^^^^^^^^^^^^^^^^
+_duckdb.InterruptException: INTERRUPT Error: Interrupted!
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File ".venv/.../site-packages/uvicorn/protocols/http/h11_impl.py", line 407, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File ".venv/.../site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File ".venv/.../site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 1375, in handle
+    await super().handle(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 289, in handle
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 175, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/routing.py", line 161, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 762, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 383, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 462, in ask
+    return answer(service, request.question)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 378, in answer
+    result = service.run(question)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 205, in run
+    return run_setup(FINAL, self.gen_llm, question, self.tools, verifier(self.contexts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/final.py", line 63, in run_setup
+    result = loop(
+             ^^^^^
+  File "src/filing_analyst/agent/orchestrator.py", line 96, in run_orchestrator
+    single = agent(question, tools, check=check)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/orchestrator.py", line 88, in agent
+    return run_agent(llm, task, tools, model=model, step_limit=step_limit,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/agent/loop.py", line 221, in run_agent
+    problems = check(answer)
+               ^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/answers.py", line 211, in check
+    _, missing = check_row(row, page, fact_values)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in check_row
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in <listcomp>
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+                                                                        ^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 108, in fact_values
+    result = facts.sql(
+             ^^^^^^^^^^
+  File "src/filing_analyst/tools/facts.py", line 297, in sql
+    raise TimeoutError(f"query stopped after {TIMEOUT_S:.0f} s") from e
+TimeoutError: query stopped after 10 s
+
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "src/filing_analyst/tools/facts.py", line 293, in sql
+    cursor = con.execute(text)
+             ^^^^^^^^^^^^^^^^^
+_duckdb.InterruptException: INTERRUPT Error: Interrupted!
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File ".venv/.../site-packages/uvicorn/protocols/http/h11_impl.py", line 407, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/uvicorn/middleware/proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File ".venv/.../site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File ".venv/.../site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File ".venv/.../site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 1375, in handle
+    await super().handle(scope, receive, send)
+  File ".venv/.../site-packages/starlette/routing.py", line 289, in handle
+    await self.app(scope, receive, send)
+  File ".venv/.../site-packages/fastapi/routing.py", line 175, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File ".venv/.../site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File ".venv/.../site-packages/fastapi/routing.py", line 161, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 762, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/routing.py", line 383, in run_endpoint_function
+    return await run_in_threadpool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File ".venv/.../site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".venv/.../site-packages/fastapi/telemetry/_api.py", line 244, in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 462, in ask
+    return answer(service, request.question)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 395, in answer
+    body = respond(service, question, result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/api.py", line 319, in respond
+    stated, missing = check_row(
+                      ^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in check_row
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 149, in <listcomp>
+    values = [v for filing, text in row.get("cited_facts", []) for v in lookup(filing, text)]
+                                                                        ^^^^^^^^^^^^^^^^^^^^
+  File "src/filing_analyst/evals/faithfulness.py", line 108, in fact_values
+    result = facts.sql(
+             ^^^^^^^^^^
+  File "src/filing_analyst/tools/facts.py", line 297, in sql
+    raise TimeoutError(f"query stopped after {TIMEOUT_S:.0f} s") from e
+TimeoutError: query stopped after 10 s
+
