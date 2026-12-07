@@ -1376,3 +1376,25 @@ Raw accuracy is the headline. Since only misses were checked, the adjustment fav
 - On held-out questions, the agent beats the v2 pipeline, and the gain is where the design says it should be: questions that span several companies. On the 170 questions the orchestrator did not split, the agent and the pipeline give the same verdicts; the pipeline was already strong on single-filing questions (D-034).
 - **This set is near its ceiling for agents:** the single agent already scores 0.985. The test cannot separate the orchestrator and critic from a cheaper single agent, except on the 26 split questions. For routing (step 7), the evidence is: split questions gain from the orchestrator; on the rest, the single agent gives the same verdicts at about half the cost.
 - The questions are built from templates by the same code as dev and stress (D-032), so this is a held-out split of one distribution, not an outside benchmark. The Finance Agent Benchmark extension is the outside reference.
+
+---
+
+## D-038 The Finance Agent Benchmark's public questions: an outside reference, with EDGAR-wide tools and a rubric grader
+
+**Context.** The analyst test (D-037) is a held-out split of questions this project generated. The outside reference planned since D-031 is the public sample of the Finance Agent Benchmark (Vals AI), v2.1: 27 questions, each with a rubric of 3 to 14 weighted criteria. The questions name 41 companies, only 5 of them in the analyst corpus. Answering them needs 10-Ks, 10-Qs and 8-K exhibits (earnings releases, merger announcements), and 7 also need stock prices. **This entry is written before any tool is built or any question is run.**
+
+**What is run.** The frozen agent of D-037, with the same orchestrator, verifier, critic, model, 6-step limit and prompts, but with tools that reach any company on EDGAR. No setting is tuned on these questions.
+- `xbrl_facts`: the same SQL tool, over a separate facts store (so the analyst runs' store is untouched). It is loaded before the run with the companyfacts of every company the questions name, taken from their ticker references by a program.
+- `list_filings`: a company's filings in a date range: form, date, accession, 8-K items and exhibits.
+- `search_filing`: search one filing document (a 10-K, a 10-Q, or an 8-K exhibit) by meaning, returning passages with page numbers. Each document is indexed on first use.
+- `calculator`, unchanged.
+- The system prompt names the new tools; the agent's loop is otherwise unchanged. There is no price tool and no web search.
+
+**Grading.** The benchmark's own grader (a judge jury on the Vals platform) is not public. Each answer is graded here by `gemini-3.1-pro-preview` against its rubric: one call per question returns met or not met for each criterion.
+- **Score:** the severity-weighted share of criteria met, 0 to 100, averaged over questions with a 95% bootstrap interval.
+- **All must-pass:** the share of questions that meet every must-pass criterion.
+- Both are reported overall, by question type, and for two groups fixed now: the 20 questions that need no stock price, and the 7 that do (questions 7, 8, 9, 10, 12, 13 and 26 in file order). The price questions are run and scored like the others; the agent can only decline their price parts.
+
+**How it is reported.** As a reference, not a benchmark score: the grader differs from the benchmark's, the leaderboard uses a private test set, and 27 questions give a wide interval. The published reference harness was not run; it needs keys for a paid EDGAR API and a web search API.
+
+**Data.** The dataset declares no license. Its files stay in `data/` (not tracked). Committed results hold question numbers, types, the agent's answers and the met / not-met verdicts, but not the question or rubric text.
