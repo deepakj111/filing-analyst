@@ -110,7 +110,7 @@ The pages ask the API, which runs the final agent exactly as it was tested (D-03
 
 By default the stack runs in **replay mode**: answers come from the response cache, with no cloud credentials. Only the evaluated questions are served, which the pages list: 188 of the 196 analyst test questions. The other 8 had a model turn the cache did not store at the time (D-039). Live answers from Vertex AI use `compose.live.yaml`, which mounts gcloud application-default credentials.
 
-To check that the API answers exactly as the evaluation did, run this against the running stack. It checks every analyst test question: the 188 must be identical in answer, cited pages and cited facts, and the 8 must return 503 ([`replay_analyst_test_final_http.json`](evals/results/api/replay_analyst_test_final_http.json)). Without `--url`, it starts the API in-process.
+To check that the API answers exactly as the evaluation did, run this against the running stack. It checks every analyst test question: the 188 must be identical in answer, cited pages and cited facts, and the 8 must return 503. It passes against the compose stack on a fresh clone with only the fetched bundle ([`replay_analyst_test_final_http_compose_bundle.json`](evals/results/api/replay_analyst_test_final_http_compose_bundle.json), D-042). Without `--url`, it starts the API in-process.
 
 ```bash
 uv run python -m filing_analyst.evals.api_replay analyst_test final --url http://localhost:8000
