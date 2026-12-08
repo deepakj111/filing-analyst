@@ -1807,3 +1807,44 @@ Both conditions fail:
 So whether an answer that opens "X does not report Y" goes on to give Y is decided by meaning, and the dev rows did not hold the cases that show it. Changing the rule to fit these three rows is what the keep rule forbids.
 
 **What stays.** The API's status is the flag alone, as D-043 measured it, and `evals/results/declines/analyst.json` is unchanged. The rule and how it did are in [`experiments/text_decline_status/`](../experiments/text_decline_status/README.md). The gap D-043 describes is still open. The next attempt is a change to the model's side: a separate field in `final_answer` that says the filings don't contain the figure asked for, or a classifier call over the question and answer. Either changes the recorded turns, so it needs a dev run and its own test run, and replay would serve only the answers that run recorded.
+
+---
+
+## D-046 How often the figure check confirms by chance, and figures too round to check
+
+**Context.** The verifier (D-036) and the faithfulness metric share one check: a figure is confirmed when a cited page prints a number equal to it at the precision it is written with, read as units, thousands, millions or billions, or a cited XBRL fact holds it. A review on 2026-12-08 asked how often that confirms a figure by chance. A page prints dozens of numbers, so "$5 billion" (any number from 4.5 to 5.5 billion) is matched by an "Item 5", and "$11 million" by "10,504" in thousands. No run had measured it.
+
+**What was seen before this entry was written.** A first look at five dev and stress runs, then the control below on all 25 analyst dev and stress runs ([`control_dev.json`](../evals/results/faithfulness/control_dev.json)). Years, the first suspect, caused none of the chance matches seen. Precision did:
+
+| Figures, 25 dev and stress runs | Confirmed by the citations of an answer about other companies |
+|---|---|
+| Written to 3 or more significant digits | 226 of 23,466 (0.96%) |
+| Written to 1 or 2 ("$11 million", "$5.0 billion") | 196 of 484 (40.5%) |
+
+No test row has been checked this way.
+
+**The negative control** (`python -m filing_analyst.evals.chance_control`, no model call). Each answer's figures are checked against the citations of another answer in the same run, the one that shares the fewest companies with it, drawn with a fixed seed. Pages and facts about other companies hold none of the answer's figures, so what they confirm is chance.
+
+**The change.**
+- A figure written to fewer than 3 significant digits is **too round to check** by this method. The metric (`faithfulness.score_run`) adds the share over the checkable figures (`checkable_share`) and counts the round ones apart, beside the share over all figures, which stays as it was. Every committed faithfulness number is kept.
+- The API's verifier result lists such figures in a new field, `too_round`, and the page says so.
+- The verifier inside the agent loop is unchanged. It still sends back every unconfirmed figure, round or not, as in the runs that were recorded: changing it would change the agent's turns and every cached answer after them.
+
+**On the development runs, no decision moves** (the rebuilt [`stress.json`](../evals/results/faithfulness/stress.json), [`critic.json`](../evals/results/faithfulness/critic.json), [`critic_checked.json`](../evals/results/faithfulness/critic_checked.json) and [`plan.json`](../evals/results/faithfulness/plan.json); their old fields are unchanged, and `orchestrator.json` is kept as it was, with the FinanceBench share D-036 corrected):
+- The verifier's keep rule on stress (D-036) holds as it was: the 6-step agent and `agent_verify` state no round figure, so their shares are 84.5% and 93.5% either way, and the 12-step agent's checkable share is 90.6%.
+- Analyst dev answers state 36 to 42 round figures per run, and the shares move by less than 0.1 point.
+- FinanceBench dev answers state more (41 to 52 per run, every one confirmed), so the checkable share is about 1.4 points lower there: 86.2% against 87.6% for the orchestrator.
+
+**Keep rule, for the one check on the test split.** The control and the faithfulness report are run once on the four test runs (final, `agent_verify`, oracle, `rag_w4000`). If the control confirms at most 2% of the checkable figures there, the docs report the checkable share as the faithfulness figure, next to the share over all figures. If it is higher, 3 digits is not enough, the share over all figures stays the figure with this entry's caveat, and the cause is looked for before anything else changes. The threshold is not tuned on test rows either way.
+
+**Result: the checkable share is the faithfulness figure** ([`control_test.json`](../evals/results/faithfulness/control_test.json), [`analyst_test.json`](../evals/results/faithfulness/analyst_test.json), run once at commit `01b0656`). On the four test runs the control confirms 15 of 4,394 checkable figures (0.34%, under the 2% bar) and 60 of 186 round ones (32%).
+
+| Test run | Share over all figures (D-037) | Checkable share | Round figures stated (confirmed) |
+|---|---|---|---|
+| Final agent | 90.2% (1,475 of 1,635) | 90.0% (1,418 of 1,576) | 59 (57) |
+| Single agent with verifier | 92.0% (1,570 of 1,706) | 91.9% (1,515 of 1,649) | 57 (55) |
+| Oracle | 88.9% (534 of 601) | 88.8% (517 of 582) | 19 (17) |
+
+- **The published shares were not inflated by much:** 0.2 points at most on test. Chance matters for the few round figures, and an answer states about 0.3 of them on average.
+- **The figure check itself is sound for precise figures:** against citations about other companies, fewer than 1 in 200 checkable test figures confirm.
+- D-037's table keeps its column, over all figures, as run. DATA_AND_EVAL describes the metric with the checkable share, and the API marks round figures as too round to check.

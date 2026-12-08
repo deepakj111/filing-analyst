@@ -99,7 +99,9 @@ def test_ask_returns_the_answer_with_its_sources_steps_and_cost() -> None:
     ]
     calc = body["calculations"][0]
     assert (calc["result"], calc["error"], calc["inputs"]) == (2834, None, {"a": 26617, "b": 23783})
-    assert body["verifier"] == {"figures": 2, "unconfirmed": [], "sent_back": ["$9 million"]}
+    assert body["verifier"] == {
+        "figures": 2, "unconfirmed": [], "too_round": [], "sent_back": ["$9 million"]
+    }  # fmt: skip
     assert body["critic"] == {"verdict": "ok", "revised": False, "problem": ""}
     assert body["usage"]["cost_usd"] > 0 and body["usage"]["model_seconds"] == 12.5
     assert (body["steps"], body["stopped"], body["replay"]) == (3, "answered", True)
@@ -110,6 +112,14 @@ def test_a_figure_no_cited_page_holds_is_reported_unconfirmed() -> None:
     c, _ = client(result(TEXT + " Its capex was $30,000 million in fiscal 2027."))
     body = c.post("/ask", json={"question": "Walmart capex?"}).json()
     assert body["verifier"]["unconfirmed"] == ["$30,000 million"]
+
+
+def test_a_figure_too_round_to_check_is_listed_apart() -> None:
+    """D-046: "$5 billion" matches any printed 5 or 5,0xx; its confirmation means little."""
+    c, _ = client(result(TEXT + " Its leases total $5 billion and $5.04 billion."))
+    verifier = c.post("/ask", json={"question": "Walmart capex?"}).json()["verifier"]
+    assert verifier["too_round"] == ["$5 billion"]
+    assert verifier["figures"] == 4
 
 
 @pytest.mark.parametrize("text", ["", "   ", "dummy", "N/A: not found."])
@@ -286,6 +296,7 @@ def test_a_fact_look_up_that_times_out_while_the_response_is_built_leaves_the_fi
     assert r.json()["verifier"] == {
         "figures": 3,
         "unconfirmed": ["$30,000 million"],
+        "too_round": [],
         "sent_back": [],
     }
     assert len(queries) == 1
@@ -327,6 +338,7 @@ def test_a_fact_look_up_that_times_out_in_the_agent_loop_leaves_the_figure_uncon
     assert body["verifier"] == {
         "figures": 3,
         "unconfirmed": ["$30,000 million"],
+        "too_round": [],
         "sent_back": ["$30,000 million"],
     }
     assert len(llm.sent) == 2 and "$30,000 million" in json.dumps(llm.sent[1][-1])

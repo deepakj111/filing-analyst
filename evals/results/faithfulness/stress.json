@@ -6,6 +6,11 @@
   "figures": 98,
   "confirmed": 98,
   "share": 1.0,
+  "checkable_figures": 97,
+  "checkable_confirmed": 97,
+  "checkable_share": 1.0,
+  "round_figures": 1,
+  "round_confirmed": 1,
   "per_question": {
    "analyst_stress_combined_001": [
     0,
@@ -256,6 +261,11 @@
   "figures": 1229,
   "confirmed": 1166,
   "share": 0.9487,
+  "checkable_figures": 1229,
+  "checkable_confirmed": 1166,
+  "checkable_share": 0.9487,
+  "round_figures": 0,
+  "round_confirmed": 0,
   "per_question": {
    "analyst_stress_combined_001": [
     26,
@@ -466,6 +476,11 @@
   "figures": 1201,
   "confirmed": 1015,
   "share": 0.8451,
+  "checkable_figures": 1201,
+  "checkable_confirmed": 1015,
+  "checkable_share": 0.8451,
+  "round_figures": 0,
+  "round_confirmed": 0,
   "per_question": {
    "analyst_stress_combined_001": [
     0,
@@ -716,6 +731,11 @@
   "figures": 1143,
   "confirmed": 1008,
   "share": 0.8819,
+  "checkable_figures": 1130,
+  "checkable_confirmed": 995,
+  "checkable_share": 0.8805,
+  "round_figures": 13,
+  "round_confirmed": 13,
   "per_question": {
    "analyst_stress_combined_001": [
     19,
@@ -966,6 +986,11 @@
   "figures": 1650,
   "confirmed": 1495,
   "share": 0.9061,
+  "checkable_figures": 1645,
+  "checkable_confirmed": 1490,
+  "checkable_share": 0.9058,
+  "round_figures": 5,
+  "round_confirmed": 5,
   "per_question": {
    "analyst_stress_combined_001": [
     31,
@@ -1216,6 +1241,11 @@
   "figures": 1025,
   "confirmed": 958,
   "share": 0.9346,
+  "checkable_figures": 1025,
+  "checkable_confirmed": 958,
+  "checkable_share": 0.9346,
+  "round_figures": 0,
+  "round_confirmed": 0,
   "per_question": {
    "analyst_stress_combined_001": [
     0,

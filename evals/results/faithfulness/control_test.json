@@ -1,0 +1,129 @@
+{
+ "definitions": "D-046: own = figures confirmed by the answer's own citations; other = by the citations of another answer in the run sharing the fewest companies (seed 0). checkable = written to at least 3 significant digits; [confirmed, stated].",
+ "runs": {
+  "analyst_test/final": {
+   "answers": 196,
+   "partners_sharing_a_company": 0,
+   "own": {
+    "checkable": [
+     1418,
+     1576
+    ],
+    "round": [
+     57,
+     59
+    ],
+    "checkable_share": 0.8997,
+    "round_share": 0.9661
+   },
+   "other": {
+    "checkable": [
+     6,
+     1576
+    ],
+    "round": [
+     16,
+     59
+    ],
+    "checkable_share": 0.0038,
+    "round_share": 0.2712
+   }
+  },
+  "analyst_test/agent_verify": {
+   "answers": 196,
+   "partners_sharing_a_company": 0,
+   "own": {
+    "checkable": [
+     1515,
+     1649
+    ],
+    "round": [
+     55,
+     57
+    ],
+    "checkable_share": 0.9187,
+    "round_share": 0.9649
+   },
+   "other": {
+    "checkable": [
+     4,
+     1649
+    ],
+    "round": [
+     17,
+     57
+    ],
+    "checkable_share": 0.0024,
+    "round_share": 0.2982
+   }
+  },
+  "analyst_test/oracle": {
+   "answers": 190,
+   "partners_sharing_a_company": 0,
+   "own": {
+    "checkable": [
+     517,
+     582
+    ],
+    "round": [
+     17,
+     19
+    ],
+    "checkable_share": 0.8883,
+    "round_share": 0.8947
+   },
+   "other": {
+    "checkable": [
+     4,
+     582
+    ],
+    "round": [
+     4,
+     19
+    ],
+    "checkable_share": 0.0069,
+    "round_share": 0.2105
+   }
+  },
+  "analyst_test/rag_w4000": {
+   "answers": 195,
+   "partners_sharing_a_company": 0,
+   "own": {
+    "checkable": [
+     538,
+     587
+    ],
+    "round": [
+     48,
+     51
+    ],
+    "checkable_share": 0.9165,
+    "round_share": 0.9412
+   },
+   "other": {
+    "checkable": [
+     1,
+     587
+    ],
+    "round": [
+     23,
+     51
+    ],
+    "checkable_share": 0.0017,
+    "round_share": 0.451
+   }
+  }
+ },
+ "other_total": {
+  "checkable": [
+   15,
+   4394
+  ],
+  "round": [
+   60,
+   186
+  ],
+  "checkable_share": 0.0034,
+  "round_share": 0.3226
+ }
+}

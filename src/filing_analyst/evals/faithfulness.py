@@ -20,6 +20,14 @@ A reply that was cut off carries no citations, so it is left out and counted.
 
 Signs are ignored, since filings print outflows both ways. A difference or sum the agent
 computed is not confirmed; that is the same for every setting compared.
+
+A figure written to fewer than CHECKABLE_DIGITS significant digits ("$11 million", "$5.0
+billion") is too round to check this way: checked against citations about other
+companies, 40% of them matched by chance on dev and stress and 32% on test (D-046,
+evals/results/faithfulness/control_dev.json and control_test.json). The metric reports
+the share over the checkable figures beside the share over all of them, and counts the
+round ones apart. The verifier inside the agent loop (`check_row`) still checks every
+figure, as it was run.
 """
 
 from __future__ import annotations
@@ -55,6 +63,7 @@ _PRINTED = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
 _PAGE_UNITS = (1.0, 1e3, 1e6, 1e9)
 _ACCESSION = re.compile(r"\b\d{10}-\d{2}-\d{6}\b")
 _CONCEPT = re.compile(r"\b[A-Z][A-Za-z]{5,}\b")
+CHECKABLE_DIGITS = 3
 
 
 @dataclass(frozen=True)
@@ -63,6 +72,12 @@ class Figure:
     half_step: float  # half of the last written digit, in units
     scaled: bool  # written with a scale word
     text: str = field(default="", compare=False)  # as written
+    digits: int = field(default=0, compare=False)  # significant digits as written
+
+    @property
+    def checkable(self) -> bool:
+        """Precise enough that a match is unlikely to be chance (D-046)."""
+        return self.digits >= CHECKABLE_DIGITS
 
 
 def figures(text: str) -> list[Figure]:
@@ -78,7 +93,10 @@ def figures(text: str) -> list[Figure]:
         number = m["num"].replace(",", "")
         decimals = len(number.partition(".")[2])
         step = 0.5 * 10**-decimals * scale
-        found.setdefault(Figure(float(number) * scale, step, bool(word), m[0].strip()), None)
+        digits = len(number.replace(".", "").lstrip("0")) or 1
+        found.setdefault(
+            Figure(float(number) * scale, step, bool(word), m[0].strip(), digits), None
+        )
     return list(found)
 
 
@@ -182,11 +200,30 @@ def score_row(
     return len(stated) - len(missing), len(stated)
 
 
+def score_row_checkable(
+    row: dict[str, Any],
+    page: Callable[[str, int], str] = page_text,
+    lookup: Callable[[str, str], list[float]] = fact_values,
+) -> tuple[int, int, int, int]:
+    """(checkable figures confirmed, checkable figures stated, round figures confirmed,
+    round figures stated) for one answer (D-046)."""
+    stated, missing = check_row(row, page, lookup)
+    out = [0, 0, 0, 0]
+    for fig in stated:
+        i = 0 if fig.checkable else 2
+        out[i + 1] += 1
+        out[i] += fig not in missing
+    return out[0], out[1], out[2], out[3]
+
+
 def score_run(rows: list[dict[str, Any]]) -> dict[str, Any]:
     answered = [r for r in rows if r.get("label") != "error"]
-    scores = {r["id"]: score_row(r) for r in answered if not r.get("parse_failed")}
+    split = {r["id"]: score_row_checkable(r) for r in answered if not r.get("parse_failed")}
+    scores = {i: (c + rc, n + rn) for i, (c, n, rc, rn) in split.items()}
     done = sum(c for c, _ in scores.values())
     stated = sum(n for _, n in scores.values())
+    checked = sum(s[0] for s in split.values())
+    checkable = sum(s[1] for s in split.values())
     return {
         "answers": len(scores),
         "cut_off_left_out": len(answered) - len(scores),
@@ -194,6 +231,12 @@ def score_run(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "figures": stated,
         "confirmed": done,
         "share": round(done / stated, 4) if stated else None,
+        # D-046: the share over figures precise enough to check, and the round ones apart.
+        "checkable_figures": checkable,
+        "checkable_confirmed": checked,
+        "checkable_share": round(checked / checkable, 4) if checkable else None,
+        "round_figures": sum(s[3] for s in split.values()),
+        "round_confirmed": sum(s[2] for s in split.values()),
         "per_question": {i: list(s) for i, s in sorted(scores.items())},
     }
 
