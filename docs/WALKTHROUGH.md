@@ -4,7 +4,10 @@ A script for a recorded tour of about five minutes. It runs in replay mode: ever
 
 ## Before recording
 
-1. The analyst corpus, the facts store and the response cache are under `data/` (see "Run it" in the [README](../README.md)).
+1. Fetch the replay bundle into `data/`, if it is not there (see "Run it" in the [README](../README.md)):
+   ```bash
+   uv run python -m filing_analyst.evals.replay_bundle fetch
+   ```
 2. Start the stack and wait for the API's health check:
    ```bash
    docker compose up --build

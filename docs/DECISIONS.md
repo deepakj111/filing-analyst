@@ -1667,3 +1667,12 @@ Live, the model sets the pace, not the container.
 - extracted into an empty data directory, with nothing else from the author's `data/`, the D-039 replay check gives 188 identical and 8 returning 503;
 - the archive is under 2 GB, GitHub's limit for a release file;
 - the compose stack, run over the extracted bundle, passes the same check through HTTP, if Docker is available on the machine that builds it. If it isn't, that is written here as not checked.
+
+**Result: kept.**
+- The replay opened or listed 1,172 files under `data/`, the facts store included, and hit 2,662 cache entries. With the copied cache, the bundle is 1,173 files: 956 MB unpacked, out of about 7 GB. The cache copy is 5.3 MB, out of 1.3 GB.
+- The archive is 181 MB compressed, well under 2 GB. Its SHA-256 and URL are in [`evals/replay_bundle.json`](../evals/replay_bundle.json), and it was built at commit `dc2fe68`.
+- Extracted into an empty scratch directory, with the worktree's `data/` removed so that nothing could fall back to it, the replay check gives 188 identical and 8 returning 503 ([`replay_analyst_test_final_bundle.json`](../evals/results/api/replay_analyst_test_final_bundle.json)). This is the run the rule names; nothing was tuned.
+- From the same directory, each of the 188 examples the API lists, sent to its own endpoint, returns 200: 170 to `/ask`, 15 to `/compare` and 3 to `/screen`.
+- **Compose: not checked.** Docker is not available in the WSL distro the bundle was built on. The stack mounts `./data`, and the bundle unpacks to the paths the settings default to, but that has not been run.
+
+The archive is uploaded to the GitHub release `replay-bundle-1`. `python -m filing_analyst.evals.replay_bundle fetch` downloads it, checks its SHA-256, and extracts it into `data/`.
