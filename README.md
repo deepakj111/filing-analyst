@@ -8,7 +8,7 @@ A research assistant for SEC filings. Ask about one company or compare several a
 - **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
 - **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
 
-Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 44 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 45 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What it does
 
@@ -19,7 +19,7 @@ Every component was kept only by a rule written before its run, and every result
 | **Screen** (`POST /screen`) | Which of a list of companies saw a ratio fall from one fiscal year to the next |
 
 Every answer comes with:
-- its status: answered, declined (the filings don't support it), or no answer, never an empty one. The status "declined" comes from the agent's own flag, which it sets on only 1 of the 9 unanswerable test questions, though all 9 answers say the figure is not reported (D-043);
+- its status: answered, declined (the filings don't support it), or no answer, never an empty one. The status "declined" comes from the agent's own flag, which it sets on only 1 of the 9 unanswerable test questions, though all 9 answers say the figure is not reported (D-043; a fix from the answer text failed its test, D-045);
 - the cited pages, each linked to the filing on EDGAR, and the cited XBRL facts with their accession numbers;
 - the calculations, with their inputs;
 - the figures the verifier could not confirm, and the critic's verdict;
@@ -75,7 +75,7 @@ The rules, carried through every step:
 
 - Against the pipeline: +5.6 points (paired 95% interval +2.6 to +8.7), 11 wins and no losses, p = 0.001. All the wins are questions spanning several companies, where the pipeline declines.
 - Against the single agent: 2 wins, no losses, not significant. The gain is confined to the 26 questions the orchestrator split by company.
-- **Declines** (D-043): the final agent declines all 9 unanswerable questions and none of the 187 answerable ones, as judged. The pipeline declines the 9 and 11 answerable ones, the screens and peer comparisons. But the agent's own flag, which sets the status the API shows, marks only 1 of the 9 as declined ([`declines/analyst.json`](evals/results/declines/analyst.json)).
+- **Declines** (D-043): the final agent declines all 9 unanswerable questions and none of the 187 answerable ones, as judged. The pipeline declines the 9 and 11 answerable ones, the screens and peer comparisons. But the agent's own flag, which sets the status the API shows, marks only 1 of the 9 as declined ([`declines/analyst.json`](evals/results/declines/analyst.json)). A status read from the answer's first sentence caught 7 of the 9 and marked one correct answer declined, so it failed its rule and is not used (D-045).
 - The one miss is a gold error found in review (EOG's capital expenditures take only one of two lines). It is listed, not edited, and raw accuracy is the headline.
 - The set is built by the same code as the development sets, so this is a held-out split, not an outside benchmark.
 - **The tool serves the gold's source** (D-044). Numeric gold is a row of SEC's XBRL company facts, and `xbrl_facts` serves the same snapshot. On 145 of the 156 questions whose gold is an XBRL row, the agent's own queries returned every value the gold was built from. That includes 12 of the 21 earnings-release questions, where the later 10-Q, the gold's source, is in the store. The gain over the pipeline is all on these questions; on the 40 with text or absence gold, both score 40 of 40 ([`gold_exposure/analyst_test.json`](evals/results/gold_exposure/analyst_test.json)). The score shows the agent finds, combines and cites the right figures, but an error the gold and the store share can't show as a miss. The Finance Agent Benchmark below, with rubrics written by people, is the harder measure.

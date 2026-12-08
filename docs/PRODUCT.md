@@ -134,7 +134,7 @@ The API runs the final agent of D-037, built by the same function as the eval ru
 - latency p50/p95;
 - steps and tool calls per question;
 - the share of figures the verifier confirms;
-- decline precision (declines on unanswerable questions vs declines on answerable ones), by the judge and by the status the API shows (D-043, `python -m filing_analyst.evals.declines`). On the analyst test split, the final agent declines the 9 unanswerable questions and no answerable one, but its own flag, which sets the API's status, marks only 1 of the 9.
+- decline precision (declines on unanswerable questions vs declines on answerable ones), by the judge and by the status the API shows (D-043, `python -m filing_analyst.evals.declines`). On the analyst test split, the final agent declines the 9 unanswerable questions and no answerable one, but its own flag, which sets the API's status, marks only 1 of the 9. Reading the status from the answer's first sentence was tried and failed its rule: 7 of the 9, and one correct answer marked declined (D-045).
 
 The rules from v2 carry over:
 - Keep rules are written before a run.

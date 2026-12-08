@@ -1720,6 +1720,8 @@ The two faults in `fetch`, both fixed with tests:
 
 Not fixed here, as the rule says. A fix would change the agent's prompt, and so every cached answer, or derive the status from the answer text, which changes the API's contract; either needs its own rule. Until then, README and PRODUCT.md say that the status "declined" is shown for 1 of the 9 test answers that decline.
 
+**Update (D-045).** Reading the status from the answer's first sentence was tried with a rule written first. It caught 7 of the 9 on test and marked one correct answer declined, so it failed and is not used; the status is still the flag alone.
+
 ---
 
 ## D-044 The analyst set's numeric gold is a row the agent's own tool serves
@@ -1768,7 +1770,7 @@ Not fixed here, as the rule says. A fix would change the agent's prompt, and so 
 
 ---
 
-## D-045 The API's "declined" status also reads the answer's first sentence
+## D-045 A "declined" status read from the answer's first sentence: tried, not kept
 
 **Context.** D-043 found that the status the API shows comes only from the agent's `answerable` flag, and that the final agent set it false on 1 of the 9 unanswerable test questions, though all 9 answers say the figure is not reported. So a visitor opening one of those examples sees "answered" with no warning. D-043 named two ways to fix it: change the agent's prompt, which changes every cached turn and needs a new test run, or derive the status from the answer text, which changes only the API. This entry takes the second, since it needs no model call and leaves every recorded answer as it is.
 
@@ -1790,3 +1792,18 @@ The status is "declined" when the flag is false or the rule says the answer decl
 If either fails, the rule is not used, the API keeps the flag, and the result is recorded here. The rule is not tuned on test rows either way.
 
 **What else changes.** `evals/results/declines/analyst.json` keeps D-043's flag-only counts under `flag`, and `status` becomes the status the API shows. The replay check (`api_replay`) derives the expected status with the same function, so the recorded answers and citations it compares are unchanged.
+
+**Result: not kept** ([`declines/text_rule_d045.json`](../evals/results/declines/text_rule_d045.json), the scoring at commit `136ac11`; the development counts and the test rows it gets wrong are in [`text_rule_d045_detail.json`](../evals/results/declines/text_rule_d045_detail.json)). On the final agent's test rows:
+
+| | Flag alone (the API) | Flag or first sentence | Keep rule |
+|---|---|---|---|
+| Unanswerable answers shown as declined | 1 of 9 | 7 of 9 | at least 8 of 9 |
+| Answerable answers shown as declined | 0 | 1, judged correct | no correct one |
+
+Both conditions fail:
+- `analyst_unanswerable_001` (Oracle) and `_005` (Johnson & Johnson) state the absence, then go on: "Instead, Oracle reports operating expenses by function ...". The rule takes a next sentence opening with "instead" as a turn to an answer.
+- `analyst_ratio_020` (Apple's free cash flow) opens "Apple does not report a non-GAAP figure labeled free cash flow on the face of its financial statements.", then computes it, as the question asks.
+
+So whether an answer that opens "X does not report Y" goes on to give Y is decided by meaning, and the dev rows did not hold the cases that show it. Changing the rule to fit these three rows is what the keep rule forbids.
+
+**What stays.** The API's status is the flag alone, as D-043 measured it, and `evals/results/declines/analyst.json` is unchanged. The rule and how it did are in [`experiments/text_decline_status/`](../experiments/text_decline_status/README.md). The gap D-043 describes is still open. The next attempt is a change to the model's side: a separate field in `final_answer` that says the filings don't contain the figure asked for, or a classifier call over the question and answer. Either changes the recorded turns, so it needs a dev run and its own test run, and replay would serve only the answers that run recorded.

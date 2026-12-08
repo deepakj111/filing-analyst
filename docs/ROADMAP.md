@@ -133,7 +133,7 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 
 **Replay bundle done (2026-12-08, D-042):** what a replay of the analyst test answers reads, 181 MB, put on a GitHub release and fetched with one command, so the demo runs without the author's `data/`. From an empty data directory with only the bundle, replay gives 188 identical and 8 returning 503. From a fresh clone with only the bundle, the compose stack serves the same answers over HTTP.
 
-**Decline precision measured (2026-12-08, D-043):** from the saved rows of every analyst run, with no model calls. The final agent declines the 9 unanswerable test questions and no answerable one, as judged; the pipeline also declines 11 answerable ones. Found: the agent's `answerable` flag, which sets the status the API shows, is false on only 1 of the 9. Not fixed yet: a fix needs its own rule.
+**Decline precision measured (2026-12-08, D-043):** from the saved rows of every analyst run, with no model calls. The final agent declines the 9 unanswerable test questions and no answerable one, as judged; the pipeline also declines 11 answerable ones. Found: the agent's `answerable` flag, which sets the status the API shows, is false on only 1 of the 9. Not fixed yet: a fix needs its own rule. A status read from the answer's first sentence was tried with a rule written first and failed it on test, 7 of the 9 caught and one correct answer marked declined (D-045); the next attempt has to change the model's side.
 
 The plan as first written follows.
 

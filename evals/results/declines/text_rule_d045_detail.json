@@ -1,0 +1,39 @@
+{
+ "development": {
+  "agent_runs": 25,
+  "unanswerable": 85,
+  "flag_declines_unanswerable": 69,
+  "status_declines_unanswerable": 84,
+  "answerable": 2095,
+  "rule_fires_on_answerable": 3,
+  "labels_where_it_fires": [
+   "declined",
+   "declined",
+   "incorrect"
+  ]
+ },
+ "test_run": "evals/results/answers/analyst_test/final",
+ "test_misses": [
+  {
+   "id": "analyst_ratio_020",
+   "label": "correct",
+   "status_declined": true,
+   "first_sentence": "Apple does not report a non-GAAP figure labeled free cash flow on the face of its financial statements.",
+   "next_opens": "Calculating free cash flow as net cash provided by operating"
+  },
+  {
+   "id": "analyst_unanswerable_001",
+   "label": "correct",
+   "status_declined": false,
+   "first_sentence": "Oracle Corporation does not report a line item or figure for gross profit or gross margin in its Consolidated Statements of Operations or notes to the consolidated financial statements in its Form 10-K for fiscal 2026 (year ended May 31, 2026).",
+   "next_opens": "Instead, Oracle reports operating expenses by function witho"
+  },
+  {
+   "id": "analyst_unanswerable_005",
+   "label": "correct",
+   "status_declined": false,
+   "first_sentence": "Johnson & Johnson does not report a line item titled \"operating income\" or \"operating profit\" on its Consolidated Statements of Earnings or elsewhere in its consolidated financial statements in the fiscal 2025 Form 10-K.",
+   "next_opens": "Instead, on its Consolidated Statements of Earnings for fisc"
+  }
+ ]
+}

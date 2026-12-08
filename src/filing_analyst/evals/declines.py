@@ -3,11 +3,10 @@
     python -m filing_analyst.evals.declines
 
 For every saved run on the analyst set, counts the answers that decline on unanswerable
-and on answerable questions, by three signals: the agent's `answerable` flag alone, which
-was the API's status until D-045; the status the API shows now (`api.status_of`: the flag,
-or a first sentence that declines); and the judge's label. Decline precision is the
-declines on unanswerable questions over all declines; decline recall is those declines
-over the unanswerable questions. No model call is made. Writes
+and on answerable questions, by two signals: the status the API would show ("declined"
+from the agent's `answerable` flag, `api.status_of`) and the judge's label. Decline
+precision is the declines on unanswerable questions over all declines; decline recall is
+those declines over the unanswerable questions. No model call is made. Writes
 evals/results/declines/analyst.json.
 """
 
@@ -17,18 +16,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from filing_analyst.agent.loop import MIN_ANSWER_CHARS
 from filing_analyst.api import status_of
 
 ANSWERS = Path("evals/results/answers")
 OUT = Path("evals/results/declines/analyst.json")
 UNANSWERABLE = "analyst-unanswerable"
 JUDGED = ("correct", "incorrect", "declined")
-
-
-def flag_declines(row: dict[str, Any]) -> bool:
-    """The status as D-043 measured it: from the agent's flag only."""
-    return len(row["answer"].strip()) >= MIN_ANSWER_CHARS and row["answerable_flag"] is False
 
 
 def status_declines(row: dict[str, Any]) -> bool:
@@ -60,10 +53,6 @@ def measure(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "questions": len(rows),
         "unanswerable": sum(unanswerable),
         "answerable": len(rows) - sum(unanswerable),
-        "flag": {
-            **tally([flag_declines(r) for r in rows], unanswerable),
-            "no_answer": sum(status_of(r["answer"], True) == "no_answer" for r in rows),
-        },
         "status": {
             **tally([status_declines(r) for r in rows], unanswerable),
             "no_answer": sum(status_of(r["answer"], True) == "no_answer" for r in rows),
@@ -89,17 +78,15 @@ def runs(root: Path = ANSWERS) -> dict[str, dict[str, Any]]:
 def main() -> None:
     measured = runs()
     report = {
-        "definitions": "D-043: flag = the agent's answerable flag false (the API's status until"
-        " D-045); status = the API's 'declined' (D-045: the flag, or a first sentence that"
-        " declines); judged = the judge's label (on unanswerable, correct or declined; else"
-        " declined)",
+        "definitions": "D-043: status = the API's 'declined' (answerable flag false); judged ="
+        " the judge's label (on unanswerable, correct or declined; else declined)",
         "runs": measured,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report, indent=1) + "\n")
     for name, m in measured.items():
         if name.startswith("analyst_test/"):
-            print(name, json.dumps({k: m[k] for k in ("unanswerable", "flag", "status", "judged")}))
+            print(name, json.dumps({k: m[k] for k in ("unanswerable", "status", "judged")}))
 
 
 if __name__ == "__main__":
