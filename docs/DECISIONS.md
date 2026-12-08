@@ -1836,3 +1836,15 @@ No test row has been checked this way.
 - FinanceBench dev answers state more (41 to 52 per run, every one confirmed), so the checkable share is about 1.4 points lower there: 86.2% against 87.6% for the orchestrator.
 
 **Keep rule, for the one check on the test split.** The control and the faithfulness report are run once on the four test runs (final, `agent_verify`, oracle, `rag_w4000`). If the control confirms at most 2% of the checkable figures there, the docs report the checkable share as the faithfulness figure, next to the share over all figures. If it is higher, 3 digits is not enough, the share over all figures stays the figure with this entry's caveat, and the cause is looked for before anything else changes. The threshold is not tuned on test rows either way.
+
+**Result: the checkable share is the faithfulness figure** ([`control_test.json`](../evals/results/faithfulness/control_test.json), [`analyst_test.json`](../evals/results/faithfulness/analyst_test.json), run once at commit `01b0656`). On the four test runs the control confirms 15 of 4,394 checkable figures (0.34%, under the 2% bar) and 60 of 186 round ones (32%).
+
+| Test run | Share over all figures (D-037) | Checkable share | Round figures stated (confirmed) |
+|---|---|---|---|
+| Final agent | 90.2% (1,475 of 1,635) | 90.0% (1,418 of 1,576) | 59 (57) |
+| Single agent with verifier | 92.0% (1,570 of 1,706) | 91.9% (1,515 of 1,649) | 57 (55) |
+| Oracle | 88.9% (534 of 601) | 88.8% (517 of 582) | 19 (17) |
+
+- **The published shares were not inflated by much:** 0.2 points at most on test. Chance matters for the few round figures, and an answer states about 0.3 of them on average.
+- **The figure check itself is sound for precise figures:** against citations about other companies, fewer than 1 in 200 checkable test figures confirm.
+- D-037's table keeps its column, over all figures, as run. DATA_AND_EVAL describes the metric with the checkable share, and the API marks round figures as too round to check.

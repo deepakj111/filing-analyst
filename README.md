@@ -8,7 +8,7 @@ A research assistant for SEC filings. Ask about one company or compare several a
 - **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
 - **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
 
-Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 45 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 46 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What it does
 
@@ -43,7 +43,7 @@ flowchart LR
 ```
 
 - **Tools.** `xbrl_facts` gives tagged figures exactly, from SEC's company facts in DuckDB, and handles fiscal years that aren't calendar years. `search_filing` is the v2 retrieval core: dense search over 256-word chunks of one named filing, indexed on first use. The `calculator` records every step. Whole-section reading was built and dropped by its ablation; EDGAR full-text search was built and left out, since every call needs the live network and breaks exact replay (D-035).
-- **Verifier.** Each figure in an answer must appear on a cited page or match a cited fact. Figures that don't are sent back to the model once, to correct, cite or drop (D-036).
+- **Verifier.** Each figure in an answer must appear on a cited page or match a cited fact. Figures that don't are sent back to the model once, to correct, cite or drop (D-036). A match is chance for under 1% of precise figures, but for a third or more of round ones ("$5 billion"), which the response lists as too round to check (D-046).
 - **Workers.** A question about several companies gets one worker per company; a combining agent compares their reports. On the stress set this took the agent from 46 to 55 of 60 (D-036).
 - **Critic.** One call reads the question, the tool results and the answer, and accepts it or revises it (stress 56 to 59 of 60).
 - **Limits.** A step limit, a token budget and a time limit per question. The model is `gemini-3.8-flash` on Vertex AI, and every call is cached by its full request.
