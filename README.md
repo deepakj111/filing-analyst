@@ -2,13 +2,13 @@
 
 A research assistant for SEC filings. Ask about one company or compare several across years: an agent reads the XBRL facts and the filings, does the arithmetic with a calculator, and answers with every figure cited to a filing page or an XBRL fact. A program then checks each figure against what it cites before the answer is returned.
 
-188 of the 196 analyst test answers replay from the eval runs' response cache, so the whole stack can serve them with no cloud credentials. The other 8 return 503, and the cache is not in the repository ([Run it](#run-it)).
+188 of the 196 analyst test answers replay from the eval runs' response cache, so the whole stack can serve them with no cloud credentials. The other 8 return 503. What replay needs is a 181 MB download ([Run it](#run-it)).
 
 - **Held-out analyst questions:** 0.995 correct, against 0.934 for a retrieval pipeline and 0.980 for an oracle given the gold pages (196 questions, run once, D-037).
 - **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
 - **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
 
-Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 41 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 42 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What it does
 
@@ -97,8 +97,11 @@ The 27 public questions of the [Finance Agent Benchmark](https://huggingface.co/
 ## Run it
 
 ```bash
-docker compose up --build    # then open http://localhost:8501
+uv run python -m filing_analyst.evals.replay_bundle fetch   # 181 MB, into data/
+docker compose up --build                                   # then open http://localhost:8501
 ```
+
+`fetch` downloads the replay bundle from the GitHub release `replay-bundle-1` (D-042). It holds what a replay of the analyst test answers reads: the 33 companies' filings and their search indexes, the XBRL facts store, and the 2,662 response-cache entries those answers hit, 956 MB unpacked. It checks the archive's SHA-256 against [`evals/replay_bundle.json`](evals/replay_bundle.json) before extracting, and never overwrites a file already in `data/`. Without uv: download the archive named there, check its SHA-256, and extract it into `data/`.
 
 A scripted tour of the pages and the API, for a recording, is in [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
 
@@ -112,10 +115,9 @@ To check that the API answers exactly as the evaluation did, run this against th
 uv run python -m filing_analyst.evals.api_replay analyst_test final --url http://localhost:8000
 ```
 
-Both need the analyst corpus under `data/`:
-- `python -m filing_analyst.datasets.analyst_filings fetch`, then `... analyst_filings exhibits` and `... analyst_releases fetch`, download the 10-Ks and earnings releases from EDGAR (set `SEC_USER_AGENT`).
+Replay needs only the bundle. Live mode needs the full analyst corpus under `data/`, built from EDGAR (set `SEC_USER_AGENT`):
+- `python -m filing_analyst.datasets.analyst_filings fetch`, then `... analyst_filings exhibits` and `... analyst_releases fetch`, download the 10-Ks and earnings releases.
 - `python -m filing_analyst.tools.facts load --analyst-set` loads the XBRL facts store.
-- Replay also needs the response cache, which the eval runs wrote and which is not in the repository. Without it, use live mode.
 
 ```bash
 curl -s localhost:8000/compare -H 'content-type: application/json' \

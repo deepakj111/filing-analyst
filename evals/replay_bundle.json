@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/deepakj111/filing-analyst/releases/download/replay-bundle-1/replay-bundle.tar.gz",
+  "archive": "replay-bundle.tar.gz",
+  "bytes": 181271885,
+  "sha256": "d5bf4fbde6ba47363927ce5e33dd73f76cb8f85be7674e9dad726060f6a1b51d",
+  "built_at_commit": "dc2fe68a5ec4622c273e4e77cfa66b12562c8325",
+  "files": 1173,
+  "unpacked_bytes": 955742198,
+  "cache_entries": 2662
+}

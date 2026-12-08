@@ -1648,3 +1648,31 @@ Live, the model sets the pace, not the container.
 - Kept only if the D-039 replay check is unchanged (188 identical, 8 return 503) and a test gets `verifier_timeouts` in a row from a time-out in the agent loop.
 
 **Result of the follow-up (2026-12-07). Kept: both conditions hold.** The D-039 replay check is unchanged: 188 identical, and the 8 return 503. A new test makes `facts.sql` time out in an eval run: the figure goes back to the model as before, and the row gets `verifier_timeouts` with the fact; with the look-up working, the row has no such field. The runner's check is now a `Verifier` object that keeps the list; the API's checks are unchanged.
+
+## D-042 A replay bundle, so anyone can run the demo without the author's data
+
+**Context.** Replay mode (D-039) needs the analyst corpus, its search indexes, the XBRL facts store and the response cache under `data/`. None of it is in the repository: the author's `data/` holds about 7 GB, 1.3 GB of it the response cache of every run. So the README's `docker compose up` worked only on the author's machine. Someone else had to fetch the filings from EDGAR, rebuild the indexes and the facts store, and could still not replay an answer without the cache. **This entry is written before the code.**
+
+**The rule.**
+- The bundle holds what a replay of the 196 analyst test answers reads, found by running that replay and recording what it reads, not by a list kept by hand:
+  - every file it opens under `data/`;
+  - the facts store (`facts.duckdb`), which DuckDB opens outside Python;
+  - the analyst corpus's filings, which startup lists and the filing resolver checks exist without reading;
+  - only the response-cache entries the replay hits, copied into a new cache file.
+- It contains only public SEC data (filings, XBRL company facts, the indexes built from them) and model responses. No question or rubric of the Finance Agent Benchmark, which has no license.
+- A manifest records each file's size and SHA-256 and the commit the bundle was built at. The fetch command checks the archive's SHA-256 before it extracts anything, and refuses an archive member whose path would land outside `data/`.
+- No code the API or the agent runs changes.
+
+**Kept only if:**
+- extracted into an empty data directory, with nothing else from the author's `data/`, the D-039 replay check gives 188 identical and 8 returning 503;
+- the archive is under 2 GB, GitHub's limit for a release file;
+- the compose stack, run over the extracted bundle, passes the same check through HTTP, if Docker is available on the machine that builds it. If it isn't, that is written here as not checked.
+
+**Result: kept.**
+- The replay opened or listed 1,172 files under `data/`, the facts store included, and hit 2,662 cache entries. With the copied cache, the bundle is 1,173 files: 956 MB unpacked, out of about 7 GB. The cache copy is 5.3 MB, out of 1.3 GB.
+- The archive is 181 MB compressed, well under 2 GB. Its SHA-256 and URL are in [`evals/replay_bundle.json`](../evals/replay_bundle.json), and it was built at commit `dc2fe68`.
+- Extracted into an empty scratch directory, with the worktree's `data/` removed so that nothing could fall back to it, the replay check gives 188 identical and 8 returning 503 ([`replay_analyst_test_final_bundle.json`](../evals/results/api/replay_analyst_test_final_bundle.json)). This is the run the rule names; nothing was tuned.
+- From the same directory, each of the 188 examples the API lists, sent to its own endpoint, returns 200 with the answer, cited pages and cited facts of the eval record: 170 to `/ask`, 15 to `/compare` and 3 to `/screen`. The first run of this check was not saved; it was run again as the D-040 load test at one client, over a uvicorn server on a fresh extract of the archive (checksum checked by the bundle's own `extract`): 188 requests, no error, no difference ([`load_replay_bundle.json`](../evals/results/api/load_replay_bundle.json)).
+- **Compose: not checked.** Docker is not available in the WSL distro the bundle was built on. The stack mounts `./data`, and the bundle unpacks to the paths the settings default to, but that has not been run.
+
+The archive goes on the GitHub release `replay-bundle-1`. `python -m filing_analyst.evals.replay_bundle fetch` downloads it, checks its SHA-256, and extracts it into `data/`. The download from the release itself is not checked here: the checks above extracted the archive as built.

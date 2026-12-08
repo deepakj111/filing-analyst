@@ -97,6 +97,9 @@ def main() -> None:
         help="check a running server (e.g. the compose stack at http://localhost:8000) "
         "instead of starting the app in-process; it must be in replay mode",
     )
+    parser.add_argument(
+        "--label", help="added to the result file's name, e.g. for a check of the replay bundle"
+    )
     args = parser.parse_args()
     namespace = namespace_of(args.config, args.run)
     lines = (RESULTS / args.config / args.run / "answers.jsonl").read_text().splitlines()
@@ -148,7 +151,7 @@ def main() -> None:
         "note": "timings depend on the machine; the match counts don't",
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    suffix = "_http" if args.url else ""
+    suffix = ("_http" if args.url else "") + (f"_{args.label}" if args.label else "")
     out = OUT_DIR / f"replay_{args.config}_{args.run}{suffix}.json"
     out.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({k: v for k, v in report.items() if k != "differs"}, indent=2))

@@ -131,6 +131,8 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 
 **README and walkthrough done (2026-12-07):** the README leads with the product and the three levels of evaluation; [`WALKTHROUGH.md`](WALKTHROUGH.md) is the script for the recorded demo, run in replay mode. The recording itself is made from that script.
 
+**Replay bundle done (2026-12-08, D-042):** what a replay of the analyst test answers reads, 181 MB, put on a GitHub release and fetched with one command, so the demo runs without the author's `data/`. From an empty data directory with only the bundle, replay gives 188 identical and 8 returning 503. The compose stack over the bundle is not yet checked: Docker was not available.
+
 The plan as first written follows.
 
 - **API:**

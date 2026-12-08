@@ -1,0 +1,45 @@
+{
+  "label": "replay_bundle",
+  "target": "http://localhost:8011",
+  "server_command": "uvicorn, one process, replay over the extracted replay bundle (empty data directory, archive sha256 d5bf4fbd)",
+  "namespace": "answers:analyst_test:agent_verify:r0",
+  "questions": 188,
+  "order": "shuffled, seed 0",
+  "warm_up": {
+    "concurrency": 1,
+    "seconds": 18.94,
+    "errors": 0
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 188,
+      "seconds": 11.39,
+      "requests_per_second": 16.5,
+      "p50_ms": 42.7,
+      "p95_ms": 152.0,
+      "p99_ms": 463.5,
+      "max_ms": 543.6,
+      "errors": 0,
+      "differs": []
+    }
+  ],
+  "requests_sent": 376,
+  "server": {
+    "cpu_seconds": 57.8,
+    "processes_replaced": 0,
+    "processes": 2,
+    "resident_mb": 1221.9
+  },
+  "server_cpu_ms_per_request": 153.7,
+  "client_cpu_seconds": 3.9,
+  "machine": {
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cores": 12,
+    "memory_gb": 7.1,
+    "system": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.11.9"
+  },
+  "passed": true,
+  "note": "timings and memory depend on the machine and on the load generator running beside the server; the match counts don't"
+}
