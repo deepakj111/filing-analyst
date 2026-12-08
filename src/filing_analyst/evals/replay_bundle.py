@@ -3,6 +3,7 @@ the demo runs on any machine, without the author's `data/` or cloud credentials.
 
     python -m filing_analyst.evals.replay_bundle fetch     # anyone: download into data/
     python -m filing_analyst.evals.replay_bundle build     # the author: pack it from data/
+    python -m filing_analyst.evals.replay_bundle verify --label fetched   # check data/
 
 `build` runs the D-039 replay of `analyst_test/final` in-process and records what it
 reads: every file it opens under the data directory, the directories it lists, and the
@@ -15,6 +16,9 @@ archive itself is uploaded to the GitHub release named there.
 `fetch` downloads the archive named there, checks its SHA-256 before reading it, and
 extracts it into the data directory. It refuses a member whose path would land outside
 that directory, and never overwrites a file that is already there.
+
+`verify` checks each file the manifest lists against its SHA-256 and writes what matched,
+differed, is missing, or is there unlisted to evals/results/api/bundle_verify_<label>.json.
 
 To check a bundle, extract it into an empty directory and replay from it:
 
@@ -239,23 +243,53 @@ def fetch(into: Path) -> None:
     import httpx
 
     pointer = json.loads(POINTER.read_text())
+    if (into / MANIFEST).exists():  # checked before downloading 181 MB to refuse it
+        raise SystemExit(f"a bundle is already in {into} ({MANIFEST}); nothing to fetch")
     into.mkdir(parents=True, exist_ok=True)
     part = into / (ARCHIVE + ".part")
     print(f"downloading {pointer['bytes'] / 1e6:.0f} MB from {pointer['url']}")
-    with httpx.stream("GET", pointer["url"], follow_redirects=True, timeout=60.0) as r:
-        r.raise_for_status()
-        with part.open("wb") as f:
-            for chunk in r.iter_bytes(1 << 20):
-                f.write(chunk)
-    names = extract(part, pointer["sha256"], into)
-    part.unlink()
+    try:
+        with httpx.stream("GET", pointer["url"], follow_redirects=True, timeout=60.0) as r:
+            r.raise_for_status()
+            with part.open("wb") as f:
+                for chunk in r.iter_bytes(1 << 20):
+                    f.write(chunk)
+        names = extract(part, pointer["sha256"], into)
+    finally:  # a refused or broken download leaves nothing in the data directory
+        part.unlink(missing_ok=True)
     print(f"extracted {len(names)} files into {into}")
+
+
+def verify(into: Path) -> dict[str, Any]:
+    """Each file the bundle's manifest lists, checked against its SHA-256 in `into`; and
+    the files there that the manifest does not list (the manifest itself excluded)."""
+    manifest = json.loads((into / MANIFEST).read_text())
+    listed: dict[str, dict[str, Any]] = manifest["files"]
+    differ, missing = [], []
+    for name, info in sorted(listed.items()):
+        path = into / name
+        if not path.is_file():
+            missing.append(name)
+        elif sha256(path) != info["sha256"]:
+            differ.append(name)
+    present = {p.relative_to(into).as_posix() for p in into.rglob("*") if p.is_file()}
+    unlisted = sorted(present - set(listed) - {MANIFEST})
+    return {
+        "built_at_commit": manifest["built_at_commit"],
+        "listed": len(listed),
+        "matched": len(listed) - len(differ) - len(missing),
+        "differ": differ,
+        "missing": missing,
+        "unlisted": unlisted,
+    }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("fetch", help="download the published bundle into the data directory")
+    v = sub.add_parser("verify", help="check the data directory's files against the manifest")
+    v.add_argument("--label", required=True, help="names evals/results/api/bundle_verify_<label>")
     b = sub.add_parser("build", help="pack the bundle from the data directory")
     b.add_argument("--out", type=Path, default=DIST)
     t = sub.add_parser("_trace")  # internal: the child process `build` starts
@@ -265,6 +299,13 @@ def main() -> None:
         args.out.write_text(json.dumps(trace()))
     elif args.command == "build":
         print(json.dumps(build(args.out), indent=2))
+    elif args.command == "verify":
+        from filing_analyst.config import get_settings
+
+        report = {"label": args.label, **verify(get_settings().data_dir)}
+        out = Path("evals/results/api") / f"bundle_verify_{args.label}.json"
+        out.write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps(report, indent=2))
     else:
         from filing_analyst.config import get_settings
 
