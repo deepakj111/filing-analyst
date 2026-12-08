@@ -1,0 +1,40 @@
+{
+  "label": "compose_bundle",
+  "target": "http://localhost:8000",
+  "server_command": "docker compose up --build (compose.yaml, one uvicorn process), fresh clone of main 361e054, data/ from replay_bundle fetch (sha256 d5bf4fbd)",
+  "namespace": "answers:analyst_test:agent_verify:r0",
+  "questions": 188,
+  "order": "shuffled, seed 0",
+  "warm_up": {
+    "concurrency": 1,
+    "seconds": 19.18,
+    "errors": 0
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 188,
+      "seconds": 12.77,
+      "requests_per_second": 14.72,
+      "p50_ms": 47.3,
+      "p95_ms": 161.0,
+      "p99_ms": 506.5,
+      "max_ms": 535.7,
+      "errors": 0,
+      "differs": []
+    }
+  ],
+  "requests_sent": 376,
+  "server": null,
+  "server_cpu_ms_per_request": null,
+  "client_cpu_seconds": 4.3,
+  "machine": {
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "logical_cores": 12,
+    "memory_gb": 7.1,
+    "system": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.11.9"
+  },
+  "passed": true,
+  "note": "timings and memory depend on the machine and on the load generator running beside the server; the match counts don't"
+}
