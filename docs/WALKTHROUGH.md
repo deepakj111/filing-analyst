@@ -56,6 +56,8 @@ Point out:
 
 Point out: it says inventory turnover can't be calculated because Netflix reports no inventory, and gives the balance-sheet figures it checked, all 10 of them found by the verifier. It doesn't make up a ratio.
 
+The page shows no "declined" banner here: the agent set its own `answerable` flag to true, as it did on 8 of the 9 unanswerable test questions (D-043). Say so if asked; the answer itself declines.
+
 ## 6. A peer comparison, split by company (60 s)
 
 **Compare** tab, pick: Microsoft, Oracle and Salesforce, operating margin, fiscal 2025, highest (`analyst_peer_004`). The page writes the analyst set's own question from the form.

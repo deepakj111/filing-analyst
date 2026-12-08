@@ -1,0 +1,651 @@
+{
+ "definitions": "D-043: status = the API's 'declined' (answerable flag false); judged = the judge's label (on unanswerable, correct or declined; else declined)",
+ "runs": {
+  "analyst_dev_agent/agent_verify": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 5,
+    "on_answerable": 1,
+    "precision": 0.8333,
+    "recall": 1.0,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 1,
+    "precision": 0.8333,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/all": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 4,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.8,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/no_search": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 4,
+    "on_answerable": 3,
+    "precision": 0.5714,
+    "recall": 0.8,
+    "no_answer": 1
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 1,
+    "precision": 0.8333,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/no_sections": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 3,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.6,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/no_sections_s20": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 4,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.8,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/no_sections_s6": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 5,
+    "on_answerable": 1,
+    "precision": 0.8333,
+    "recall": 1.0,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 1,
+    "precision": 0.8333,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/orchestrator": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 5,
+    "on_answerable": 1,
+    "precision": 0.8333,
+    "recall": 1.0,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/orchestrator_critic": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/orchestrator_critic_checked": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/orchestrator_plan": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 2,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.4,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/search_only": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 3,
+    "on_answerable": 1,
+    "precision": 0.75,
+    "recall": 0.6,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 1,
+    "precision": 0.8333,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent/xbrl_only": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 5,
+    "on_answerable": 9,
+    "precision": 0.3571,
+    "recall": 1.0,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 8,
+    "precision": 0.3846,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent_run1/all": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 3,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.6,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent_run1/no_search": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 4,
+    "on_answerable": 3,
+    "precision": 0.5714,
+    "recall": 0.8,
+    "no_answer": 9
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 9,
+    "precision": 0.3571,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent_run1/no_sections": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 3,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.6,
+    "no_answer": 2
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 2,
+    "precision": 0.7143,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent_run1/search_only": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 4,
+    "on_answerable": 1,
+    "precision": 0.8,
+    "recall": 0.8,
+    "no_answer": 1
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 2,
+    "precision": 0.7143,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_agent_run1/xbrl_only": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 5,
+    "on_answerable": 11,
+    "precision": 0.3125,
+    "recall": 1.0,
+    "no_answer": 3
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 9,
+    "precision": 0.3571,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_baseline/closed_book": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 4,
+    "on_answerable": 62,
+    "precision": 0.0606,
+    "recall": 0.8,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 61,
+    "precision": 0.0758,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_baseline/oracle": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 4,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.8,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_dev_baseline/rag_w4000": {
+   "questions": 100,
+   "unanswerable": 5,
+   "answerable": 95,
+   "status": {
+    "on_unanswerable": 5,
+    "on_answerable": 5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 5,
+    "on_answerable": 5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/agent": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 3,
+    "precision": 0.0,
+    "recall": null,
+    "no_answer": 9
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 12,
+    "precision": 0.0,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/agent_s12": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 1,
+    "precision": 0.0,
+    "recall": null,
+    "no_answer": 7
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 8,
+    "precision": 0.0,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/agent_verify": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 3,
+    "precision": 0.0,
+    "recall": null,
+    "no_answer": 9
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 12,
+    "precision": 0.0,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/oracle": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 0,
+    "precision": null,
+    "recall": null,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 0,
+    "precision": null,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/orchestrator": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 4,
+    "precision": 0.0,
+    "recall": null,
+    "no_answer": 1
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 2,
+    "precision": 0.0,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/orchestrator_critic": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 0,
+    "precision": null,
+    "recall": null,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 0,
+    "precision": null,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/orchestrator_critic_checked": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 0,
+    "precision": null,
+    "recall": null,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 0,
+    "precision": null,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/orchestrator_plan": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 9,
+    "precision": 0.0,
+    "recall": null,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 1,
+    "precision": 0.0,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/rag_w4000": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 57,
+    "precision": 0.0,
+    "recall": null,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 55,
+    "precision": 0.0,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_stress/search_only": {
+   "questions": 60,
+   "unanswerable": 0,
+   "answerable": 60,
+   "status": {
+    "on_unanswerable": 0,
+    "on_answerable": 11,
+    "precision": 0.0,
+    "recall": null,
+    "no_answer": 7
+   },
+   "judged": {
+    "on_unanswerable": 0,
+    "on_answerable": 19,
+    "precision": 0.0,
+    "recall": null,
+    "not_judged": 0
+   }
+  },
+  "analyst_test/agent_verify": {
+   "questions": 196,
+   "unanswerable": 9,
+   "answerable": 187,
+   "status": {
+    "on_unanswerable": 1,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.1111,
+    "no_answer": 2
+   },
+   "judged": {
+    "on_unanswerable": 9,
+    "on_answerable": 1,
+    "precision": 0.9,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_test/final": {
+   "questions": 196,
+   "unanswerable": 9,
+   "answerable": 187,
+   "status": {
+    "on_unanswerable": 1,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 0.1111,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 9,
+    "on_answerable": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_test/oracle": {
+   "questions": 196,
+   "unanswerable": 9,
+   "answerable": 187,
+   "status": {
+    "on_unanswerable": 8,
+    "on_answerable": 1,
+    "precision": 0.8889,
+    "recall": 0.8889,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 9,
+    "on_answerable": 1,
+    "precision": 0.9,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  },
+  "analyst_test/rag_w4000": {
+   "questions": 196,
+   "unanswerable": 9,
+   "answerable": 187,
+   "status": {
+    "on_unanswerable": 9,
+    "on_answerable": 13,
+    "precision": 0.4091,
+    "recall": 1.0,
+    "no_answer": 0
+   },
+   "judged": {
+    "on_unanswerable": 9,
+    "on_answerable": 11,
+    "precision": 0.45,
+    "recall": 1.0,
+    "not_judged": 0
+   }
+  }
+ }
+}
