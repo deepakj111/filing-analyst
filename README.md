@@ -4,11 +4,11 @@ A research assistant for SEC filings. Ask about one company or compare several a
 
 188 of the 196 analyst test answers replay from the eval runs' response cache, so the whole stack can serve them with no cloud credentials. The other 8 return 503. What replay needs is a 181 MB download ([Run it](#run-it)).
 
-- **Held-out analyst questions:** 0.995 correct, against 0.934 for a retrieval pipeline and 0.980 for an oracle given the gold pages (196 questions, run once, D-037).
+- **Held-out analyst questions:** 0.995 correct, against 0.934 for a retrieval pipeline and 0.980 for an oracle given the gold pages (196 questions, run once, D-037). The numeric gold is built from the same XBRL facts the agent queries, so this shows it finds and combines the right rows, not that it reads them from the text (D-044).
 - **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
 - **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
 
-Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 43 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 44 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What it does
 
@@ -78,6 +78,7 @@ The rules, carried through every step:
 - **Declines** (D-043): the final agent declines all 9 unanswerable questions and none of the 187 answerable ones, as judged. The pipeline declines the 9 and 11 answerable ones, the screens and peer comparisons. But the agent's own flag, which sets the status the API shows, marks only 1 of the 9 as declined ([`declines/analyst.json`](evals/results/declines/analyst.json)).
 - The one miss is a gold error found in review (EOG's capital expenditures take only one of two lines). It is listed, not edited, and raw accuracy is the headline.
 - The set is built by the same code as the development sets, so this is a held-out split, not an outside benchmark.
+- **The tool serves the gold's source** (D-044). Numeric gold is a row of SEC's XBRL company facts, and `xbrl_facts` serves the same snapshot. On 145 of the 156 questions whose gold is an XBRL row, the agent's own queries returned every value the gold was built from. That includes 12 of the 21 earnings-release questions, where the later 10-Q, the gold's source, is in the store. The gain over the pipeline is all on these questions; on the 40 with text or absence gold, both score 40 of 40 ([`gold_exposure/analyst_test.json`](evals/results/gold_exposure/analyst_test.json)). The score shows the agent finds, combines and cites the right figures, but an error the gold and the store share can't show as a miss. The Finance Agent Benchmark below, with rubrics written by people, is the harder measure.
 
 ## Outside reference: Finance Agent Benchmark public questions (run once)
 
