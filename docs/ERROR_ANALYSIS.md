@@ -152,6 +152,7 @@ Every miss of the four settings run once on the 196 test questions, read from th
 - The pipeline's only failure type on this split is the one the agent was built for (D-031). On single-filing questions it matches the agent.
 - A placeholder can still reach the user from the single agent at its step limit. The API returns a final answer under 25 characters with the status "no answer", not the text (D-039).
 - The judge treats hedged answers inconsistently (ratio_053). D-019 noted the same on wrong-reason declines.
+- The step limit is reached often without costing answers: 94 of the final agent's 196 answers were written on the forced last step, and the only miss among them is ratio_053 (D-037, found in review). A larger limit was not tried on test.
 
 ---
 
