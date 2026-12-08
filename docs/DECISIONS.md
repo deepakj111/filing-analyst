@@ -1680,3 +1680,36 @@ The archive goes on the GitHub release `replay-bundle-1`. `python -m filing_anal
 The two faults in `fetch`, both fixed with tests:
 - a refused or failed download left the 181 MB `.part` file in the data directory. It is now removed whatever happens;
 - a second `fetch` downloaded the whole archive before refusing to overwrite. It now refuses before downloading when the bundle's manifest is already there.
+
+## D-043 Decline precision: how often a decline is right, by the status the API shows and by the judge
+
+**Context.** PRODUCT.md lists decline precision among what every run reports: declines on unanswerable questions against declines on answerable ones. No run has reported it. Each saved answer row holds what it needs: the question type, the judge's label (correct, incorrect or declined), the answer text, and the agent's `answerable` flag, which the API turns into the status "declined" (D-039).
+
+**What was seen before this entry was written.** The search for those fields went through the 9 unanswerable questions of the final run on the analyst test split (`analyst_test/final`). All 9 answers say the figure is not reported and were judged correct, but only 1 has `answerable` false: the agent set the flag itself, and the critic revised none of them. So the status the API shows and what the answer says can disagree. The definitions below were written after seeing that, and they are fixed before anything else is computed.
+
+**The measure.**
+- **Unanswerable** questions are those of type `analyst-unanswerable`: their gold answer is "Not reported". Every other question is **answerable**, false-premise questions included, since their gold corrects the premise and gives the figure.
+- Two signals for "the answer declines", reported side by side:
+  - **status decline:** the status the API would show is "declined", computed by `api.status_of` from the answer text and the `answerable` flag. An answer the API would show as "no answer" (under 25 characters) is counted on its own line, not as a decline;
+  - **judged decline:** on an unanswerable question, the judge's label is correct or declined (a correct answer matches "Not reported"); on an answerable question, the label is declined. Rows that are unjudged or errors are counted apart.
+- For each signal, per run: the declines on unanswerable and on answerable questions, as counts out of each group. **Decline precision** is the declines on unanswerable questions divided by all declines, and **decline recall** is the declines on unanswerable questions divided by the unanswerable questions. Precision is left empty when there are no declines.
+- Counts are reported as they are, with no interval: the test split has 9 unanswerable questions.
+- It is computed for every saved run on the analyst set (dev, stress and test) by one command that writes `evals/results/declines/analyst.json`. The results cited in the docs are the four test-split runs: the final agent, the agent before the orchestrator (`agent_verify`), the retrieval pipeline and the oracle.
+
+**What follows from it.** No model call is made, and no code the agent or the API runs changes. If the two signals disagree on the final run, that is written in this entry, in README and in PRODUCT.md as a gap in the status the API shows, with the counts. Fixing it would change the agent's prompt or the API's contract, so it would be a decision of its own, with its own rule.
+
+**Result** ([`evals/results/declines/analyst.json`](../evals/results/declines/analyst.json)), on the analyst test split (9 unanswerable, 187 answerable):
+
+| Run | Judged: declines on unanswerable / on answerable | Judged precision, recall | Status: declines on unanswerable / on answerable | Status precision, recall |
+|---|---|---|---|---|
+| Final agent | 9 / 0 | 1.00, 1.00 | 1 / 0 | 1.00, 0.11 |
+| Agent before the orchestrator (`agent_verify`) | 9 / 1 | 0.90, 1.00 | 1 / 0 | 1.00, 0.11 |
+| Retrieval pipeline (`rag_w4000`) | 9 / 11 | 0.45, 1.00 | 9 / 13 | 0.41, 1.00 |
+| Oracle (gold pages) | 9 / 1 | 0.90, 1.00 | 8 / 1 | 0.89, 0.89 |
+
+- **What the answers say.** The final agent declines every unanswerable question and no answerable one. The retrieval pipeline declines all 9 too, but also 11 answerable ones, 6 screens and 5 peer comparisons, the questions spanning several companies (D-037). Fewer than half of its declines are right.
+- **What the API shows.** The two signals disagree on the final run, so this is a gap in the status the API shows. 8 of the 9 unanswerable answers say the figure is not reported, but carry `answerable` true and would show the status "answered". The agent's tool asks for false "if the filings do not contain what is needed", and the agent appears to read "the filing has no such line" as what was needed. All 8 ask for a line the 10-K doesn't report (operating income, gross margin, inventory turnover), and each answer says the line is absent. The two single-call setups, the pipeline and the oracle, set the flag on 9 and 8 of the 9.
+- **Why the dev runs didn't show it.** On the dev split the final setup (`orchestrator_critic_checked`) flagged all 5 unanswerable questions. Across the agent runs on dev, the status recall ranges from 0.4 to 1.0 on the same 5 questions.
+- The 2 answers of `agent_verify` that the API would show as "no answer" (an empty one and "dummy") are the two peer questions where the single agent reached its step limit (D-037).
+
+Not fixed here, as the rule says. A fix would change the agent's prompt, and so every cached answer, or derive the status from the answer text, which changes the API's contract; either needs its own rule. Until then, README and PRODUCT.md say that the status "declined" is shown for 1 of the 9 test answers that decline.
