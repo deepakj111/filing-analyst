@@ -1648,3 +1648,22 @@ Live, the model sets the pace, not the container.
 - Kept only if the D-039 replay check is unchanged (188 identical, 8 return 503) and a test gets `verifier_timeouts` in a row from a time-out in the agent loop.
 
 **Result of the follow-up (2026-12-07). Kept: both conditions hold.** The D-039 replay check is unchanged: 188 identical, and the 8 return 503. A new test makes `facts.sql` time out in an eval run: the figure goes back to the model as before, and the row gets `verifier_timeouts` with the fact; with the look-up working, the row has no such field. The runner's check is now a `Verifier` object that keeps the list; the API's checks are unchanged.
+
+## D-042 A replay bundle, so anyone can run the demo without the author's data
+
+**Context.** Replay mode (D-039) needs the analyst corpus, its search indexes, the XBRL facts store and the response cache under `data/`. None of it is in the repository: the author's `data/` holds about 7 GB, 1.3 GB of it the response cache of every run. So the README's `docker compose up` worked only on the author's machine. Someone else had to fetch the filings from EDGAR, rebuild the indexes and the facts store, and could still not replay an answer without the cache. **This entry is written before the code.**
+
+**The rule.**
+- The bundle holds what a replay of the 196 analyst test answers reads, found by running that replay and recording what it reads, not by a list kept by hand:
+  - every file it opens under `data/`;
+  - the facts store (`facts.duckdb`), which DuckDB opens outside Python;
+  - the analyst corpus's filings, which startup lists and the filing resolver checks exist without reading;
+  - only the response-cache entries the replay hits, copied into a new cache file.
+- It contains only public SEC data (filings, XBRL company facts, the indexes built from them) and model responses. No question or rubric of the Finance Agent Benchmark, which has no license.
+- A manifest records each file's size and SHA-256 and the commit the bundle was built at. The fetch command checks the archive's SHA-256 before it extracts anything, and refuses an archive member whose path would land outside `data/`.
+- No code the API or the agent runs changes.
+
+**Kept only if:**
+- extracted into an empty data directory, with nothing else from the author's `data/`, the D-039 replay check gives 188 identical and 8 returning 503;
+- the archive is under 2 GB, GitHub's limit for a release file;
+- the compose stack, run over the extracted bundle, passes the same check through HTTP, if Docker is available on the machine that builds it. If it isn't, that is written here as not checked.
