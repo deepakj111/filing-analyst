@@ -1765,3 +1765,28 @@ Not fixed here, as the rule says. A fix would change the agent's prompt, and so 
 - Nothing the agent or the API runs changes, and no published number moves. README, DATA_AND_EVAL and PRODUCT now state the limit next to the score.
 
 **What would remove it.** For release questions, a facts store as of each release's filing date, which the benchmark extension already builds (D-038). For the rest, a set whose gold comes from somewhere the tools don't read: figures that are in the filing text but not tagged in XBRL, such as segment and non-GAAP figures, or questions written by people. Either is a new test set and a new run, not a change to this one.
+
+---
+
+## D-045 The API's "declined" status also reads the answer's first sentence
+
+**Context.** D-043 found that the status the API shows comes only from the agent's `answerable` flag, and that the final agent set it false on 1 of the 9 unanswerable test questions, though all 9 answers say the figure is not reported. So a visitor opening one of those examples sees "answered" with no warning. D-043 named two ways to fix it: change the agent's prompt, which changes every cached turn and needs a new test run, or derive the status from the answer text, which changes only the API. This entry takes the second, since it needs no model call and leaves every recorded answer as it is.
+
+**What was seen before this entry was written.** The 9 unanswerable answers of the final test run, read for D-043: each opens with a sentence of the form "X does not report a line item for Y". The rule was then built on the development rows only: every agent run on analyst dev (17 runs, 85 answers to unanswerable questions) and on stress (8 runs, no unanswerable questions). No test row has been scored with it.
+
+**The rule** (`api.declines_in_text`). The final-answer tool asks for "the direct answer first", so the rule reads the answer's first sentence (markdown removed; a period after Inc, Co, Corp, Ltd, U.S, No or vs does not end it). The answer declines when that sentence:
+- says the figure is absent: "does not report / disclose / present / carry", "not reported / disclosed / applicable / meaningful" (also "not a meaningful ..."), "cannot be calculated / computed / determined / derived", or "(N/A)";
+- states no figure: no dollar amount, percentage, or number with million, billion or thousand;
+- does not turn to an answer: no " but " in it, and the next sentence does not open with however, but, that said or instead.
+
+The status is "declined" when the flag is false or the rule says the answer declines; under 25 characters it is still "no answer" (D-039), and otherwise "answered". The response's `answerable` is true only when the status is "answered".
+
+**On the development rows.** Status recall on unanswerable questions: 84 of 85, against 69 of 85 from the flag alone. The one miss opens with context ("Wells Fargo & Company is a financial institution and bank holding company.") and states the absence in its second sentence. On the 2,095 answerable rows the rule fires 3 times, and no answer the judge counted correct is among them: 2 were judged declines and 1 incorrect (a combiner that said a company's report was missing). Widening "not meaningful" to "not a meaningful" was the one change made after the first pass; it caught 5 answers of one question.
+
+**Keep rule, for the one run on the test split** (`python -m filing_analyst.evals.declines`, no model call). The API uses the rule if, on the final agent's 196 test rows:
+- status recall on the 9 unanswerable questions is at least 8 of 9; and
+- no answerable answer that the judge counted correct gets the status "declined".
+
+If either fails, the rule is not used, the API keeps the flag, and the result is recorded here. The rule is not tuned on test rows either way.
+
+**What else changes.** `evals/results/declines/analyst.json` keeps D-043's flag-only counts under `flag`, and `status` becomes the status the API shows. The replay check (`api_replay`) derives the expected status with the same function, so the recorded answers and citations it compares are unchanged.

@@ -129,6 +129,43 @@ def test_a_decline_is_reported_as_declined() -> None:
     assert (body["status"], body["answerable"]) == ("declined", False)
 
 
+def test_a_decline_the_agent_flagged_answerable_is_still_declined() -> None:
+    """D-045: the first sentence says the line is absent, though the flag says answerable."""
+    text = "Wells Fargo & Co. does not report gross margin in its fiscal 2025 statements."
+    c, _ = client(result(text, True))
+    body = c.post("/ask", json={"question": "Wells Fargo gross margin in fiscal 2025?"}).json()
+    assert (body["status"], body["answerable"]) == ("declined", False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Netflix does not report inventory on its balance sheet for fiscal 2025.",
+        "**Salesforce, Inc. does not carry inventory**, so turnover is not applicable.",
+        "Gross margin is not a meaningful metric for Wells Fargo & Company.",
+        "Inventory turnover cannot be calculated for Salesforce for fiscal 2026.",
+        "Gross margin is not applicable to JPMorgan Chase & Co. under U.S. GAAP.",
+    ],
+)
+def test_a_first_sentence_that_says_the_figure_is_absent_declines(text: str) -> None:
+    assert api.declines_in_text(text + " It reports revenue of $63,325 million instead.")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Walmart's capex for fiscal 2026 was $26,642 million. It does not report Y.",
+        "The earnings release is not available in the filings. However, the 10-Q gives $5.1M.",
+        "Intel does not report a line called free cash flow, but by definition it was $1.2B.",
+        "Its gross margin is not reported as such: 42.1% of revenue.",
+        "Target had net income of $1,211 million. Target does not have noncontrolling interests.",
+        "No figure is missing here; operating margin rose to 21 percent.",
+    ],
+)
+def test_a_first_sentence_that_gives_or_turns_to_an_answer_does_not(text: str) -> None:
+    assert not api.declines_in_text(text)
+
+
 def test_compare_asks_the_analyst_sets_peer_question_word_for_word() -> None:
     first_peer = next(q for q in NUMERIC if q["type"] == "peer")
     ratio = next(k for k, r in api.RATIOS.items() if r.label in first_peer["question"])

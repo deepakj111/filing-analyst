@@ -34,6 +34,7 @@ aren't capped. In live mode every turn is also written to the response cache.
 from __future__ import annotations
 
 import logging
+import re
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -275,11 +276,41 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="filing-analyst", version="0.3.0", lifespan=lifespan)
 
 
+# The answer's first sentence declines (D-045): it says the figure is absent, states no
+# figure, and doesn't turn to an answer.
+_ABSENT = re.compile(
+    r"\b(?:does|do|did) not (?:separately )?(?:report|disclose|present|carry)\b"
+    r"|\bnot (?:separately |an? )?(?:reported|disclosed|applicable|meaningful)\b"
+    r"|\b(?:cannot|can ?not|could not) be (?:calculated|computed|determined|derived)\b"
+    r"|\(N/A\)",
+    re.IGNORECASE,
+)
+_FIGURE = re.compile(r"\$\s?\d|\d\s?%|\d\s?(?:million|billion|thousand)\b|\bpercent\b", re.I)
+_SENTENCE_END = re.compile(
+    r"(?<!\bInc)(?<!\bCo)(?<!\bCorp)(?<!\bLtd)(?<!\bU\.S)(?<!\bNo)(?<!\bvs)[.!?](?=\s|$)"
+)
+_TURN = re.compile(r"^\W*(?:however|but|that said|instead)\b", re.IGNORECASE)
+
+
+def declines_in_text(text: str) -> bool:
+    """Whether the answer's first sentence declines (D-045)."""
+    plain = re.sub(r"[*#_`]", "", text).strip()
+    end = _SENTENCE_END.search(plain)
+    first, rest = (plain[: end.end()], plain[end.end() :]) if end else (plain, "")
+    return (
+        bool(_ABSENT.search(first))
+        and not _FIGURE.search(first)
+        and " but " not in first.lower()
+        and not _TURN.search(rest)
+    )
+
+
 def status_of(text: str, answerable: bool) -> Literal["answered", "declined", "no_answer"]:
-    """An answer under MIN_ANSWER_CHARS is no answer (D-039): the API never shows an empty one."""
+    """An answer under MIN_ANSWER_CHARS is no answer (D-039): the API never shows an empty one.
+    It is declined when the agent's flag says so or its first sentence declines (D-045)."""
     if len(text.strip()) < MIN_ANSWER_CHARS:
         return "no_answer"
-    return "answered" if answerable else "declined"
+    return "declined" if not answerable or declines_in_text(text) else "answered"
 
 
 def calculations(trace: list[dict[str, Any]]) -> list[Calculation]:
@@ -333,7 +364,7 @@ def respond(service: Service, question: str, result: AgentResult) -> AnswerRespo
         question=question,
         status=status,
         answer=answer.text if status != "no_answer" else NO_ANSWER,
-        answerable=answer.answerable and status != "no_answer",
+        answerable=status == "answered",
         parse_failed=answer.parse_failed,
         companies=list(naming["companies"]) if naming else [],
         citations=[
