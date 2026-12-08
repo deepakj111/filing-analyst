@@ -52,6 +52,8 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 | false premise | The XBRL change runs the other way by 5% or more |
 | narrative | An MD&A driver sentence, passed by a third-model review |
 
+**The agent's tool serves the gold's source (D-044).** `xbrl_facts` holds the same company-facts snapshot the numeric gold was built from, with the same fiscal-year labels, and the latest 10-Q that release gold comes from. On 145 of the 156 test questions whose gold is an XBRL row, the final agent's own queries returned every gold value, 12 of the 21 release questions among them ([`gold_exposure/analyst_test.json`](../evals/results/gold_exposure/analyst_test.json)). Scores on these questions show that the agent finds and combines the right rows; they can't show an error that the gold and the store share. The Finance Agent Benchmark, with rubrics written by people and a store as of a fixed date, has no such link.
+
 Fiscal years use each company's own naming: Target's fiscal 2024 ended February 1, 2025. SEC's own label is wrong for Salesforce's latest 10-K, and the set records it. Dev results are in D-034 to D-036; the one test run is in D-037 and below.
 
 **Known gold errors** are listed in [`analyst_gold_errors.json`](../evals/datasets/analyst_gold_errors.json): three found on dev (one of them a test question), left out of every paired comparison, and one found among the test misses (D-037), left out only of a figure marked adjusted. The gold is never edited.

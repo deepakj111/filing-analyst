@@ -147,5 +147,6 @@ The rules from v2 carry over:
 - **XBRL concepts differ across companies.** A screening question can silently compare different things. The analyst set includes companies that use different revenue concepts, on purpose.
 - **Agent cost grows with the number of steps.** Budgets are enforced, and cost per question is reported next to accuracy.
 - **EDGAR limits automated access** to 10 requests per second with a declared user agent. Fetches are throttled and cached.
+- **The analyst set grades the agent against its own data source.** Numeric gold comes from the XBRL facts `xbrl_facts` serves, and release gold from a 10-Q the store also holds. On 145 of 156 such test questions the agent's queries returned every gold value, so the set can't show an error the gold and the store share (D-044). The Finance Agent Benchmark is the check that has no such link; a release set graded against a store as of each release date would close the release gap.
 - **Contamination.** FinanceBench has been public since 2023. The analyst set uses filings from 2025–26, which makes it less likely that its questions or answers were in a model's training data.
 - **Model cost of evaluation.** The eval runs' response cache replays 188 of the 196 analyst test answers with no model calls, so the demo runs without cloud credentials; the other 8 return 503 (D-039).

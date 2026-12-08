@@ -1719,3 +1719,49 @@ The two faults in `fetch`, both fixed with tests:
 - The 2 answers of `agent_verify` that the API would show as "no answer" (an empty one and "dummy") are the two peer questions where the single agent reached its step limit (D-037).
 
 Not fixed here, as the rule says. A fix would change the agent's prompt, and so every cached answer, or derive the status from the answer text, which changes the API's contract; either needs its own rule. Until then, README and PRODUCT.md say that the status "declined" is shown for 1 of the 9 test answers that decline.
+
+---
+
+## D-044 The analyst set's numeric gold is a row the agent's own tool serves
+
+**Context.** A review of the project on 2026-12-08 asked what the analyst test score of 0.995 (D-037) measures. The numeric gold is built from SEC's company facts (D-032), and `xbrl_facts` serves the same snapshot, with fiscal-year labels computed by the same rule and a `metrics` table holding the same concept lists the gold builder tries (`tools/facts.py`, `datasets/analyst_questions.py`). D-033 recorded that the store was loaded "from the same company-facts snapshot their gold came from", as a check that it was right. It was never written down as a limit on what the score shows. So on a numeric question the agent can find the very row the gold came from, and an error shared by the gold and the store would not show as a miss.
+
+**What was seen before this entry was written.** A first look at the final run's traces (`analyst_test/final`) found no query on the `metrics` table, and found that the store also holds each company's latest 10-Q. An earnings-release question's gold is that 10-Q's value (D-032), and the question is meant to test the gap before the 10-Q is filed, when the release is the only source. A Procter & Gamble release answer cites the 10-Q's XBRL row. The measure below was written after that look and run once.
+
+**The measure** (`python -m filing_analyst.evals.gold_exposure`, no model call):
+- Every `xbrl_facts` query in a saved answer's trace, workers' included, is run again on the facts store. The store is read-only and runs on one thread, so a query returns the rows it returned in the run. A result the model got cut, or an error, counts as returning nothing.
+- A gold input is **returned** when a returned row holds its accession and its value, and its **value is returned** when a row holds the value under any accession: many queries select no accession column, and a later 10-K repeats a year as a comparative. For a release question, the gold's accession is the 10-Q's. Values must match exactly; XBRL values are exact.
+- Each run's accuracy is split by where the gold comes from: an XBRL row (single, trend, ratio, peer, screen, release), the absence or direction of XBRL values (unanswerable, false premise), or filing text (narrative).
+
+**Result** ([`evals/results/gold_exposure/analyst_test.json`](../evals/results/gold_exposure/analyst_test.json)), the final agent on the 196 test questions:
+
+| Gold from | Questions | Agent queried `xbrl_facts` | Every gold value returned (exact row) |
+|---|---|---|---|
+| single | 44 | 44 | 44 (43) |
+| trend | 22 | 22 | 22 (22) |
+| ratio | 43 | 43 | 42 (36) |
+| peer | 19 | 19 | 19 (18) |
+| screen | 7 | 7 | 6 (4) |
+| earnings release | 21 | 21 | 12 (7) |
+| unanswerable, false premise | 20 | 20 | (no gold row) |
+| narrative | 20 | 16 | (no gold row) |
+
+- **On 145 of the 156 questions whose gold is an XBRL row, the agent's own queries returned every value the gold was built from.** 549 queries were re-run; 21 failed or were cut. No answer queried the `metrics` table: the concept lists reached the agent only through the rows themselves.
+- **12 of the 21 release answers saw the 10-Q's value for the quarter.** The 5 counted by value only are the 10-Q's rows, from queries that selected no accession. So the release questions test reading a release in only 9 of 21 answers; in the rest the later filing was in the tool.
+- **The 11 questions without every gold value returned were all answered correctly,** from `search_filing` passages or from the release text.
+- **Accuracy by where the gold comes from:**
+
+| Run | XBRL row (156) | XBRL absence or direction (20) | Text (20) |
+|---|---|---|---|
+| Final agent | 155 (0.994) | 20 | 20 |
+| Single agent with verifier (`agent_verify`) | 153 (0.981) | 20 | 20 |
+| Oracle (gold pages) | 152 (0.974) | 20 | 20 |
+| v2 pipeline (`rag_w4000`) | 143 (0.917) | 20 | 20 |
+
+**What follows.**
+- The gain over the pipeline is entirely on questions whose gold is an XBRL row, the peer and screen questions over several companies (D-037). The pipeline reads filing text only; the agent reads the table the gold was built from. So the comparison measures the system with that table against the system without it, which is the design (PRODUCT.md), but not reading skill. On the 40 questions with text or absence gold, both score 40 of 40: those are saturated too.
+- 0.995 shows that the agent finds and combines the right rows, across companies, years and fiscal calendars, and cites them. It does not show that it would get the figure from the filing text alone, and an error that the gold and the store share cannot show as a miss. Where the agents did depart from the gold's concept, on EOG's capital expenditures (D-037), it was the gold that was wrong, and that miss is how the error was found.
+- The outside reference, the Finance Agent Benchmark (47.2 of 100, D-038), has rubrics written by people, and its tools see EDGAR as of a fixed date, with later XBRL facts deleted from its store. It is the better measure of how the agent does on questions it was not built around.
+- Nothing the agent or the API runs changes, and no published number moves. README, DATA_AND_EVAL and PRODUCT now state the limit next to the score.
+
+**What would remove it.** For release questions, a facts store as of each release's filing date, which the benchmark extension already builds (D-038). For the rest, a set whose gold comes from somewhere the tools don't read: figures that are in the filing text but not tagged in XBRL, such as segment and non-GAAP figures, or questions written by people. Either is a new test set and a new run, not a change to this one.

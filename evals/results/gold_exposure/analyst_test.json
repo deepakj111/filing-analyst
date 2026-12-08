@@ -1,0 +1,1892 @@
+{
+ "definitions": "D-044: a gold input is returned when a row of one of the run's own xbrl_facts queries, re-run on the store, holds its accession and value (for a release, the 10-Q's accession); value returned: its value under any accession. Accuracy is grouped by where the gold comes from.",
+ "agent": "analyst_test/final",
+ "exposure": {
+  "by_type": {
+   "false_premise": {
+    "questions": 11,
+    "queried_xbrl": 11,
+    "all_gold_returned": 0,
+    "all_values_returned": 0
+   },
+   "narrative": {
+    "questions": 20,
+    "queried_xbrl": 16,
+    "all_gold_returned": 0,
+    "all_values_returned": 0
+   },
+   "peer": {
+    "questions": 19,
+    "queried_xbrl": 19,
+    "all_gold_returned": 18,
+    "all_values_returned": 19
+   },
+   "ratio": {
+    "questions": 43,
+    "queried_xbrl": 43,
+    "all_gold_returned": 36,
+    "all_values_returned": 42
+   },
+   "release": {
+    "questions": 21,
+    "queried_xbrl": 21,
+    "all_gold_returned": 7,
+    "all_values_returned": 12
+   },
+   "screen": {
+    "questions": 7,
+    "queried_xbrl": 7,
+    "all_gold_returned": 4,
+    "all_values_returned": 6
+   },
+   "single": {
+    "questions": 44,
+    "queried_xbrl": 44,
+    "all_gold_returned": 43,
+    "all_values_returned": 44
+   },
+   "trend": {
+    "questions": 22,
+    "queried_xbrl": 22,
+    "all_gold_returned": 22,
+    "all_values_returned": 22
+   },
+   "unanswerable": {
+    "questions": 9,
+    "queried_xbrl": 9,
+    "all_gold_returned": 0,
+    "all_values_returned": 0
+   }
+  },
+  "xbrl_row_questions": 156,
+  "all_gold_returned": 130,
+  "all_values_returned": 145,
+  "queries": 549,
+  "queries_failed_or_cut": 21,
+  "answers_querying_metrics_table": 0,
+  "per_question": {
+   "analyst_single_001": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_002": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_003": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_004": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_005": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_single_006": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_008": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_009": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_010": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_011": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_014": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_015": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_016": {
+    "queries": 4,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_018": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_019": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_020": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_021": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_024": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_025": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_026": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_027": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_028": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_030": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_033": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_038": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_039": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_040": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_043": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_044": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_045": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_046": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_047": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_049": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_050": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_051": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_053": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_055": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_056": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_057": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_058": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_059": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_060": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_063": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_single_064": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_001": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_003": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_004": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_006": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_009": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_010": {
+    "queries": 4,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_014": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_016": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_017": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_018": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_019": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_020": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_021": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_022": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_023": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_024": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_025": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_027": {
+    "queries": 5,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_028": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_029": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_030": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_trend_033": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_001": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_ratio_003": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_004": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_006": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_007": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_008": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_010": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_011": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_012": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_013": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_014": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_015": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_016": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_018": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_019": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_020": {
+    "queries": 4,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_ratio_021": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_022": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_023": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_ratio_025": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_026": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_027": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 2,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_ratio_029": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_033": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_035": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_037": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_038": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_040": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_041": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_043": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 2,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_ratio_045": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_046": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 1,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_ratio_048": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_050": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_053": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 1,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_ratio_055": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_056": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_057": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_058": {
+    "queries": 5,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_060": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_062": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_063": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_ratio_065": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 2,
+    "gold_rows_returned": 2,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_004": {
+    "queries": 5,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_007": {
+    "queries": 4,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_008": {
+    "queries": 5,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_009": {
+    "queries": 5,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_010": {
+    "queries": 10,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_011": {
+    "queries": 9,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_013": {
+    "queries": 6,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_014": {
+    "queries": 4,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_015": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_018": {
+    "queries": 7,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_019": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_020": {
+    "queries": 4,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_021": {
+    "queries": 7,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_022": {
+    "queries": 8,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_023": {
+    "queries": 7,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_024": {
+    "queries": 7,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_025": {
+    "queries": 5,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_026": {
+    "queries": 7,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 6,
+    "gold_rows_returned": 6,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_peer_027": {
+    "queries": 9,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 6,
+    "gold_rows_returned": 5,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_screen_003": {
+    "queries": 19,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 48,
+    "gold_rows_returned": 46,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_screen_004": {
+    "queries": 30,
+    "metrics_table": false,
+    "failed_or_cut": 3,
+    "gold_rows": 48,
+    "gold_rows_returned": 48,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_screen_005": {
+    "queries": 9,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 32,
+    "gold_rows_returned": 32,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_screen_006": {
+    "queries": 32,
+    "metrics_table": false,
+    "failed_or_cut": 4,
+    "gold_rows": 48,
+    "gold_rows_returned": 34,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_screen_008": {
+    "queries": 17,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 32,
+    "gold_rows_returned": 32,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_screen_009": {
+    "queries": 14,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 48,
+    "gold_rows_returned": 48,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_screen_010": {
+    "queries": 27,
+    "metrics_table": false,
+    "failed_or_cut": 2,
+    "gold_rows": 48,
+    "gold_rows_returned": 46,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_unanswerable_001": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_unanswerable_003": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_unanswerable_004": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_unanswerable_005": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_unanswerable_006": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_unanswerable_008": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_unanswerable_009": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_unanswerable_011": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_unanswerable_014": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_002": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_006": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_007": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_008": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_009": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_010": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_012": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_013": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_014": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_015": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_false_premise_017": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_002": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_release_003": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_release_004": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_release_008": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_release_009": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_010": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_release_012": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_release_013": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_release_015": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_017": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_018": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_release_019": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_020": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_021": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_release_023": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_025": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_027": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_release_028": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_029": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_release_030": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": true
+   },
+   "analyst_release_031": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 1,
+    "gold_rows_returned": 1,
+    "all_returned": true,
+    "all_values_returned": true
+   },
+   "analyst_narrative_001": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_003": {
+    "queries": 0,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_004": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_005": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_006": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_007": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_009": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_010": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_012": {
+    "queries": 0,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_014": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_015": {
+    "queries": 3,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_016": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_018": {
+    "queries": 0,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_020": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_021": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_022": {
+    "queries": 0,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_024": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 1,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_026": {
+    "queries": 2,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_028": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   },
+   "analyst_narrative_030": {
+    "queries": 1,
+    "metrics_table": false,
+    "failed_or_cut": 0,
+    "gold_rows": 0,
+    "gold_rows_returned": 0,
+    "all_returned": false,
+    "all_values_returned": false
+   }
+  }
+ },
+ "accuracy": {
+  "analyst_test/final": {
+   "text": {
+    "n": 20,
+    "correct": 1.0
+   },
+   "xbrl_absence": {
+    "n": 20,
+    "correct": 1.0
+   },
+   "xbrl_row": {
+    "n": 156,
+    "correct": 0.9936
+   }
+  },
+  "analyst_test/rag_w4000": {
+   "text": {
+    "n": 20,
+    "correct": 1.0
+   },
+   "xbrl_absence": {
+    "n": 20,
+    "correct": 1.0
+   },
+   "xbrl_row": {
+    "n": 156,
+    "correct": 0.9167
+   }
+  },
+  "analyst_test/oracle": {
+   "text": {
+    "n": 20,
+    "correct": 1.0
+   },
+   "xbrl_absence": {
+    "n": 20,
+    "correct": 1.0
+   },
+   "xbrl_row": {
+    "n": 156,
+    "correct": 0.9744
+   }
+  },
+  "analyst_test/agent_verify": {
+   "text": {
+    "n": 20,
+    "correct": 1.0
+   },
+   "xbrl_absence": {
+    "n": 20,
+    "correct": 1.0
+   },
+   "xbrl_row": {
+    "n": 156,
+    "correct": 0.9808
+   }
+  }
+ }
+}
