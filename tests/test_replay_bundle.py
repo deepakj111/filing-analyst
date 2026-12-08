@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import tarfile
@@ -11,6 +12,10 @@ import pytest
 
 from filing_analyst.cache import ResponseCache
 from filing_analyst.evals import replay_bundle as rb
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def touch(path: Path, text: str = "x") -> Path:
@@ -99,3 +104,90 @@ def test_the_committed_pointer_names_the_release_archive() -> None:
     pointer = json.loads(rb.POINTER.read_text())
     assert pointer["url"] == rb.URL and pointer["url"].endswith("/" + rb.ARCHIVE)
     assert len(pointer["sha256"]) == 64 and pointer["bytes"] < 2_000_000_000
+
+
+class FakeStream:
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+
+    def __enter__(self) -> FakeStream:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def iter_bytes(self, size: int) -> list[bytes]:
+        return [self.body]
+
+
+def test_fetch_extracts_the_download_and_removes_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx
+
+    path, digest = archive(tmp_path, {rb.MANIFEST: b"{}", "facts.duckdb": b"db"})
+    pointer = tmp_path / "pointer.json"
+    pointer.write_text(
+        json.dumps({"url": "https://example.invalid/a", "bytes": 1, "sha256": digest})
+    )
+    monkeypatch.setattr(rb, "POINTER", pointer)
+    monkeypatch.setattr(httpx, "stream", lambda *a, **k: FakeStream(path.read_bytes()))
+    into = tmp_path / "data"
+    rb.fetch(into)
+    assert sorted(p.name for p in into.iterdir()) == ["facts.duckdb", rb.MANIFEST]
+
+
+def test_a_failed_fetch_leaves_no_partial_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx
+
+    pointer = tmp_path / "pointer.json"
+    pointer.write_text(
+        json.dumps({"url": "https://example.invalid/a", "bytes": 1, "sha256": "0" * 64})
+    )
+    monkeypatch.setattr(rb, "POINTER", pointer)
+    monkeypatch.setattr(httpx, "stream", lambda *a, **k: FakeStream(b"not the archive"))
+    into = tmp_path / "data"
+    with pytest.raises(SystemExit, match="SHA-256"):
+        rb.fetch(into)
+    assert list(into.iterdir()) == []
+
+
+def test_fetch_refuses_before_downloading_when_a_bundle_is_there(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import httpx
+
+    def no_network(*a: object, **k: object) -> None:
+        raise AssertionError("downloaded")
+
+    pointer = tmp_path / "pointer.json"
+    pointer.write_text(
+        json.dumps({"url": "https://example.invalid/a", "bytes": 1, "sha256": "0" * 64})
+    )
+    monkeypatch.setattr(rb, "POINTER", pointer)
+    monkeypatch.setattr(httpx, "stream", no_network)
+    touch(tmp_path / "data" / rb.MANIFEST, "{}")
+    with pytest.raises(SystemExit, match="already in"):
+        rb.fetch(tmp_path / "data")
+
+
+def test_verify_names_the_files_that_differ_are_missing_or_unlisted(tmp_path: Path) -> None:
+    files = {"facts.duckdb": b"db", "cache/llm_responses.sqlite": b"c", "sec/a.htm": b"a"}
+    manifest = {
+        "built_at_commit": "abc",
+        "files": {n: {"bytes": len(d), "sha256": sha(d)} for n, d in files.items()},
+    }
+    touch(tmp_path / rb.MANIFEST, json.dumps(manifest))
+    touch(tmp_path / "facts.duckdb", "db")
+    touch(tmp_path / "cache/llm_responses.sqlite", "changed")
+    touch(tmp_path / "extra.txt")
+    report = rb.verify(tmp_path)
+    assert report["listed"] == 3 and report["matched"] == 1
+    assert report["differ"] == ["cache/llm_responses.sqlite"]
+    assert report["missing"] == ["sec/a.htm"]
+    assert report["unlisted"] == ["extra.txt"]
