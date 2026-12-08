@@ -148,4 +148,4 @@ The rules from v2 carry over:
 - **Agent cost grows with the number of steps.** Budgets are enforced, and cost per question is reported next to accuracy.
 - **EDGAR limits automated access** to 10 requests per second with a declared user agent. Fetches are throttled and cached.
 - **Contamination.** FinanceBench has been public since 2023. The analyst set uses filings from 2025–26, which makes it less likely that its questions or answers were in a model's training data.
-- **Model cost of evaluation.** Every evaluated answer is cached, so results replay with no model calls, and the demo runs without cloud credentials.
+- **Model cost of evaluation.** The eval runs' response cache replays 188 of the 196 analyst test answers with no model calls, so the demo runs without cloud credentials; the other 8 return 503 (D-039).

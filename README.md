@@ -2,7 +2,7 @@
 
 A research assistant for SEC filings. Ask about one company or compare several across years: an agent reads the XBRL facts and the filings, does the arithmetic with a calculator, and answers with every figure cited to a filing page or an XBRL fact. A program then checks each figure against what it cites before the answer is returned.
 
-Every evaluated answer is cached, so the whole stack runs and replays its test answers with no cloud credentials.
+188 of the 196 analyst test answers replay from the eval runs' response cache, so the whole stack can serve them with no cloud credentials. The other 8 return 503, and the cache is not in the repository ([Run it](#run-it)).
 
 - **Held-out analyst questions:** 0.995 correct, against 0.934 for a retrieval pipeline and 0.980 for an oracle given the gold pages (196 questions, run once, D-037).
 - **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
