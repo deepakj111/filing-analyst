@@ -1675,4 +1675,4 @@ Live, the model sets the pace, not the container.
 - From the same directory, each of the 188 examples the API lists, sent to its own endpoint, returns 200: 170 to `/ask`, 15 to `/compare` and 3 to `/screen`.
 - **Compose: not checked.** Docker is not available in the WSL distro the bundle was built on. The stack mounts `./data`, and the bundle unpacks to the paths the settings default to, but that has not been run.
 
-The archive is uploaded to the GitHub release `replay-bundle-1`. `python -m filing_analyst.evals.replay_bundle fetch` downloads it, checks its SHA-256, and extracts it into `data/`.
+The archive goes on the GitHub release `replay-bundle-1`. `python -m filing_analyst.evals.replay_bundle fetch` downloads it, checks its SHA-256, and extracts it into `data/`. The download from the release itself is not checked here: the checks above extracted the archive as built.
