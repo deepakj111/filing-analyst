@@ -22,10 +22,12 @@ Signs are ignored, since filings print outflows both ways. A difference or sum t
 computed is not confirmed; that is the same for every setting compared.
 
 A figure written to fewer than CHECKABLE_DIGITS significant digits ("$11 million", "$5.0
-billion") is too round to check this way: checked against another company's citations,
-more than half of them matched by chance (D-046). The metric reports the share over the
-checkable figures beside the share over all of them, and counts the round ones apart. The
-verifier inside the agent loop (`check_row`) still checks every figure, as it was run.
+billion") is too round to check this way: checked against citations about other
+companies, 40% of them matched by chance on dev and stress and 32% on test (D-046,
+evals/results/faithfulness/control_dev.json and control_test.json). The metric reports
+the share over the checkable figures beside the share over all of them, and counts the
+round ones apart. The verifier inside the agent loop (`check_row`) still checks every
+figure, as it was run.
 """
 
 from __future__ import annotations
