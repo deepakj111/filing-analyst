@@ -6,6 +6,11 @@
   "figures": 1698,
   "confirmed": 1548,
   "share": 0.9117,
+  "checkable_figures": 1695,
+  "checkable_confirmed": 1545,
+  "checkable_share": 0.9115,
+  "round_figures": 3,
+  "round_confirmed": 3,
   "per_question": {
    "analyst_stress_combined_001": [
     12,
@@ -256,6 +261,11 @@
   "figures": 1674,
   "confirmed": 1604,
   "share": 0.9582,
+  "checkable_figures": 1671,
+  "checkable_confirmed": 1601,
+  "checkable_share": 0.9581,
+  "round_figures": 3,
+  "round_confirmed": 3,
   "per_question": {
    "analyst_stress_combined_001": [
     13,
@@ -506,6 +516,11 @@
   "figures": 803,
   "confirmed": 768,
   "share": 0.9564,
+  "checkable_figures": 767,
+  "checkable_confirmed": 734,
+  "checkable_share": 0.957,
+  "round_figures": 36,
+  "round_confirmed": 34,
   "per_question": {
    "analyst_false_premise_001": [
     5,
@@ -916,6 +931,11 @@
   "figures": 891,
   "confirmed": 842,
   "share": 0.945,
+  "checkable_figures": 849,
+  "checkable_confirmed": 802,
+  "checkable_share": 0.9446,
+  "round_figures": 42,
+  "round_confirmed": 40,
   "per_question": {
    "analyst_false_premise_001": [
     11,
@@ -1326,6 +1346,11 @@
   "figures": 403,
   "confirmed": 353,
   "share": 0.8759,
+  "checkable_figures": 362,
+  "checkable_confirmed": 312,
+  "checkable_share": 0.8619,
+  "round_figures": 41,
+  "round_confirmed": 41,
   "per_question": {
    "financebench_id_00080": [
     8,
@@ -1540,6 +1565,11 @@
   "figures": 420,
   "confirmed": 380,
   "share": 0.9048,
+  "checkable_figures": 368,
+  "checkable_confirmed": 328,
+  "checkable_share": 0.8913,
+  "round_figures": 52,
+  "round_confirmed": 52,
   "per_question": {
    "financebench_id_00080": [
     5,

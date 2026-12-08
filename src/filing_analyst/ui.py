@@ -67,6 +67,11 @@ def show_answer(body: dict[str, Any]) -> None:
                 if verifier["unconfirmed"]
                 else ""
             )
+            + (
+                f" Too round to check by matching: {', '.join(verifier['too_round'])}."
+                if verifier.get("too_round")
+                else ""
+            )
         )
     critic = body["critic"]
     if critic and critic["revised"]:

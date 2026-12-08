@@ -100,3 +100,28 @@ def test_only_the_verifier_reads_a_timed_out_fact_look_up_as_not_found(monkeypat
     monkeypatch.setattr(f.facts, "sql", failed)
     with pytest.raises(ValueError):
         f.verifier_fact_values(*fact)
+
+
+def test_significant_digits_decide_whether_a_figure_is_checkable() -> None:
+    """D-046: a figure to fewer than 3 significant digits matches by chance too often."""
+    digits = {x.text: (x.digits, x.checkable) for x in f.figures(
+        "$5 billion, $5.0 billion, $11 million, $2.78 billion, $210 million, $0.05 billion, "
+        "$26,642 million"
+    )}  # fmt: skip
+    assert digits == {
+        "$5 billion": (1, False), "$5.0 billion": (2, False), "$11 million": (2, False),
+        "$2.78 billion": (3, True), "$210 million": (3, True), "$0.05 billion": (1, False),
+        "$26,642 million": (5, True),
+    }  # fmt: skip
+
+
+def test_the_run_score_keeps_its_share_and_adds_the_checkable_one() -> None:
+    rows = [{"id": "a", "answer": "Capex $1,069 million; leases $5 billion; debt $2,428 million.",
+             "cited_pages": [["A_10K", 3]]}]  # fmt: skip
+    page = {("A_10K", 3): "Purchases (1,069). Item 5."}
+    split = f.score_row_checkable(rows[0], lambda d, p: page[(d, p)], lambda a, b: [])
+    assert split == (1, 2, 1, 1)  # "$5 billion" confirmed by "Item 5"
+    report = f.score_run([{"id": "b", "answer": "Leases $5 billion; debt $2,428 million."}])
+    assert (report["figures"], report["confirmed"], report["share"]) == (2, 0, 0.0)
+    assert (report["checkable_figures"], report["round_figures"]) == (1, 1)
+    assert report["per_question"] == {"b": [0, 2]}

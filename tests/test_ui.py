@@ -42,7 +42,7 @@ ANSWER: dict[str, Any] = {
     "facts": [{"filing": "WMT_FY2026_10K", "fact": "PaymentsToAcquirePropertyPlantAndEquipment"}],
     "calculations": [{"expression": "a - b", "inputs": {"a": 2.0, "b": 1.0}, "result": 1.0,
                       "steps": ["2 - 1 = 1"], "error": None, "worker": None}],
-    "verifier": {"figures": 1, "unconfirmed": [], "sent_back": []},
+    "verifier": {"figures": 1, "unconfirmed": [], "too_round": [], "sent_back": []},
     "critic": {"verdict": "ok", "revised": False, "problem": ""},
     "steps": 4, "tool_calls": 3, "stopped": "answered",
     "usage": {"input_tokens": 19729, "output_tokens": 1591, "cost_usd": 0.0439,

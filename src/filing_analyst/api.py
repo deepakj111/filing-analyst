@@ -129,6 +129,10 @@ class Calculation(BaseModel):
 class VerifierResult(BaseModel):
     figures: int = Field(description="figures the final answer states")
     unconfirmed: list[str] = Field(description="figures nothing the answer cites confirms")
+    too_round: list[str] = Field(
+        description="figures written to fewer than 3 significant digits: a match on a cited "
+        "page may be chance, so their confirmation means little (D-046)"
+    )
     sent_back: list[str] = Field(description="figures the verifier returned during the run")
 
 
@@ -349,7 +353,10 @@ def respond(service: Service, question: str, result: AgentResult) -> AnswerRespo
         facts=[FactCitation(filing=f, fact=fact) for f, fact in dict.fromkeys(answer.cited_facts)],
         calculations=calculations(result.trace),
         verifier=VerifierResult(
-            figures=len(stated), unconfirmed=[f.text for f in missing], sent_back=sent_back
+            figures=len(stated),
+            unconfirmed=[f.text for f in missing],
+            too_round=[f.text for f in stated if not f.checkable],
+            sent_back=sent_back,
         ),
         critic=None
         if critic is None
