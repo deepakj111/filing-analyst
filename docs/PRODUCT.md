@@ -27,7 +27,7 @@ These requirements separate it from a general chat assistant. Each one is checke
 4. **Periods are explicit.** Every figure carries its fiscal period and period end date, so "FY2024" is never ambiguous (the Ulta case in ERROR_ANALYSIS).
 5. **Cost and time per question are bounded.** Each question runs under a step limit and a token budget, and the cost of every answer is recorded.
 6. **Answers are reproducible.** The same question against the same filings gives the same answer, from the response cache.
-7. **New filings are available soon after they are filed.**
+7. **New filings are available soon after they are filed.** Not built: the corpus is fixed for the evaluation. [`SCALING.md`](SCALING.md) says what incremental ingestion would take.
 
 It does not give investment advice, price targets or forecasts. It reports what the filings say.
 
@@ -52,7 +52,7 @@ It does not give investment advice, price targets or forecasts. It reports what 
 | "What's the net-debt/EBITDA trend?" | Calculations | Model arithmetic is unreliable, and analysts need to check it | `calculator`, with every step logged |
 | "What changed in risk factors since last year?" | Change detection (**not built**, D-032) | The answer is a difference between two long sections | `read_section` plus a section diff |
 | "Give me a one-page brief on X" | Research brief (**not built**, D-039) | Long output means more chances of an unsupported claim | A verifier that checks every figure against its source |
-| "Show me Q3 as soon as it lands" | New filings | Freshness | Incremental ingestion from EDGAR's filing feed |
+| "Show me Q3 as soon as it lands" | New filings (**not built**, see SCALING.md) | Freshness | Incremental ingestion from EDGAR's filing feed |
 | Earnings season | Earnings releases | The release comes weeks before the 10-Q, and has no XBRL statements | `search_filing` over 8-K Exhibit 99.1 |
 
 ## Architecture
@@ -62,8 +62,8 @@ flowchart LR
     Q[Question] --> A[Agent: plans, calls tools, writes the answer]
     A --> T1[xbrl_facts: SQL over XBRL facts]
     A --> T2[search_filing: retrieval in one filing]
-    A --> T3[edgar_fulltext: find filings that mention a term]
-    A --> T4[read_section: one whole section]
+    A -.-> T3[edgar_fulltext: built, not given to the agent]
+    A -.-> T4[read_section: built, dropped by its ablation]
     A --> T5[calculator]
     A -->|peer comparison| W[Workers, one per company, in parallel]
     W --> T1 & T2 & T5
@@ -77,8 +77,8 @@ flowchart LR
 ### Tools
 1. **`xbrl_facts`**: SQL over SEC `companyfacts` loaded into DuckDB. Gives tagged figures exactly and cheaply, with concept, period and accession number. It is tried first for figures. Builds on `facts/companyfacts.py`, which already handles the fiscal-year and restatement traps (D-020).
 2. **`search_filing(company, form, period, query)`**: the v2 retrieval pipeline (256-word chunks, dense search, a word budget), inside one filing. The filing is fetched, parsed and indexed the first time it is asked about, and the index is cached. The agent picks the company and period as tool arguments. That replaces the regex router and its known year-parsing limits (D-030).
-3. **`edgar_fulltext(query, forms, dates)`**: EDGAR's own full-text search, to find which filings mention something. It finds filings; `search_filing` reads them.
-4. **`read_section(filing, section)`**: one whole section (Item 1A, Item 7, a note), for diffs and for reasoning that needs all of a section.
+3. **`edgar_fulltext(query, forms, dates)`**: EDGAR's own full-text search, to find which filings mention something. It finds filings; `search_filing` reads them. **Built, not given to the agent** (D-035): no analyst-set question asks which filings mention a term, and every call needs the live network, which breaks exact replay.
+4. **`read_section(filing, section)`**: one whole section (Item 1A, Item 7, a note), for diffs and for reasoning that needs all of a section. **Built, then dropped** by its keep rule: dropping it changed no question net (D-035).
 5. **`calculator`**: arithmetic on named inputs, each step recorded.
 
 ### Agent
@@ -95,7 +95,7 @@ Agents don't replace retrieval. Retrieval becomes one of the agent's tools, and 
 - **XBRL is inconsistent across companies.** Revenue alone has several concepts in use; there are sign conventions, restatements and dimensional segment facts. The verifier needs the filing page to confirm a figure, and so does an analyst who wants to click through to it.
 - **Reading whole filings costs too much.** On FinanceBench dev, the whole filing as context scored 0.96 against 0.94 for retrieval: the same answers except one noisy question, at about 10x the generation cost ($10.67 vs $1.10 for 51 questions) and about twice the median latency (10.5 s vs 5.8 s). In an agent, a 3-company, 3-year comparison would read about nine filings, close to a million tokens per question.
 
-Whether this holds is measured, not assumed. On the analyst set, the agent runs with XBRL only, text search only, both, and whole-section reading in place of search (ROADMAP step 4).
+Whether this holds is measured, not assumed. On the analyst set, the agent ran with XBRL only, text search only, both, and whole-section reading in place of search (ROADMAP step 4). Both `xbrl_facts` and `search_filing` were kept; whole sections were not (D-035, D-036).
 
 ## What the service exposes
 
@@ -125,7 +125,7 @@ The API runs the final agent of D-037, built by the same function as the eval ru
 | Level | Set | What it measures |
 |---|---|---|
 | Tool | FinanceBench (51 dev, 99 test) | `search_filing`: retrieval hit@k, answer accuracy at a word budget, against closed-book, oracle and whole-filing baselines. Done in v2. |
-| System | Analyst set (built for this, ROADMAP step 2) | The agent on multi-company, multi-year, ratio, screening, narrative, earnings-release, change-detection and unanswerable questions. Every ablation runs here. |
+| System | Analyst set (built for this, ROADMAP step 2) | The agent on multi-company, multi-year, ratio, screening, narrative, earnings-release, unanswerable and false-premise questions. Change detection was cut (D-032). Every ablation runs here. |
 | External | Finance Agent Benchmark (Vals AI) | Analyst research tasks over SEC filings, graded by a rubric. Only 27 questions are public; the leaderboard is scored on a private test set (top about 69.5%, Gemini 3.8 Flash 65.8% as of 2026-11-19). Used as a reference, not for tuning. |
 
 **Reported for every run:**
@@ -148,4 +148,4 @@ The rules from v2 carry over:
 - **Agent cost grows with the number of steps.** Budgets are enforced, and cost per question is reported next to accuracy.
 - **EDGAR limits automated access** to 10 requests per second with a declared user agent. Fetches are throttled and cached.
 - **Contamination.** FinanceBench has been public since 2023. The analyst set uses filings from 2025–26, which makes it less likely that its questions or answers were in a model's training data.
-- **Model cost of evaluation.** Every evaluated answer is cached, so results replay with no model calls, and the demo runs without cloud credentials.
+- **Model cost of evaluation.** The eval runs' response cache replays 188 of the 196 analyst test answers with no model calls, so the demo runs without cloud credentials; the other 8 return 503 (D-039).

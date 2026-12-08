@@ -2,7 +2,9 @@
 
 What the system searches, which questions it is tested on, and how each result is scored. The counts come from `python -m filing_analyst.evals.corpus_stats` ([`evals/results/corpus_stats.json`](../evals/results/corpus_stats.json)). Results link to their committed run files, and the reasoning behind each choice is in [`DECISIONS.md`](DECISIONS.md).
 
-## Two evaluation sets
+## Evaluation sets
+
+Four sets, from the retrieval core outward: FinanceBench and the EDGAR set test cited answers about one filing (v2); the analyst set tests the agent; the Finance Agent Benchmark's public questions are an outside reference. The first two side by side:
 
 | | FinanceBench (external benchmark) | EDGAR set (our own) |
 |---|---|---|

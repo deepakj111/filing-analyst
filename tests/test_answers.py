@@ -231,3 +231,51 @@ def test_fill_errors_keeps_written_rows_and_reruns_only_the_failed() -> None:
     saved = [{"id": "a", "label": "correct"}, {"id": "b", "label": "error"}]
     kept, todo = split_failed(saved, qs)  # type: ignore[arg-type]
     assert list(kept) == ["a"] and [q.id for q in todo] == ["b", "c"]
+
+
+def test_a_verifier_time_out_in_an_eval_run_is_recorded_in_its_row(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """D-041: the verifier goes on without the timed-out fact, and the row names it. A row
+    whose look-ups all ran has no such field, so recorded rows are unchanged."""
+    from types import SimpleNamespace
+
+    from filing_analyst.agent.loop import AgentResult
+    from filing_analyst.datasets.financebench import Question
+    from filing_analyst.evals.judge import Verdict
+    from filing_analyst.generate.answer import Answer
+    from filing_analyst.tools import facts
+
+    fact = ("WMT_FY2026_10K", "PaymentsToAcquirePropertyPlantAndEquipment 0000104169-26-000055")
+    sent_back: list[list[str]] = []
+
+    def run_setup(setup: Any, llm: Any, question: str, tools: Any, check: Any) -> AgentResult:
+        answer = Answer("Capex was $30,000 million.", True, [], cited_facts=[fact])
+        sent_back.append(check(answer))
+        return AgentResult(answer, [], [])
+
+    def sql(query: str, path: Any = None) -> dict[str, Any]:
+        raise TimeoutError("query stopped after 10 s")
+
+    monkeypatch.setattr(answers, "toolset", lambda *a: [])
+    monkeypatch.setattr(answers, "run_setup", run_setup)
+    monkeypatch.setattr(answers, "judge", lambda *a, **k: Verdict("correct", "", 1, 1))
+    monkeypatch.setattr(facts, "sql", sql)
+    q = Question("q1", "Walmart", "WMT_FY2026_10K", "Walmart capex?", "$30 billion", "metrics",
+                 None, ())  # fmt: skip
+    contexts = SimpleNamespace(llm=None, dataset="analyst", pages=lambda d: ["", ""])
+    matcher = SimpleNamespace(relevant=lambda page, evidence: False)
+
+    def evaluate() -> dict[str, Any]:
+        return answers.evaluate_question(
+            q, {"context": "agent", "tools": "no_sections", "verify": True},
+            contexts, None, None, matcher, judge_model="j",  # type: ignore[arg-type]
+        )  # fmt: skip
+
+    row = evaluate()
+    assert sent_back == [["$30,000 million"]]
+    assert row["verifier_timeouts"] == [" ".join(fact)]
+
+    monkeypatch.setattr(facts, "sql", lambda query, path=None: {"rows": [[30_000_000_000.0]]})
+    row = evaluate()
+    assert sent_back[-1] == [] and "verifier_timeouts" not in row

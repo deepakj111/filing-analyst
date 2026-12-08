@@ -1,22 +1,66 @@
 # filing-analyst
 
-Question answering over SEC 10-K and 10-Q filings, with retrieval that cites its sources and an evaluation you can reproduce.
+A research assistant for SEC filings. Ask about one company or compare several across years: an agent reads the XBRL facts and the filings, does the arithmetic with a calculator, and answers with every figure cited to a filing page or an XBRL fact. A program then checks each figure against what it cites before the answer is returned.
 
-> **Status: rebuild in progress.** The first version is preserved under the
-> [`v1-prototype`](https://github.com/deepakj111/filing-analyst/tree/v1-prototype) tag.
-> [`docs/V1_POSTMORTEM.md`](docs/V1_POSTMORTEM.md) explains why it was rebuilt: its
-> benchmark turned out to be invalid, and it had grown larger than it could justify.
->
-> **v2 is done** (tag `v2.0`): cited answers about one filing, described below, with its
-> test split run once. **In progress:** analyst research across companies and years. An
-> agent answers with tools (XBRL facts, filing search, a calculator), and a verifier,
-> per-company workers and a critic are each kept only by a rule written before their run
-> (D-031 to D-036). Its held-out test result is below (D-037), with the public Finance
-> Agent Benchmark questions as an outside reference (D-038). The product surface is in
-> progress (step 7 of [`docs/ROADMAP.md`](docs/ROADMAP.md)): the API and the pages run the
-> final agent and replay its test answers (D-039). What it is for and why each
-> component exists:
-> [`docs/PRODUCT.md`](docs/PRODUCT.md).
+188 of the 196 analyst test answers replay from the eval runs' response cache, so the whole stack can serve them with no cloud credentials. The other 8 return 503, and the cache is not in the repository ([Run it](#run-it)).
+
+- **Held-out analyst questions:** 0.995 correct, against 0.934 for a retrieval pipeline and 0.980 for an oracle given the gold pages (196 questions, run once, D-037).
+- **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
+- **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
+
+Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 41 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+## What it does
+
+| Page and endpoint | What it answers |
+|---|---|
+| **Ask** (`POST /ask`) | Any question about the 33 covered companies: a figure, a trend, a ratio, an explanation from MD&A, an earnings release |
+| **Compare** (`POST /compare`) | Which of a few companies had the highest or lowest value of a ratio in a fiscal year |
+| **Screen** (`POST /screen`) | Which of a list of companies saw a ratio fall from one fiscal year to the next |
+
+Every answer comes with:
+- its status: answered, declined (the filings don't support it), or no answer, never an empty one;
+- the cited pages, each linked to the filing on EDGAR, and the cited XBRL facts with their accession numbers;
+- the calculations, with their inputs;
+- the figures the verifier could not confirm, and the critic's verdict;
+- steps, tokens, an estimated cost, and the trace of every tool call.
+
+It does not give investment advice or forecasts. It reports what the filings say, and declines when they don't say it.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Q[Question] --> N{Names two or<br/>more companies?}
+    N -->|no| A[Agent, 6 steps]
+    N -->|yes| W[One worker per company,<br/>in parallel, 6 steps each]
+    W --> C[Combining agent<br/>with the calculator]
+    A & W --> T[xbrl_facts: SQL over XBRL facts<br/>search_filing: retrieval in one filing<br/>calculator]
+    A & C --> V[Verifier: every figure<br/>against what it cites]
+    V -->|unconfirmed figures,<br/>sent back once| A & C
+    V --> K[Critic: accepts or revises;<br/>a revision is verified too]
+    K --> R[Answer with citations,<br/>calculations, checks, cost]
+```
+
+- **Tools.** `xbrl_facts` gives tagged figures exactly, from SEC's company facts in DuckDB, and handles fiscal years that aren't calendar years. `search_filing` is the v2 retrieval core: dense search over 256-word chunks of one named filing, indexed on first use. The `calculator` records every step. Whole-section reading was built and dropped by its ablation; EDGAR full-text search was built and left out, since every call needs the live network and breaks exact replay (D-035).
+- **Verifier.** Each figure in an answer must appear on a cited page or match a cited fact. Figures that don't are sent back to the model once, to correct, cite or drop (D-036).
+- **Workers.** A question about several companies gets one worker per company; a combining agent compares their reports. On the stress set this took the agent from 46 to 55 of 60 (D-036).
+- **Critic.** One call reads the question, the tool results and the answer, and accepts it or revises it (stress 56 to 59 of 60).
+- **Limits.** A step limit, a token budget and a time limit per question. The model is `gemini-3.8-flash` on Vertex AI, and every call is cached by its full request.
+
+## How it is evaluated
+
+| Level | Set | What it measures |
+|---|---|---|
+| Tool | FinanceBench open sample (51 dev, 99 test) | Retrieval and cited answers about one filing, against closed-book, oracle and whole-filing baselines |
+| System | Analyst set (100 dev, 196 test), built for this | The agent on single figures, trends, ratios, peer comparisons, screens, narrative, earnings releases, unanswerable and false-premise questions over 33 companies |
+| External | Finance Agent Benchmark, 27 public questions | Analyst tasks over 41 companies, graded by a rubric; a reference, not a leaderboard score |
+
+The rules, carried through every step:
+- a keep rule is written in DECISIONS before each ablation runs;
+- comparisons are paired, with 95% intervals;
+- a test split runs once, after every dev decision, with the setup frozen and committed first;
+- gold answers come from XBRL or the filing text by program, never by hand (D-024, D-032).
 
 ## Agent results: analyst test split (run once)
 
@@ -46,95 +90,9 @@ The 27 public questions of the [Finance Agent Benchmark](https://huggingface.co/
 
 - **This is a reference, not a benchmark score.** The benchmark's grader is not public, the leaderboard uses a private test set, and 27 questions give wide intervals.
 - **The 6-step limit, chosen on the analyst set, decides most of it.** 20 answers stopped there. Questions split by company (6 steps per worker) average 63; those one agent answers average 34.
-- **Two answers came back empty** at the step limit. The product will treat such an answer as no answer (step 7).
+- **Two answers came back empty** at the step limit. The API returns such an answer with the status "no answer" (D-039).
 - About $29 per 100 questions to generate; median 2 minutes per question.
 - The dataset has no license, so the repo holds the answers and verdicts but not the questions or rubrics.
-
-## What v2 is
-
-- **Corpora**
-  - The [FinanceBench](https://github.com/patronus-ai/financebench) open sample: 150 questions over public-company filings. This is the external benchmark.
-  - A small set over recent EDGAR 10-Ks for NVDA, WMT, NFLX and UNH. Numeric questions take their gold answers from SEC XBRL. Narrative and unanswerable candidates are grounded in verbatim quotes and pass mechanical checks against the filing. A third-model review passed 16 of 18, and only those enter the eval. None are hand-verified (D-024).
-- **Pipeline**
-  - Parse filings (PDF and EDGAR HTML), keeping page numbers so answers can cite pages.
-  - Dense retrieval, routed to the filings of the company and fiscal year a question names. Hybrid BM25 search and open cross-encoder reranking were tested and rejected.
-  - Generate answers with page-level citations, and decline when the filings don't support an answer.
-  - SEC's XBRL `companyfacts` API supplies exact gold values for the EDGAR numeric questions. It isn't yet a tool the pipeline answers with: retrieval already gets all 32 right.
-- **Evaluation**
-  - Retrieval scored against gold evidence pages.
-  - Answers scored by an LLM judge, checked by cross-model agreement (κ 0.94 on 52 dev answers, labelled by a second Gemini model, so errors the two share would go unseen). On the EDGAR numeric set, it also agrees with exact XBRL scores on all 96 answers (D-024). No answer there had a wrong number, so this doesn't yet show it catches one.
-  - On the 16 machine-verified narrative, unanswerable and false-premise questions, retrieval answers all 16 (one run; a one-sided 95% lower bound of about 0.83) and closed-book none of the 11 narrative ones. The oracle scores 15/16 because two unanswerable questions have no evidence page to give it ([`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md)).
-  - All 150 FinanceBench gold answers checked by a third model, missed or not, flags only: 34 flagged, mostly completeness and definitions; 3 contradicted by the filing, one of them new (D-029).
-  - Baselines: closed-book, oracle evidence, and long context (the whole filing). On test, retrieval matches the oracle (0.91), and long context's +0.03 isn't significant at about 8x the generation cost (D-030).
-  - Every component is kept only if an ablation shows it helps.
-
-## Retrieval results
-
-FinanceBench open sample: 150 expert-written questions about 32 companies, searched over all 358 parseable filings from 40 companies, split into 51 dev and 99 test questions. Every choice was made on dev. The **test split was evaluated once for retrieval** (D-016), and once for answers, with the setup frozen and committed before the run (D-030).
-
-The final setup is dense retrieval with `gemini-embedding-001` over 256-word page-bounded chunks, with questions routed to the filings of the company and fiscal year they name.
-
-| Test split (n=99) | Evidence hit@5 | Evidence MRR@20 | Strict hit@5 |
-|---|---|---|---|
-| Filing known (the analyst picked it) | 0.97 | 0.69 | 0.96 |
-| **All 358 filings, routed by company + year** | **0.92** [0.86, 0.97] | **0.63** [0.56, 0.70] | **0.88** |
-| All 358 filings, no routing | 0.90 | 0.61 | 0.84 |
-
-*Strict* counts only FinanceBench's gold page. *Evidence* also counts a page in another filing that contains the same evidence: annual reports wrap 10-Ks, and earnings releases repeat financial statements (D-014).
-
-What was tried and why each choice was made, with paired confidence intervals, is in [`docs/DECISIONS.md`](docs/DECISIONS.md):
-- 256-word chunks beat whole pages and 512-word chunks at a fixed context budget (D-011).
-- BM25 and hybrid search lowered ranking quality even with a finance-aware analyzer, so they were rejected (D-012).
-- Routing by company and year gives a small ranking gain that replicated on test (evidence MRR +0.023 [+0.005, +0.050] on dev, +0.025 [+0.007, +0.049] on test; D-013, D-016). A gap to the known-filing ceiling remains.
-- Open cross-encoder rerankers (MS MARCO MiniLM and TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables, so they were rejected (D-015).
-
-Every wrong or declined answer in the settings with documents, on dev and on test, is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors. Closed-book is wrong on 11 of the 41 questions it answers (27%), retrieval on 2 of 49 (4%), both of them disputed gold. The two causes it found became candidate arms, each with a keep rule written down before it ran. Abbreviation expansion fixed the PPNE miss and lost nothing, so it was kept. The fiscal-year note passed the rule on a single noise flip, didn't fix its Ulta target, and was rejected (D-026).
-
-## Answer results
-
-**Test split (99 questions), run once** with the setup frozen and committed beforehand: retrieval at 4,000 words with abbreviation expansion and the default thinking budget (D-030). Judged correct / incorrect / declined, with 95% bootstrap intervals.
-
-| Test split (n=99) | Correct | Declined | Generation cost | Latency p50 / p95 |
-|---|---|---|---|---|
-| Closed-book (no documents) | 0.53 [0.42, 0.63] | 0.23 | $0.73 | 9.7 s / 44.4 s |
-| Oracle (the gold evidence pages) | 0.91 [0.85, 0.96] | 0.05 | $0.82 | 6.2 s / 18.3 s |
-| Retrieval, 2,000 words | 0.84 [0.76, 0.91] | 0.10 | $1.59 | 7.6 s / 16.0 s |
-| **Retrieval, 4,000 words** (final) | **0.91** [0.85, 0.96] | 0.04 | $2.33 | 7.9 s / 26.6 s |
-| Long context (the whole filing, about 72k words) | 0.94 [0.89, 0.98] | 0.02 | $19.69 | 12.3 s / 40.2 s |
-
-Paired against the final setup on the same questions ([`test_settings.json`](evals/results/compare/test_settings.json)):
-- **Retrieval vs closed-book:** +0.38 [+0.28, +0.48]. Closed-book is wrong on 32% of the questions it answers, retrieval on 5%.
-- **Retrieval vs the oracle:** the same score, with 3 questions each way.
-- **4,000 vs 2,000 words:** +0.07 [+0.02, +0.12], 7 questions to none. The dev choice (D-018) holds on test.
-- **Long context:** +0.03 [−0.02, +0.08], McNemar p = 0.45, at about 8x the generation cost and 1.6x the median latency. It wins 5 questions and loses 2. Two of the wins are questions that don't name the company or year, where it is handed the right filing.
-
-Of the 9 misses:
-- 3 are questions where every setting gives the same answer and the gold check flags the gold (D-029).
-- 1 (02119, a JPMorgan "liquidation" question the gold check also flags) is answered only closed-book and with long context.
-- 2 name no company or no year.
-- 1 is a retrieval miss.
-- 2 are Ulta's fiscal-year naming, the one system failure seen on both splits.
-
-There are no arithmetic errors. 3 replies stopped at the output-token limit; counting all 3 as wrong gives 0.89 ([`ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md)).
-
-**Dev split (51 questions)**, which guided every decision, so these numbers are optimistic:
-
-| Dev split (n=51) | Correct | Declined |
-|---|---|---|
-| Closed-book | 0.59 [0.45, 0.73] | 0.20 |
-| Oracle | 0.94 [0.86, 1.00] | 0.02 |
-| Retrieval, 2,000 words | 0.88 [0.78, 0.96] | 0.06 |
-| Retrieval, 4,000 words | 0.92 [0.84, 0.98] | 0.04 |
-| **Retrieval, 4,000 words + abbreviation expansion** (final) | **0.94** [0.86, 1.00] | 0.02 |
-| Long context | 0.96 [0.90, 1.00] | 0.02 |
-
-On dev, turning thinking off or raising its budget didn't pass its rule (D-030). Judged against corrected gold for the three disputed dev questions, retrieval at 4,000 words goes from 0.92 to 0.96 and the oracle from 0.94 to 0.98. Raw accuracy is the headline, because only the misses were reviewed for gold errors (DATA_AND_EVAL).
-
-On the EDGAR numeric set (32 questions on fiscal 2023–26 10-Ks), retrieval gets 32/32 and closed-book 5/32, all of those 5 on the older filings.
-
-What the system searches, which questions it's tested on and how each answer is scored, with every count and result linked to a committed file, is on one page: [`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md).
-
-Raw per-question results are under [`evals/results/`](evals/results/).
 
 ## Run it
 
@@ -142,17 +100,9 @@ Raw per-question results are under [`evals/results/`](evals/results/).
 docker compose up --build    # then open http://localhost:8501
 ```
 
-The pages ask the API, which runs the final agent exactly as it was tested (D-037, D-039):
-- **Ask** takes any question about the 33 covered companies;
-- **Compare** asks which of a few companies had the highest or lowest value of a ratio in a fiscal year;
-- **Screen** asks which of a list of companies saw a ratio fall from one fiscal year to the next.
+A scripted tour of the pages and the API, for a recording, is in [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
 
-Compare and Screen write their question in the analyst set's own wording. Every answer comes with:
-- its status: answered, declined, or no answer (never an empty one);
-- the cited pages, each linked to the filing on EDGAR, and the cited XBRL facts;
-- the calculations;
-- what the verifier and the critic found;
-- steps, tokens, an estimated cost, and the trace.
+The pages ask the API, which runs the final agent exactly as it was tested (D-037, D-039). Compare and Screen write their question in the analyst set's own wording.
 
 By default the stack runs in **replay mode**: answers come from the response cache, with no cloud credentials. Only the evaluated questions are served, which the pages list: 188 of the 196 analyst test questions. The other 8 had a model turn the cache did not store at the time (D-039). Live answers from Vertex AI use `compose.live.yaml`, which mounts gcloud application-default credentials.
 
@@ -179,6 +129,72 @@ curl -s localhost:8000/compare -H 'content-type: application/json' \
 ```bash
 uv run python -m filing_analyst.evals.load_test --url http://localhost:8000 --label mine
 ```
+
+## The retrieval core (v2, tag `v2.0`)
+
+Before the agent, v2 built and measured one capability: cited answers about one filing. It is now the `search_filing` tool, and the agent's FinanceBench check had to match it (47 of 51 dev questions against its 48, D-035). The first version, and why it was rebuilt, is under the [`v1-prototype`](https://github.com/deepakj111/filing-analyst/tree/v1-prototype) tag, with a postmortem in [`docs/V1_POSTMORTEM.md`](docs/V1_POSTMORTEM.md): its benchmark turned out to be invalid.
+
+### Retrieval
+
+FinanceBench open sample: 150 expert-written questions about 32 companies, searched over all 358 parseable filings from 40 companies, split into 51 dev and 99 test questions. Every choice was made on dev. The **test split was evaluated once for retrieval** (D-016), and once for answers, with the setup frozen and committed before the run (D-030).
+
+The final setup is dense retrieval with `gemini-embedding-001` over 256-word page-bounded chunks, with questions routed to the filings of the company and fiscal year they name.
+
+| Test split (n=99) | Evidence hit@5 | Evidence MRR@20 | Strict hit@5 |
+|---|---|---|---|
+| Filing known (the analyst picked it) | 0.97 | 0.69 | 0.96 |
+| **All 358 filings, routed by company + year** | **0.92** [0.86, 0.97] | **0.63** [0.56, 0.70] | **0.88** |
+| All 358 filings, no routing | 0.90 | 0.61 | 0.84 |
+
+*Strict* counts only FinanceBench's gold page. *Evidence* also counts a page in another filing that contains the same evidence: annual reports wrap 10-Ks, and earnings releases repeat financial statements (D-014).
+
+What was tried and why each choice was made, with paired confidence intervals, is in [`docs/DECISIONS.md`](docs/DECISIONS.md):
+- 256-word chunks beat whole pages and 512-word chunks at a fixed context budget (D-011).
+- BM25 and hybrid search lowered ranking quality even with a finance-aware analyzer, so they were rejected (D-012).
+- Routing by company and year gives a small ranking gain that replicated on test (evidence MRR +0.023 [+0.005, +0.050] on dev, +0.025 [+0.007, +0.049] on test; D-013, D-016). A gap to the known-filing ceiling remains.
+- Open cross-encoder rerankers (MS MARCO MiniLM and TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables, so they were rejected (D-015).
+
+Every wrong or declined answer in the settings with documents, on dev and on test, is tagged with a cause in [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md). In the main setting, the misses are disputed gold answers, one abbreviation retrieval miss and one fiscal-year naming mismatch, with no arithmetic or reasoning errors. Closed-book is wrong on 11 of the 41 questions it answers (27%), retrieval on 2 of 49 (4%), both of them disputed gold. The two causes it found became candidate arms, each with a keep rule written down before it ran. Abbreviation expansion fixed the PPNE miss and lost nothing, so it was kept. The fiscal-year note passed the rule on a single noise flip, didn't fix its Ulta target, and was rejected (D-026).
+
+### Answers
+
+**Test split (99 questions), run once** with the setup frozen and committed beforehand: retrieval at 4,000 words with abbreviation expansion and the default thinking budget (D-030). Judged correct / incorrect / declined, with 95% bootstrap intervals.
+
+| Test split (n=99) | Correct | Declined | Generation cost | Latency p50 / p95 |
+|---|---|---|---|---|
+| Closed-book (no documents) | 0.53 [0.42, 0.63] | 0.23 | $0.73 | 9.7 s / 44.4 s |
+| Oracle (the gold evidence pages) | 0.91 [0.85, 0.96] | 0.05 | $0.82 | 6.2 s / 18.3 s |
+| Retrieval, 2,000 words | 0.84 [0.76, 0.91] | 0.10 | $1.59 | 7.6 s / 16.0 s |
+| **Retrieval, 4,000 words** (final) | **0.91** [0.85, 0.96] | 0.04 | $2.33 | 7.9 s / 26.6 s |
+| Long context (the whole filing, about 72k words) | 0.94 [0.89, 0.98] | 0.02 | $19.69 | 12.3 s / 40.2 s |
+
+Paired against the final setup on the same questions ([`test_settings.json`](evals/results/compare/test_settings.json)):
+- **Retrieval vs closed-book:** +0.38 [+0.28, +0.48]. Closed-book is wrong on 32% of the questions it answers, retrieval on 5%.
+- **Retrieval vs the oracle:** the same score, with 3 questions each way.
+- **4,000 vs 2,000 words:** +0.07 [+0.02, +0.12], 7 questions to none. The dev choice (D-018) holds on test.
+- **Long context:** +0.03 [−0.02, +0.08], McNemar p = 0.45, at about 8x the generation cost and 1.6x the median latency. It wins 5 questions and loses 2. Two of the wins are questions that don't name the company or year, where it is handed the right filing.
+
+Of the 9 misses:
+- 3 are questions where every setting gives the same answer and the gold check flags the gold (D-029).
+- 1 (02119, a JPMorgan "liquidation" question the gold check also flags) is answered only closed-book and with long context.
+- 2 name no company or no year.
+- 1 is a retrieval miss.
+- 2 are Ulta's fiscal-year naming, the one system failure seen on both splits.
+
+There are no arithmetic errors. 3 replies stopped at the output-token limit; counting all 3 as wrong gives 0.89 ([`ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md)).
+
+The dev split, the EDGAR set (retrieval 32 of 32 on fiscal 2023–26 numeric questions, closed-book 5), the judge's validation (κ 0.94 against a second model) and the gold check of all 150 FinanceBench answers are in [`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md). Raw per-question results are under [`evals/results/`](evals/results/).
+
+## Documents
+
+- [`docs/PRODUCT.md`](docs/PRODUCT.md): who it is for, what it must get right, and why each component exists.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): the seven steps from v2 to this, with what each one found.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): every choice, with the rule written before its run and the result.
+- [`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md): the sets, how answers are scored, and every result linked to its run.
+- [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md): every miss of every test run, read and tagged with a cause.
+- [`docs/SCALING.md`](docs/SCALING.md): the load test, and what changes for many users and for all of EDGAR.
+- [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md): the demo, step by step, in replay mode.
+- [`experiments/`](experiments/README.md): techniques that failed their keep rule, with their code.
 
 ## Development
 

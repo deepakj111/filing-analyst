@@ -31,7 +31,7 @@ import threading
 import time
 import tomllib
 from collections import Counter
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -191,28 +191,36 @@ class ContextBuilder:
         raise ValueError(f"unknown context {kind!r}")
 
 
-def verifier(contexts: ContextBuilder) -> Callable[[Answer], list[str]]:
+class Verifier:
     """The figures of an answer that nothing it cites confirms, as written (D-036). The
-    check is the faithfulness metric's own, over the filings of the run's dataset; a fact
-    look-up that times out confirms nothing (D-041)."""
+    check is the faithfulness metric's own, over the filings of the run's dataset. A fact
+    look-up that times out confirms nothing (D-041), and the fact is kept in `timed_out`
+    so the answer's row can say so."""
 
-    def page(doc_name: str, number: int) -> str:
+    def __init__(self, contexts: ContextBuilder) -> None:
+        self.contexts = contexts
+        self.timed_out: list[str] = []  # list.append is atomic, and workers share a check
+
+    def page(self, doc_name: str, number: int) -> str:
         try:
-            pages = contexts.pages(doc_name)
+            pages = self.contexts.pages(doc_name)
         except (KeyError, FileNotFoundError):  # a cited filing that isn't there
             return ""
         return pages[number] if 0 <= number < len(pages) else ""
 
-    def check(answer: Answer) -> list[str]:
+    def __call__(self, answer: Answer) -> list[str]:
         row = {
             "answer": answer.text,
             "cited_pages": answer.cited_pages,
             "cited_facts": answer.cited_facts,
         }
-        _, missing = check_row(row, page, verifier_fact_values)
+        lookup = partial(verifier_fact_values, timed_out=self.timed_out)
+        _, missing = check_row(row, self.page, lookup)
         return [f.text for f in missing]
 
-    return check
+
+def verifier(contexts: ContextBuilder) -> Verifier:
+    return Verifier(contexts)
 
 
 def evaluate_question(
@@ -228,6 +236,7 @@ def evaluate_question(
     s = get_settings()
     judge_model = judge_model or s.judge_model
     agent: AgentResult | None = None
+    check: Verifier | None = None
     if run["context"] == "agent":
         setup = AgentSetup.from_run(run)
         tools = toolset(
@@ -300,6 +309,8 @@ def evaluate_question(
                 "tool_calls": agent.tool_calls,
                 "stopped": agent.stopped,
                 **({} if agent.flagged is None else {"flagged": agent.flagged}),
+                # Only when a look-up timed out, so rows without one are as before (D-041).
+                **({"verifier_timeouts": check.timed_out} if check and check.timed_out else {}),
                 "trace": agent.trace,
             }
         ),
