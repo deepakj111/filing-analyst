@@ -115,7 +115,7 @@ def printed_numbers(text: str) -> set[float]:
 
 def fact_values(filing: str, description: str, path: Path | None = None) -> list[float]:
     """The values of the cited concepts in the cited filing, from the facts table (the
-    analyst store, or the one at `path`)."""
+    analyst store, or the one at `path`). A failed query raises, as `facts.sql` does."""
     accessions = _ACCESSION.findall(f"{filing} {description}")
     if not accessions:
         accessions = [d.accession for d in analyst_corpus.documents() if d.doc_name == filing]
@@ -130,8 +130,6 @@ def fact_values(filing: str, description: str, path: Path | None = None) -> list
         f"WHERE accession IN ({accession_list}) AND concept IN ({concept_list})",
         path,
     )
-    if "error" in result:
-        raise RuntimeError(f"fact lookup failed: {result['error']}")
     return [float(row[0]) for row in result["rows"]]
 
 

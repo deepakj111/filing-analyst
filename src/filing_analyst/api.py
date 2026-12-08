@@ -276,7 +276,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="filing-analyst", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="filing-analyst", version="2.1.0", lifespan=lifespan)
 
 
 def status_of(text: str, answerable: bool) -> Literal["answered", "declined", "no_answer"]:
