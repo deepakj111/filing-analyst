@@ -1,16 +1,18 @@
 # filing-analyst
 
-A research assistant for SEC filings. Ask about one company or compare several across years: an agent reads the XBRL facts and the filings, does the arithmetic with a calculator, and answers with every figure cited to a filing page or an XBRL fact. A program then checks each figure against what it cites before the answer is returned.
+- **Built:** a research agent for the SEC filings of 33 companies. It queries XBRL facts, searches the filings and computes with a calculator, gives a question about several companies one worker per company, and cites every figure to a filing page or an XBRL fact. A program checks each figure against what it cites before the answer is returned.
+- **Found:** its gain over a retrieval pipeline comes entirely from questions spanning several companies (D-037). On a public benchmark graded by human-written rubrics, the harder test, 20 of 27 answers stop at its 6-step limit (D-038).
+- **Next:** a test set whose gold the tools can't read, such as figures in the filing text that XBRL doesn't tag (D-044), and a "declined" status set by the model instead of read from its answer (D-045).
 
-188 of the 196 analyst test answers replay from the eval runs' response cache, so the whole stack can serve them with no cloud credentials. The other 8 return 503. What replay needs is a 181 MB download ([Run it](#run-it)).
+![The Compare page: Microsoft, Oracle and Salesforce's fiscal 2025 operating margins, answered with cited pages, XBRL facts, calculations and the verifier's check](docs/img/demo.gif)
+
+*A replayed test question on the Compare page: one worker per company, each figure checked against the cited pages and facts, and the calculations behind each margin ([`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)).*
 
 - **Held-out analyst questions:** 0.995 correct, against 0.934 for a retrieval pipeline and 0.980 for an oracle given the gold pages (196 questions, run once, D-037). The numeric gold is built from the same XBRL facts the agent queries, so this shows it finds and combines the right rows, not that it reads them from the text (D-044).
 - **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
 - **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
 
-![The Compare page: Microsoft, Oracle and Salesforce's fiscal 2025 operating margins, answered with cited pages, XBRL facts, calculations and the verifier's check](docs/img/demo.gif)
-
-*A replayed test question on the Compare page: one worker per company, each figure checked against the cited pages and facts, and the calculations behind each margin ([`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)).*
+188 of the 196 analyst test answers replay from the eval runs' response cache, so the whole stack can serve them with no cloud credentials. The other 8 return 503. What replay needs is a 181 MB download ([Run it](#run-it)).
 
 Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 46 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
