@@ -16,6 +16,8 @@ from typing import Any
 import httpx
 import streamlit as st
 
+from filing_analyst.display import answer_markdown
+
 API_URL = os.environ.get("FILING_ANALYST_API_URL", "http://localhost:8000")
 TIMEOUT = 600.0  # seconds; a live comparison of many companies can take minutes
 
@@ -40,9 +42,9 @@ def show_answer(body: dict[str, Any]) -> None:
         st.error(body["answer"])
     elif body["status"] == "declined":
         st.warning("The filings don't support a full answer; see what is missing.")
-        st.markdown(body["answer"])
+        st.markdown(answer_markdown(body["answer"]))
     else:
-        st.markdown(body["answer"])
+        st.markdown(answer_markdown(body["answer"]))
 
     usage = body["usage"]
     split = (
@@ -75,7 +77,7 @@ def show_answer(body: dict[str, Any]) -> None:
         )
     critic = body["critic"]
     if critic and critic["revised"]:
-        st.caption(f"The critic revised the answer: {critic['problem']}")
+        st.caption(f"The critic revised the answer: {answer_markdown(critic['problem'])}")
     elif critic:
         st.caption("The critic accepted the answer.")
 

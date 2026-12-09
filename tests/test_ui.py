@@ -87,7 +87,8 @@ def test_ask_shows_the_answer_its_sources_and_checks(monkeypatch: pytest.MonkeyP
     assert at.text_area(key="ask_question").value == QUESTION
     at.button[0].click().run()
     assert sent == [("/ask", {"question": QUESTION})]
-    assert any(m.value == ANSWER["answer"] for m in at.markdown)
+    # The amount's "$" is escaped, so Streamlit does not read it as the start of a formula.
+    assert any(m.value == ANSWER["answer"].replace("$", r"\$") for m in at.markdown)
     labels = [e.label for e in at.expander]
     assert "Walmart · WMT FY2026 10K · page 56" in labels and "Trace" in labels
     assert any("1 of 1 figures found" in i.value for i in at.info)

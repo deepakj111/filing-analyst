@@ -8,6 +8,10 @@ A research assistant for SEC filings. Ask about one company or compare several a
 - **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
 - **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
 
+![The Compare page: Microsoft, Oracle and Salesforce's fiscal 2025 operating margins, answered with cited pages, XBRL facts, calculations and the verifier's check](docs/img/demo.gif)
+
+*A replayed test question on the Compare page: one worker per company, each figure checked against the cited pages and facts, and the calculations behind each margin ([`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)).*
+
 Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 46 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What it does

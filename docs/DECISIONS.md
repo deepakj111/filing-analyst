@@ -1510,6 +1510,8 @@ Both stay in PRODUCT.md, marked as not built.
 - `/compare` and `/screen` write all 39 peer and screen questions of the analyst set word for word from their tickers, ratio and years. `GET /examples` gives each test question with the request body that asks it, and a test sends every one.
 - The Docker image now carries `evals/datasets`. It was not built here (no Docker on this machine), so `docker compose up` is untested after this change.
 
+**Found while recording the README demo (2026-12-08).** The pages showed most answers wrongly. The agent writes dollar amounts and LaTeX in the same answer, and Streamlit reads `$...$` as a formula: the `$` of "$281,724 million" opened a formula that ran to the next amount, a formula with "MD&A" in it failed to render, and an inline formula holding an escaped `\$` ended there. The pages now show the answer through `display.answer_markdown`: a span between dollar signs stays a formula only when it holds a LaTeX command, every other `$` is shown as a dollar sign, and inside a formula `&` is escaped and a dollar sign is written as `\text{\textdollar}`. Only the page changes; the API returns the text as the agent wrote it, so no replay or eval row changes. Unit tests in `test_display.py` cover each case. No saved check renders every answer in a browser.
+
 ---
 
 ## D-040 Load test of the replay service, and what scaling would change
