@@ -135,6 +135,8 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 
 **Decline precision measured (2026-12-08, D-043):** from the saved rows of every analyst run, with no model calls. The final agent declines the 9 unanswerable test questions and no answerable one, as judged; the pipeline also declines 11 answerable ones. Found: the agent's `answerable` flag, which sets the status the API shows, is false on only 1 of the 9. Not fixed yet: a fix needs its own rule. A status read from the answer's first sentence was tried with a rule written first and failed it on test, 7 of the 9 caught and one correct answer marked declined (D-045); the next attempt has to change the model's side.
 
+**README demo and page fix done (2026-12-09, D-039):** the README opens with what was built, what was found and what is next, then a GIF of a replayed Compare answer. Recording it showed the pages drew most answers wrongly, since Streamlit read each `$` as the start of a formula; the pages now show amounts as text and keep real formulas. The API's answers, replay and the eval rows are unchanged.
+
 The plan as first written follows.
 
 - **API:**
