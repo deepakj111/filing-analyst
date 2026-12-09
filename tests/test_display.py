@@ -28,6 +28,14 @@ def test_an_ampersand_in_a_formula_is_escaped() -> None:
     assert answer_markdown(text) == r"$$30.80\% \quad (\text{ reported as } 31\%\text{ in MD\&A})$$"
 
 
+def test_an_ampersand_that_aligns_lines_is_kept() -> None:
+    text = r"$$\begin{aligned} \text{Total} &= \$45,183 + \$12,004 \\ &= \$57,187 \end{aligned}$$"
+    assert answer_markdown(text) == (
+        r"$$\begin{aligned} \text{Total} &= \text{\textdollar}45,183 + \text{\textdollar}12,004"
+        r" \\ &= \text{\textdollar}57,187 \end{aligned}$$"
+    )
+
+
 def test_escaped_dollars_and_plain_text_are_unchanged() -> None:
     assert answer_markdown(r"Paid \$5 billion.") == r"Paid \$5 billion."
     assert answer_markdown("No figures here.") == "No figures here."
