@@ -71,3 +71,46 @@ def test_parentheses_mean_negative_only_in_accounting_form() -> None:
 def test_a_spaced_dash_is_not_a_minus_sign() -> None:
     assert candidates("operating margin - 4.2%", "percent") == [4.2]
     assert candidates("fell \N{MINUS SIGN}3.2% and -0.5%", "percent") == [-3.2, -0.5]
+
+
+def test_a_bare_dollar_amount_in_full_is_whole_dollars() -> None:
+    # analyst_single_016: the agent states the figure in dollars, not millions.
+    answer = "AMD's gross profit was **$17,152,000,000** (or about **$17.152 billion**)."
+    assert score(answer, False, 17_152, "USD millions", MONEY) == "correct"
+    assert candidates("$6,045,347,000", "USD millions") == [6_045.347]
+    # Six digits or fewer are still read as millions, as filing tables print them.
+    assert candidates("total revenues of $713,163", "USD millions") == [713_163.0]
+
+
+def test_negative_written_as_a_word() -> None:
+    answer = "Free cash flow was negative $15,656 million (or -$15.656 billion)."
+    assert score(answer, False, -15_656, "USD millions", MONEY) == "correct"
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Repurchases **decreased by 72.0%** (or changed by **-72.0%**).",
+        "Repurchases decreased by **72.0%** from fiscal 2023.",
+        "Repurchases fell 72.0% in the year.",
+        "Repurchases decreased by $5,362 million (or approximately 72.0%), falling.",
+        "Revenue decreased by $3,195 million, or approximately 72.0% (reported as a 72% decrease).",
+    ],
+)
+def test_a_stated_decrease_makes_a_percentage_negative(answer: str) -> None:
+    assert score(answer, False, -72.0, "percent", PCT) == "correct"
+
+
+def test_a_decrease_to_a_level_or_an_increase_stays_positive() -> None:
+    assert candidates("Gross margin decreased to 4.5% from 5.1%.", "percent") == [4.5, 5.1]
+    assert candidates("it increased by $4,541 million, or approximately 36.5%", "percent") == [36.5]
+    # Only percentages take their sign from a stated decrease; money amounts are levels.
+    assert candidates("revenue decreased by $3,195 million", "USD millions") == [3_195.0]
+
+
+def test_no_gold_amount_reads_as_whole_dollars() -> None:
+    """The seven-digit rule assumes no gold is $1 trillion or more, in millions."""
+    from filing_analyst.evals.rescore_numeric import numeric_gold
+
+    money = [g.value for g in numeric_gold().values() if g.unit == "USD millions"]
+    assert money and max(abs(v) for v in money) < 1e6

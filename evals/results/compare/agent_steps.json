@@ -20,8 +20,8 @@
         "loss_ids": []
       },
       "numeric_correct": {
-        "baseline": 0.9583,
-        "arm": 0.9444,
+        "baseline": 0.9722,
+        "arm": 0.9583,
         "diff": -0.0139,
         "diff_ci95": [
           -0.0417,
@@ -70,8 +70,8 @@
         ]
       },
       "numeric_correct": {
-        "baseline": 0.9583,
-        "arm": 0.9167,
+        "baseline": 0.9722,
+        "arm": 0.9306,
         "diff": -0.0417,
         "diff_ci95": [
           -0.0972,

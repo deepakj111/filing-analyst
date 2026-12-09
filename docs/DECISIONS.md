@@ -1031,7 +1031,7 @@ A spot check of the gold against the printed lines covered Target's start-year l
 **Other facts from the runs.**
 - Oracle had two cut-off or unparseable replies on the largest peer and screen prompts, and 5 questions with no evidence page, which ran with the closed-book prompt (the unanswerable ones, as in D-024).
 - The full run took 135 minutes at `max_concurrency` 2, and 16 judge requests were retried after HTTP 504 (6, 8 and 2 across the three runs). Building the corpus index took about 28 minutes and about $2 of embedding; it is cached.
-- Judge and numeric scorer agree on 93% of closed-book and v2 answers.
+- Judge and numeric scorer agree on 93% of closed-book and 94% of v2 answers (93% before the scorer fix, D-047).
 
 ## D-035 One agent with tools, and the rules its ablations are judged by
 
@@ -1349,11 +1349,12 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 
 | Setting | Correct (95% interval) | Declined | Exact numeric score | Figures confirmed | Cost per 100 | Latency p50 / p95 |
 |---|---|---|---|---|---|---|
-| v2 pipeline | 0.934 (0.898 to 0.969) | 0.056 | 0.89 | | $2 | 6 / 21 s |
-| Oracle (evidence pages given) | 0.980 (0.959 to 0.995) | 0.005 | 0.91 | 88.9% | $2 | 6 / 40 s |
-| Single agent with verifier | 0.985 (0.969 to 1.000) | 0.005 | 0.90 | 92.0% | $8 | 35 / 137 s |
-| **Final agent** | **0.995 (0.985 to 1.000)** | 0.000 | 0.90 | 90.2% | $16 | 46 / 173 s |
+| v2 pipeline | 0.934 (0.898 to 0.969) | 0.056 | 0.92 | | $2 | 6 / 21 s |
+| Oracle (evidence pages given) | 0.980 (0.959 to 0.995) | 0.005 | 0.95 | 88.9% | $2 | 6 / 40 s |
+| Single agent with verifier | 0.985 (0.969 to 1.000) | 0.005 | 0.95 | 92.0% | $8 | 35 / 137 s |
+| **Final agent** | **0.995 (0.985 to 1.000)** | 0.000 | 0.95 | 90.2% | $16 | 46 / 173 s |
 
+- **The exact numeric score is as rescored by D-047** (as run: 0.89, 0.91, 0.90 and 0.90). The scorer had read full dollar amounts as millions.
 - **Primary comparison, final against the v2 pipeline:** +5.6 points (paired interval +2.6 to +8.7), 11 wins and no losses, exact McNemar p = 0.001, on 195 questions (the known gold error left out). All 11 wins are peer and screen questions over several companies. The pipeline declined 11 of its 13 misses, which is how it fails on these.
 - **Secondary, final against the single agent:** 2 wins and no losses (p = 0.5). The interval includes no difference. Both wins are peer questions where the single agent reached its step limit and returned an empty answer or the placeholder "dummy". The orchestrator split them by company.
 - **The 26 questions the orchestrator split** carry the whole difference: the pipeline gets 14 of the 25 compared, the single agent 23, the final agent 25. On the other 170, the final agent and the single agent give the same verdicts. Those answers replay the single agent's, plus the critic.
@@ -1854,3 +1855,34 @@ No test row has been checked this way.
 - **The published shares were not inflated by much:** 0.2 points at most on test. Chance matters for the few round figures, and an answer states about 0.3 of them on average.
 - **The figure check itself is sound for precise figures:** against citations about other companies, fewer than 1 in 200 checkable test figures confirm.
 - D-037's table keeps its column, over all figures, as run. DATA_AND_EVAL describes the metric with the checkable share, and the API marks round figures as too round to check.
+
+## D-047 The exact numeric scorer misread full dollar amounts and stated decreases
+
+**Context.** An independent review on 2026-12-09 compared the exact numeric scorer (D-022) with the judge on the analyst test. On the final agent they disagreed on 9 of the 137 answers the scorer parsed, and in most of them the judge was right:
+- **Full dollar amounts.** The agent often writes a figure in dollars, "$17,152,000,000". A "$" amount with no scale word was read as millions, so this scored 17,152,000,000 million against a gold of 17,152.
+- **Decreases written as a size.** "Decreased by 72.0%" scored as +72.0 against a gold of -72.0%. So did "negative $15,656 million".
+
+The EDGAR numeric answers (D-022) state millions with a scale word and never hit either case, which is why the 96 of 96 agreement there did not show it.
+
+**The change** ([`evals/numeric.py`](../src/filing_analyst/evals/numeric.py)):
+- A "$" amount with no scale word and seven or more digits before the decimal point is whole dollars. Read as millions it would be over $1 trillion; the largest gold value in any set is $713,163 million. Shorter bare amounts are still millions, as filing tables print them.
+- "negative" right before a number makes it negative, for any unit.
+- A percentage is negative when a decrease is stated just before it: "decreased by 4.5%", "fell 4.5%", "down 4.5%", or through the money amount of the same change, "decreased by $3,195 million, or approximately 5.6%". "Decreased to 4.5%" is a level and stays positive, and money amounts never take a sign from these words.
+- Unchanged: the first number in the answer's unit is its answer, and the tolerances.
+
+**Rescoring** (`python -m filing_analyst.evals.rescore_numeric`, no model call): the scorer reads only an answer's text, so every committed run was scored again, its summary rebuilt from its rows, and every comparison that names a changed run rebuilt. 92 labels changed in 23 analyst runs, all from incorrect to correct, and the judge had marked every one of them correct. No other field of any row moved. What changed, by run and comparison: [`numeric_rescore.json`](../evals/results/numeric_rescore.json).
+
+| Analyst test (141 numeric questions) | Exact numeric score, before | After | Judge agrees with the scorer, before | After |
+|---|---|---|---|---|
+| v2 pipeline | 0.887 | 0.922 | 0.920 | 0.956 |
+| Oracle | 0.915 | 0.950 | 0.942 | 0.978 |
+| Single agent with verifier | 0.901 | 0.950 | 0.934 | 0.985 |
+| Final agent | 0.901 | 0.950 | 0.934 | 0.985 |
+
+- **No decision moves.** Only D-026's keep rule uses the scorer, through EDGAR numeric runs, and no EDGAR label changed. The agent rules (D-035, D-036) count the judge, and the six rebuilt comparisons are descriptive ones with no keep decision. Stress labels did not change.
+- **On dev, the `xbrl_only` arm moved most** (0.667 to 0.917): its answers copy XBRL values, which are whole dollars.
+- **The scorer is now a better check on the judge.** On the final agent the two disagree on 2 of 137 parsed answers, and both disagreements are limits of the first-number rule, not of the judge: `analyst_ratio_020` states its inputs before the result, and `analyst_release_004` leads with income available to common shareholders, then gives the gold net income. On the other runs, the remaining disagreements also include answers that hedge between two values ("6.3% (or 4.2% if ...)"). The scorer marks these wrong and the judge accepts them.
+
+**Found while rebuilding.**
+- [`compare/agent_tools_run1.json`](../evals/results/compare/agent_tools_run1.json) named its runs `analyst_dev_agent/...`. Those runs moved to `analyst_dev_agent_run1/` when the re-run took their place (D-035), so the report pointed at the wrong files. The names are corrected; rebuilt from the `run1` runs, its judge counts are identical to what was committed.
+- **Open:** [`compare/abbrev.json`](../evals/results/compare/abbrev.json) and [`compare/fy_note.json`](../evals/results/compare/fy_note.json) pair 50 FinanceBench dev questions where their runs now give 51. They predate a later fill of those runs, and the scorer change does not touch them, so they are left as committed until that is looked at.

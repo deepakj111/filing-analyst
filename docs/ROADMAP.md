@@ -137,6 +137,8 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 
 **README demo and page fix done (2026-12-09, D-039):** the README opens with what was built, what was found and what is next, then a GIF of a replayed Compare answer. Recording it showed the pages drew most answers wrongly, since Streamlit read each `$` as the start of a formula; the pages now show amounts as text and keep real formulas. The API's answers, replay and the eval rows are unchanged.
 
+**Exact numeric scorer fixed (2026-12-09, D-047):** an independent review found that the scorer read "$17,152,000,000" as millions and "decreased by 72%" as +72. Fixed, and every committed run rescored offline: 92 labels in 23 analyst runs, all from incorrect to correct, where the judge had already said correct. The final agent's exact score goes from 0.90 to 0.95, and agreement with the judge from 0.934 to 0.985. No keep decision moves.
+
 The plan as first written follows.
 
 - **API:**
