@@ -1,6 +1,6 @@
 # Walkthrough: the demo, step by step
 
-A script for a recorded tour of about five minutes. It runs in replay mode: every answer comes from the evaluation's response cache, with no cloud credentials and no model calls, so each answer shown is the one that was scored on the analyst test split (D-037, D-039). The question ids are rows of [`analyst_test/final`](../evals/results/answers/analyst_test/final/answers.jsonl). What to point out was read from the API's replayed responses to these questions on 2026-12-07.
+A script for a recorded tour of about five minutes. It runs in replay mode: every answer comes from the evaluation's response cache, with no cloud credentials and no model calls, so each answer shown is the one that was scored on the analyst test split (D-037, D-039). The question ids are rows of [`analyst_test/final`](../evals/results/answers/analyst_test/final/answers.jsonl). What to point out was read from the API's replayed responses to these questions on 2026-12-07, and the verifier lines again after D-046 added the too-round list.
 
 ## Before recording
 
@@ -54,7 +54,7 @@ Point out:
 
 **Ask**: *What was Netflix's inventory turnover for fiscal 2025?* (`analyst_unanswerable_003`).
 
-Point out: it says inventory turnover can't be calculated because Netflix reports no inventory, and gives the balance-sheet figures it checked, all 10 of them found by the verifier. It doesn't make up a ratio.
+Point out: it says inventory turnover can't be calculated because Netflix reports no inventory, and gives the balance-sheet figures it checked, all 10 of them found by the verifier. It doesn't make up a ratio. The verifier line also lists "$0" as too round to check by matching: it is one of the 10 found, but a figure that round can match a page by chance, so that match shows little (D-046).
 
 The page shows no "declined" banner here: the agent set its own `answerable` flag to true, as it did on 8 of the 9 unanswerable test questions (D-043). Say so if asked; the answer itself declines.
 
@@ -91,4 +91,4 @@ Point out: releases come weeks before the 10-Q and have no XBRL statements, so t
 
 ## 10. Close (20 s)
 
-The README's tables: 0.995 on 196 held-out analyst questions against 0.934 for the pipeline; 47.2 of 100 on the public Finance Agent Benchmark questions as an outside reference; every component kept only by a rule written before its run ([`DECISIONS.md`](DECISIONS.md)).
+The README's tables: 0.995 on 196 held-out analyst questions against 0.934 for the pipeline, with the limit stated beside it: the numeric gold is built from the XBRL rows the agent's own tool serves (D-044); 47.2 of 100 on the public Finance Agent Benchmark questions as an outside reference; every component kept only by a rule written before its run ([`DECISIONS.md`](DECISIONS.md)).
