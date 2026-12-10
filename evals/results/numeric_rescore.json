@@ -1,0 +1,991 @@
+{
+  "decision": "D-047",
+  "runs": {
+    "analyst_dev_agent/agent_verify": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9167,
+        0.9306
+      ],
+      "judge_agrees_with_numeric": [
+        0.9571,
+        0.9714
+      ]
+    },
+    "analyst_dev_agent/all": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9583,
+        0.9722
+      ],
+      "judge_agrees_with_numeric": [
+        0.9859,
+        1.0
+      ]
+    },
+    "analyst_dev_agent/no_search": {
+      "changed": {
+        "analyst_single_007": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_017": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_061": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_062": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_066": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_026": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_022": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.75,
+        0.8611
+      ],
+      "judge_agrees_with_numeric": [
+        0.7746,
+        0.8873
+      ]
+    },
+    "analyst_dev_agent/no_sections": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9444,
+        0.9583
+      ],
+      "judge_agrees_with_numeric": [
+        0.9583,
+        0.9722
+      ]
+    },
+    "analyst_dev_agent/no_sections_s20": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9583,
+        0.9722
+      ],
+      "judge_agrees_with_numeric": [
+        0.9722,
+        0.9861
+      ]
+    },
+    "analyst_dev_agent/no_sections_s6": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9167,
+        0.9306
+      ],
+      "judge_agrees_with_numeric": [
+        0.9437,
+        0.9577
+      ]
+    },
+    "analyst_dev_agent/orchestrator": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9167,
+        0.9306
+      ],
+      "judge_agrees_with_numeric": [
+        0.9571,
+        0.9714
+      ]
+    },
+    "analyst_dev_agent/orchestrator_critic": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9167,
+        0.9306
+      ],
+      "judge_agrees_with_numeric": [
+        0.9571,
+        0.9714
+      ]
+    },
+    "analyst_dev_agent/orchestrator_critic_checked": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9167,
+        0.9306
+      ],
+      "judge_agrees_with_numeric": [
+        0.9571,
+        0.9714
+      ]
+    },
+    "analyst_dev_agent/orchestrator_plan": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9306,
+        0.9444
+      ],
+      "judge_agrees_with_numeric": [
+        0.9444,
+        0.9583
+      ]
+    },
+    "analyst_dev_agent/search_only": {
+      "changed": {
+        "analyst_trend_026": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9167,
+        0.9306
+      ],
+      "judge_agrees_with_numeric": [
+        0.9577,
+        0.9718
+      ]
+    },
+    "analyst_dev_agent/xbrl_only": {
+      "changed": {
+        "analyst_single_007": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_012": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_013": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_031": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_034": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_035": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_036": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_061": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_062": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_066": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_032": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_039": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_061": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_001": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_007": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_022": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_024": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.6667,
+        0.9167
+      ],
+      "judge_agrees_with_numeric": [
+        0.6901,
+        0.9437
+      ]
+    },
+    "analyst_dev_agent_run1/all": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9444,
+        0.9583
+      ],
+      "judge_agrees_with_numeric": [
+        0.9583,
+        0.9722
+      ]
+    },
+    "analyst_dev_agent_run1/no_search": {
+      "changed": {
+        "analyst_single_007": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_017": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_061": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_062": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_066": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_026": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_006": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_022": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.7083,
+        0.8333
+      ],
+      "judge_agrees_with_numeric": [
+        0.7826,
+        0.913
+      ]
+    },
+    "analyst_dev_agent_run1/no_sections": {
+      "changed": {
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9306,
+        0.9444
+      ],
+      "judge_agrees_with_numeric": [
+        0.9577,
+        0.9718
+      ]
+    },
+    "analyst_dev_agent_run1/search_only": {
+      "changed": {
+        "analyst_trend_026": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9167,
+        0.9306
+      ],
+      "judge_agrees_with_numeric": [
+        0.9577,
+        0.9718
+      ]
+    },
+    "analyst_dev_agent_run1/xbrl_only": {
+      "changed": {
+        "analyst_single_007": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_012": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_013": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_029": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_031": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_034": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_035": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_036": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_061": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_062": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_single_066": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_032": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_039": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_061": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_006": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_007": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_release_024": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.6806,
+        0.9167
+      ],
+      "judge_agrees_with_numeric": [
+        0.6901,
+        0.9296
+      ]
+    },
+    "analyst_dev_baseline/oracle": {
+      "changed": {
+        "analyst_trend_026": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_017": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.8611,
+        0.8889
+      ],
+      "judge_agrees_with_numeric": [
+        0.9,
+        0.9286
+      ]
+    },
+    "analyst_dev_baseline/rag_w4000": {
+      "changed": {
+        "analyst_trend_026": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.8889,
+        0.9028
+      ],
+      "judge_agrees_with_numeric": [
+        0.9286,
+        0.9429
+      ]
+    },
+    "analyst_test/agent_verify": {
+      "changed": {
+        "analyst_single_016": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_001": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_010": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_027": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_055": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_058": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_false_premise_006": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9007,
+        0.9504
+      ],
+      "judge_agrees_with_numeric": [
+        0.9343,
+        0.9854
+      ]
+    },
+    "analyst_test/final": {
+      "changed": {
+        "analyst_single_016": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_001": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_010": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_027": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_055": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_ratio_058": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_false_premise_006": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9007,
+        0.9504
+      ],
+      "judge_agrees_with_numeric": [
+        0.9343,
+        0.9854
+      ]
+    },
+    "analyst_test/oracle": {
+      "changed": {
+        "analyst_trend_001": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_010": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_025": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_027": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_false_premise_013": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.9149,
+        0.9504
+      ],
+      "judge_agrees_with_numeric": [
+        0.942,
+        0.9783
+      ]
+    },
+    "analyst_test/rag_w4000": {
+      "changed": {
+        "analyst_trend_001": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_010": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_025": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_trend_027": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        },
+        "analyst_false_premise_013": {
+          "from": "incorrect",
+          "to": "correct",
+          "judge": "correct"
+        }
+      },
+      "numeric_correct": [
+        0.8865,
+        0.922
+      ],
+      "judge_agrees_with_numeric": [
+        0.9197,
+        0.9562
+      ]
+    }
+  },
+  "comparisons": {
+    "agent_steps": {
+      "numeric_correct": {
+        "analyst_dev_agent/no_sections_s20:analyst_dev_agent/no_sections": {
+          "wins": [
+            0,
+            0
+          ],
+          "losses": [
+            1,
+            1
+          ]
+        },
+        "analyst_dev_agent/no_sections_s20:analyst_dev_agent/no_sections_s6": {
+          "wins": [
+            0,
+            0
+          ],
+          "losses": [
+            3,
+            3
+          ]
+        }
+      },
+      "decision": [
+        null,
+        null
+      ]
+    },
+    "agent_tools": {
+      "numeric_correct": {
+        "analyst_dev_baseline/rag_w4000:analyst_dev_agent/all": {
+          "wins": [
+            7,
+            6
+          ],
+          "losses": [
+            2,
+            1
+          ]
+        },
+        "analyst_dev_agent/all:analyst_dev_agent/no_sections": {
+          "wins": [
+            1,
+            1
+          ],
+          "losses": [
+            2,
+            2
+          ]
+        },
+        "analyst_dev_agent/all:analyst_dev_agent/no_search": {
+          "wins": [
+            1,
+            1
+          ],
+          "losses": [
+            16,
+            9
+          ]
+        },
+        "analyst_dev_agent/all:analyst_dev_agent/search_only": {
+          "wins": [
+            1,
+            0
+          ],
+          "losses": [
+            4,
+            3
+          ]
+        },
+        "analyst_dev_agent/all:analyst_dev_agent/xbrl_only": {
+          "wins": [
+            1,
+            1
+          ],
+          "losses": [
+            22,
+            5
+          ]
+        },
+        "analyst_dev_agent/xbrl_only:analyst_dev_agent/no_search": {
+          "wins": [
+            11,
+            2
+          ],
+          "losses": [
+            5,
+            6
+          ]
+        },
+        "analyst_dev_agent/no_sections:analyst_dev_agent/search_only": {
+          "wins": [
+            2,
+            1
+          ],
+          "losses": [
+            4,
+            3
+          ]
+        }
+      },
+      "decision": [
+        null,
+        null
+      ]
+    },
+    "agent_tools_run1": {
+      "numeric_correct": {
+        "analyst_dev_baseline/rag_w4000:analyst_dev_agent_run1/all": {
+          "wins": [
+            6,
+            5
+          ],
+          "losses": [
+            2,
+            1
+          ]
+        },
+        "analyst_dev_agent_run1/all:analyst_dev_agent_run1/no_sections": {
+          "wins": [
+            2,
+            2
+          ],
+          "losses": [
+            3,
+            3
+          ]
+        },
+        "analyst_dev_agent_run1/all:analyst_dev_agent_run1/no_search": {
+          "wins": [
+            1,
+            1
+          ],
+          "losses": [
+            18,
+            10
+          ]
+        },
+        "analyst_dev_agent_run1/all:analyst_dev_agent_run1/search_only": {
+          "wins": [
+            3,
+            2
+          ],
+          "losses": [
+            5,
+            4
+          ]
+        },
+        "analyst_dev_agent_run1/all:analyst_dev_agent_run1/xbrl_only": {
+          "wins": [
+            2,
+            2
+          ],
+          "losses": [
+            21,
+            5
+          ]
+        },
+        "analyst_dev_agent_run1/xbrl_only:analyst_dev_agent_run1/no_search": {
+          "wins": [
+            11,
+            3
+          ],
+          "losses": [
+            9,
+            9
+          ]
+        }
+      },
+      "decision": [
+        null,
+        null
+      ]
+    },
+    "analyst_test": {
+      "numeric_correct": {
+        "analyst_test/rag_w4000:analyst_test/final": {
+          "wins": [
+            6,
+            6
+          ],
+          "losses": [
+            4,
+            2
+          ]
+        },
+        "analyst_test/agent_verify:analyst_test/final": {
+          "wins": [
+            0,
+            0
+          ],
+          "losses": [
+            0,
+            0
+          ]
+        },
+        "analyst_test/oracle:analyst_test/final": {
+          "wins": [
+            3,
+            3
+          ],
+          "losses": [
+            5,
+            3
+          ]
+        }
+      },
+      "decision": [
+        null,
+        null
+      ]
+    },
+    "orchestrator": {
+      "numeric_correct": {
+        "analyst_dev_agent/agent_verify:analyst_dev_agent/orchestrator": {
+          "wins": [
+            0,
+            0
+          ],
+          "losses": [
+            0,
+            0
+          ]
+        }
+      },
+      "decision": [
+        null,
+        null
+      ]
+    },
+    "verifier": {
+      "numeric_correct": {
+        "analyst_dev_agent/no_sections_s6:analyst_dev_agent/agent_verify": {
+          "wins": [
+            1,
+            1
+          ],
+          "losses": [
+            1,
+            1
+          ]
+        }
+      },
+      "decision": [
+        null,
+        null
+      ]
+    }
+  }
+}

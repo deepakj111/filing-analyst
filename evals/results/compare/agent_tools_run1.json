@@ -1,7 +1,7 @@
 {
   "arm": "agent_tools",
   "pairs": {
-    "analyst_dev_baseline/rag_w4000:analyst_dev_agent/all": {
+    "analyst_dev_baseline/rag_w4000:analyst_dev_agent_run1/all": {
       "paired": 100,
       "unjudged_or_failed": 0,
       "failed": 0,
@@ -26,16 +26,16 @@
         "loss_ids": []
       },
       "numeric_correct": {
-        "baseline": 0.8889,
-        "arm": 0.9444,
+        "baseline": 0.9028,
+        "arm": 0.9583,
         "diff": 0.0556,
         "diff_ci95": [
-          -0.0278,
-          0.1389
+          0.0,
+          0.125
         ],
-        "wins": 6,
-        "losses": 2,
-        "mcnemar_p": 0.2891,
+        "wins": 5,
+        "losses": 1,
+        "mcnemar_p": 0.2188,
         "touched": {
           "n": 0,
           "wins": 0,
@@ -45,25 +45,23 @@
         },
         "untouched": {
           "n": 72,
-          "wins": 6,
-          "losses": 2,
+          "wins": 5,
+          "losses": 1,
           "win_ids": [
             "analyst_false_premise_001",
             "analyst_false_premise_003",
             "analyst_false_premise_005",
             "analyst_false_premise_016",
-            "analyst_single_065",
-            "analyst_trend_026"
+            "analyst_single_065"
           ],
           "loss_ids": [
-            "analyst_ratio_064",
-            "analyst_single_029"
+            "analyst_ratio_064"
           ]
         },
         "missing": 28
       }
     },
-    "analyst_dev_agent/all:analyst_dev_agent/no_sections": {
+    "analyst_dev_agent_run1/all:analyst_dev_agent_run1/no_sections": {
       "paired": 100,
       "unjudged_or_failed": 0,
       "failed": 0,
@@ -85,8 +83,8 @@
         ]
       },
       "numeric_correct": {
-        "baseline": 0.9444,
-        "arm": 0.9306,
+        "baseline": 0.9583,
+        "arm": 0.9444,
         "diff": -0.0139,
         "diff_ci95": [
           -0.0833,
@@ -119,7 +117,7 @@
         "missing": 28
       }
     },
-    "analyst_dev_agent/all:analyst_dev_agent/no_search": {
+    "analyst_dev_agent_run1/all:analyst_dev_agent_run1/no_search": {
       "paired": 100,
       "unjudged_or_failed": 0,
       "failed": 0,
@@ -148,16 +146,16 @@
         ]
       },
       "numeric_correct": {
-        "baseline": 0.9444,
-        "arm": 0.7083,
-        "diff": -0.2361,
+        "baseline": 0.9583,
+        "arm": 0.8333,
+        "diff": -0.125,
         "diff_ci95": [
-          -0.3472,
-          -0.125
+          -0.2083,
+          -0.0417
         ],
         "wins": 1,
-        "losses": 18,
-        "mcnemar_p": 0.0001,
+        "losses": 10,
+        "mcnemar_p": 0.0117,
         "touched": {
           "n": 0,
           "wins": 0,
@@ -168,7 +166,7 @@
         "untouched": {
           "n": 72,
           "wins": 1,
-          "losses": 18,
+          "losses": 10,
           "win_ids": [
             "analyst_ratio_064"
           ],
@@ -178,25 +176,17 @@
             "analyst_ratio_049",
             "analyst_ratio_061",
             "analyst_release_005",
-            "analyst_release_006",
             "analyst_release_007",
             "analyst_release_016",
-            "analyst_release_022",
             "analyst_release_024",
-            "analyst_single_007",
-            "analyst_single_017",
-            "analyst_single_061",
-            "analyst_single_062",
             "analyst_single_065",
-            "analyst_single_066",
-            "analyst_trend_007",
-            "analyst_trend_026"
+            "analyst_trend_007"
           ]
         },
         "missing": 28
       }
     },
-    "analyst_dev_agent/all:analyst_dev_agent/search_only": {
+    "analyst_dev_agent_run1/all:analyst_dev_agent_run1/search_only": {
       "paired": 100,
       "unjudged_or_failed": 0,
       "failed": 0,
@@ -218,16 +208,16 @@
         ]
       },
       "numeric_correct": {
-        "baseline": 0.9444,
-        "arm": 0.9167,
+        "baseline": 0.9583,
+        "arm": 0.9306,
         "diff": -0.0278,
         "diff_ci95": [
-          -0.1111,
-          0.0556
+          -0.0972,
+          0.0417
         ],
-        "wins": 3,
-        "losses": 5,
-        "mcnemar_p": 0.7266,
+        "wins": 2,
+        "losses": 4,
+        "mcnemar_p": 0.6875,
         "touched": {
           "n": 0,
           "wins": 0,
@@ -237,25 +227,23 @@
         },
         "untouched": {
           "n": 72,
-          "wins": 3,
-          "losses": 5,
+          "wins": 2,
+          "losses": 4,
           "win_ids": [
             "analyst_ratio_042",
-            "analyst_ratio_064",
-            "analyst_single_029"
+            "analyst_ratio_064"
           ],
           "loss_ids": [
             "analyst_false_premise_011",
             "analyst_false_premise_016",
             "analyst_release_006",
-            "analyst_single_065",
-            "analyst_trend_026"
+            "analyst_single_065"
           ]
         },
         "missing": 28
       }
     },
-    "analyst_dev_agent/all:analyst_dev_agent/xbrl_only": {
+    "analyst_dev_agent_run1/all:analyst_dev_agent_run1/xbrl_only": {
       "paired": 100,
       "unjudged_or_failed": 0,
       "failed": 0,
@@ -283,16 +271,16 @@
         ]
       },
       "numeric_correct": {
-        "baseline": 0.9444,
-        "arm": 0.6806,
-        "diff": -0.2639,
+        "baseline": 0.9583,
+        "arm": 0.9167,
+        "diff": -0.0417,
         "diff_ci95": [
-          -0.375,
-          -0.1528
+          -0.1111,
+          0.0278
         ],
         "wins": 2,
-        "losses": 21,
-        "mcnemar_p": 0.0001,
+        "losses": 5,
+        "mcnemar_p": 0.4531,
         "touched": {
           "n": 0,
           "wins": 0,
@@ -303,39 +291,23 @@
         "untouched": {
           "n": 72,
           "wins": 2,
-          "losses": 21,
+          "losses": 5,
           "win_ids": [
             "analyst_ratio_042",
             "analyst_ratio_064"
           ],
           "loss_ids": [
-            "analyst_ratio_032",
-            "analyst_ratio_039",
-            "analyst_ratio_061",
             "analyst_release_001",
-            "analyst_release_006",
-            "analyst_release_007",
             "analyst_release_011",
             "analyst_release_016",
-            "analyst_release_024",
             "analyst_release_026",
-            "analyst_single_007",
-            "analyst_single_012",
-            "analyst_single_013",
-            "analyst_single_031",
-            "analyst_single_034",
-            "analyst_single_035",
-            "analyst_single_036",
-            "analyst_single_061",
-            "analyst_single_062",
-            "analyst_single_065",
-            "analyst_single_066"
+            "analyst_single_065"
           ]
         },
         "missing": 28
       }
     },
-    "analyst_dev_agent/xbrl_only:analyst_dev_agent/no_search": {
+    "analyst_dev_agent_run1/xbrl_only:analyst_dev_agent_run1/no_search": {
       "paired": 100,
       "unjudged_or_failed": 0,
       "failed": 0,
@@ -373,16 +345,16 @@
         ]
       },
       "numeric_correct": {
-        "baseline": 0.6806,
-        "arm": 0.7083,
-        "diff": 0.0278,
+        "baseline": 0.9167,
+        "arm": 0.8333,
+        "diff": -0.0833,
         "diff_ci95": [
-          -0.0837,
-          0.1528
+          -0.1806,
+          0.0139
         ],
-        "wins": 11,
+        "wins": 3,
         "losses": 9,
-        "mcnemar_p": 0.8238,
+        "mcnemar_p": 0.146,
         "touched": {
           "n": 0,
           "wins": 0,
@@ -392,31 +364,23 @@
         },
         "untouched": {
           "n": 72,
-          "wins": 11,
+          "wins": 3,
           "losses": 9,
           "win_ids": [
-            "analyst_ratio_032",
-            "analyst_ratio_039",
             "analyst_release_001",
             "analyst_release_011",
-            "analyst_release_026",
-            "analyst_single_012",
-            "analyst_single_013",
-            "analyst_single_031",
-            "analyst_single_034",
-            "analyst_single_035",
-            "analyst_single_036"
+            "analyst_release_026"
           ],
           "loss_ids": [
             "analyst_false_premise_004",
             "analyst_ratio_042",
             "analyst_ratio_047",
             "analyst_ratio_049",
+            "analyst_ratio_061",
             "analyst_release_005",
-            "analyst_release_022",
-            "analyst_single_017",
-            "analyst_trend_007",
-            "analyst_trend_026"
+            "analyst_release_007",
+            "analyst_release_024",
+            "analyst_trend_007"
           ]
         },
         "missing": 28

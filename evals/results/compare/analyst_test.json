@@ -35,16 +35,16 @@
         "loss_ids": []
       },
       "numeric_correct": {
-        "baseline": 0.8865,
-        "arm": 0.9007,
-        "diff": 0.0142,
+        "baseline": 0.922,
+        "arm": 0.9504,
+        "diff": 0.0284,
         "diff_ci95": [
-          -0.0284,
-          0.0567
+          -0.0142,
+          0.0638
         ],
         "wins": 6,
-        "losses": 4,
-        "mcnemar_p": 0.7539,
+        "losses": 2,
+        "mcnemar_p": 0.2891,
         "touched": {
           "n": 0,
           "wins": 0,
@@ -55,20 +55,18 @@
         "untouched": {
           "n": 141,
           "wins": 6,
-          "losses": 4,
+          "losses": 2,
           "win_ids": [
+            "analyst_false_premise_006",
             "analyst_false_premise_009",
             "analyst_false_premise_012",
             "analyst_ratio_029",
             "analyst_ratio_063",
-            "analyst_single_014",
-            "analyst_trend_025"
+            "analyst_single_014"
           ],
           "loss_ids": [
-            "analyst_ratio_020",
-            "analyst_ratio_055",
-            "analyst_ratio_058",
-            "analyst_single_016"
+            "analyst_false_premise_013",
+            "analyst_ratio_020"
           ]
         },
         "missing": 54
@@ -99,8 +97,8 @@
         "loss_ids": []
       },
       "numeric_correct": {
-        "baseline": 0.9007,
-        "arm": 0.9007,
+        "baseline": 0.9504,
+        "arm": 0.9504,
         "diff": 0.0,
         "diff_ci95": [
           0.0,
@@ -155,16 +153,16 @@
         ]
       },
       "numeric_correct": {
-        "baseline": 0.9149,
-        "arm": 0.9007,
-        "diff": -0.0142,
+        "baseline": 0.9504,
+        "arm": 0.9504,
+        "diff": 0.0,
         "diff_ci95": [
-          -0.0567,
-          0.0213
+          -0.0355,
+          0.0355
         ],
         "wins": 3,
-        "losses": 5,
-        "mcnemar_p": 0.7266,
+        "losses": 3,
+        "mcnemar_p": 1.0,
         "touched": {
           "n": 0,
           "wins": 0,
@@ -175,18 +173,16 @@
         "untouched": {
           "n": 141,
           "wins": 3,
-          "losses": 5,
+          "losses": 3,
           "win_ids": [
+            "analyst_false_premise_006",
             "analyst_false_premise_012",
-            "analyst_single_018",
-            "analyst_trend_025"
+            "analyst_single_018"
           ],
           "loss_ids": [
+            "analyst_false_premise_013",
             "analyst_ratio_020",
-            "analyst_ratio_055",
-            "analyst_ratio_058",
-            "analyst_release_004",
-            "analyst_single_016"
+            "analyst_release_004"
           ]
         },
         "missing": 54

@@ -72,19 +72,19 @@
       "note": "high estimates from list prices; includes cached calls; check GCP billing"
     },
     "numeric_correct": {
-      "mean": 0.75,
+      "mean": 0.8611,
       "ci95": [
-        0.6528,
-        0.8472
+        0.7778,
+        0.9306
       ]
     },
     "numeric_labels": {
-      "incorrect": 14,
-      "correct": 54,
+      "correct": 62,
+      "incorrect": 6,
       "unparsed": 1,
       "declined": 3
     },
-    "judge_agrees_with_numeric": 0.7746,
+    "judge_agrees_with_numeric": 0.8873,
     "mean_context_words": 9457.9,
     "no_context": 11,
     "parse_failures": 0,
@@ -112,5 +112,6 @@
     "generation": {},
     "judge": {}
   },
-  "offline": true
+  "offline": true,
+  "numeric_rescore": "evals/results/numeric_rescore.json"
 }
