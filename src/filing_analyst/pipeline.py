@@ -25,7 +25,7 @@ from filing_analyst.llm import LLM
 from filing_analyst.retrieve.index import Index, IndexConfig
 from filing_analyst.retrieve.route import Level, Router
 from filing_analyst.retrieve.search import dense_search
-from filing_analyst.retrieve.store import companies, get_index, load_index, make_router
+from filing_analyst.retrieve.store import companies, get_index, make_router
 
 DEPTH = 50  # chunks retrieved before the word budget is applied
 WORD_BUDGET = 4000  # D-018: the 2,000-word budget lost answers to missing context (D-025)
@@ -65,14 +65,12 @@ class Retriever:
     """Routed dense retrieval over one corpus scope.
 
     The index loads on first use, once, even when questions arrive on many
-    threads. With `build=False` a missing index is an error instead of a
-    full-corpus embedding job; the API runs that way.
+    threads. A missing index is built, which embeds the whole corpus.
     """
 
-    def __init__(self, llm: LLM, scope: str, build: bool = True) -> None:
+    def __init__(self, llm: LLM, scope: str) -> None:
         self.llm = llm
         self.scope = scope
-        self.build = build
         self.companies = companies(scope)
         self._loaded: tuple[Index, Router] | None = None
         self._lock = threading.Lock()
@@ -81,10 +79,7 @@ class Retriever:
         with self._lock:
             if self._loaded is None:
                 config = index_config()
-                if self.build:
-                    index, _ = get_index(config, self.scope, self.llm)
-                else:
-                    index = load_index(config, self.scope)
+                index, _ = get_index(config, self.scope, self.llm)
                 self._loaded = (index, make_router(index))
             return self._loaded
 

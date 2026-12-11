@@ -7,8 +7,7 @@ Scopes:
 - analyst:       the analyst set's 10-Ks and earnings releases (datasets/analyst_corpus.py)
 
 Indexes are saved under <data_dir>/indexes/<scope><corpus key>_<config key>.
-`get_index` builds a missing index, which embeds the whole corpus; the API
-uses `load_index`, which never does.
+`get_index` builds a missing index, which embeds the whole corpus.
 """
 
 from __future__ import annotations
@@ -117,16 +116,6 @@ def make_router(index: Index) -> Router:
 
 def index_dir(config: IndexConfig, scope: str) -> Path:
     return get_settings().data_dir / "indexes" / f"{scope}{corpus_key(scope)}_{config.key()}"
-
-
-def load_index(config: IndexConfig, scope: str) -> Index:
-    """A saved index; never builds one, since building embeds the whole corpus."""
-    directory = index_dir(config, scope)
-    if not directory.exists():
-        raise FileNotFoundError(
-            f"no index at {directory}; build it with an eval run first (it embeds the corpus)"
-        )
-    return Index.load(directory)
 
 
 def companies(scope: str) -> dict[str, str]:

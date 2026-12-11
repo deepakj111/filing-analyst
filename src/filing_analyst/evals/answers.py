@@ -174,7 +174,7 @@ class ContextBuilder:
         ]
 
     def retrieval(self, q: Question, word_budget: int, query: str | None = None) -> list[Excerpt]:
-        """The evaluated pipeline's retrieval (pipeline.py), the same code the API runs."""
+        """Retrieval as evaluated in v2 (`pipeline.Retriever`)."""
         return self.retriever.retrieve(q.question, word_budget, query).excerpts
 
     def build(self, q: Question, run: dict[str, Any]) -> list[Excerpt]:

@@ -151,7 +151,7 @@ The metric reads amounts only, as the verifier does: percentages are not checked
 
 ## The retrieval core on FinanceBench
 
-v2 built cited answers about one filing; it is now the agent's `search_filing` tool. The final setup is dense retrieval with `gemini-embedding-001` over 256-word page-bounded chunks, each question routed to the filings of the company and fiscal year it names, abbreviations spelled out in the query, and 4,000 words of context. Retrieval on the test split, run once (D-016):
+v2 built cited answers about one filing; it is now the agent's `search_filing` tool. Retrieval is dense, with `gemini-embedding-001` over 256-word page-bounded chunks, and each question is routed to the filings of the company and fiscal year it names. Retrieval on the test split, run once with that setup (D-016), before abbreviation expansion was added (D-026):
 
 | Test split (n=99) | Evidence hit@5 | Evidence MRR@20 | Strict hit@5 |
 |---|---|---|---|
@@ -168,10 +168,10 @@ v2 built cited answers about one filing; it is now the agent's `search_filing` t
 - Open cross-encoder rerankers (MS MARCO MiniLM, TinyBERT) lowered evidence MRR from 0.70 to 0.33–0.42 by demoting financial-statement tables (D-015).
 - Abbreviation expansion fixed the miss it was built for and lost nothing, so it was kept; a fiscal-year note passed its rule on one noise flip and was rejected (D-026).
 
-**Answers on the test split**, paired against retrieval at 4,000 words ([`test_settings.json`](../evals/results/compare/test_settings.json)):
-- **Against closed-book:** +0.38 [+0.28, +0.48]. Closed-book is wrong on 32% of the questions it answers, retrieval on 5%.
-- **Against the oracle:** the same score, with 3 questions each way.
-- **Against 2,000 words:** +0.07 [+0.02, +0.12], 7 questions to none.
-- **The whole filing:** +0.03 [−0.02, +0.08], McNemar p = 0.45, at about 8 times the generation cost and 1.6 times the median latency.
+**Answers on the test split** (D-030), from retrieval with abbreviations spelled out in the query and 4,000 words of context, paired with each other setting on the same questions ([`test_settings.json`](../evals/results/compare/test_settings.json)):
+- **Retrieval against closed-book:** +0.38 [+0.28, +0.48]. Closed-book is wrong on 32% of the questions it answers, retrieval on 5%.
+- **Retrieval against the oracle:** the same score, with 3 questions each way.
+- **4,000 words against 2,000:** +0.07 [+0.02, +0.12], 7 questions to none.
+- **The whole filing against retrieval:** the whole filing scores 0.03 more [−0.02, +0.08], 5 questions won to 2 lost, McNemar p = 0.45, at about 8 times the generation cost and 1.6 times the median latency.
 
 The 9 test misses are 4 questions whose gold the gold check flags, 2 that name no company or no year, 1 retrieval miss and 2 of Ulta's fiscal-year naming; none is an arithmetic error ([`ERROR_ANALYSIS.md`](ERROR_ANALYSIS.md)).
