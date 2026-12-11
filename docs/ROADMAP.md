@@ -21,6 +21,8 @@ The steps that take the system from v2 (cited answers over one filing) to the pr
 - Write up the test results: README, DATA_AND_EVAL, ERROR_ANALYSIS, D-016, D-030.
 - Tag `v2.0`. This is the frozen `search_filing` result that later steps must not lose.
 
+**Arm reports rebuilt (2026-12-11, D-026):** the abbreviation and fiscal-year reports were written before dev 00839 was judged, so they paired 50 questions. Rebuilt offline, they pair all 51, with the same wins, losses and decisions.
+
 ## Step 2: the analyst set
 **Done (2026-12-02):** 296 questions, 100 dev and 196 test, frozen in `analyst_split.json`. Change detection was cut, with the reasons in D-032. The plan as first written follows.
 
@@ -97,7 +99,7 @@ Tools are plain functions with typed inputs and outputs, tested without a model.
 **Stress set, done:** 60 questions. Before any technique the agent scores 0.77 at 6 steps and 0.85 at 12, the pipeline 0.07; `xbrl_facts` is kept by the rule (D-036).
 
 **Candidates, tried one at a time against the single agent, kept only if the rule in D-036 is met:**
-1. **Verifier: kept** (D-036). Confirmed figures 84.5% → 93.5% on stress, no change in judged accuracy, about 20% more cost. Every figure in an answer is checked against the fact or page it cites. A figure that fails is corrected or removed. Measured on accuracy, the share of figures confirmed, and cost. A later negative control (D-046) found the check confirms by chance under 1% of precise figures (0.96% on dev and stress) but 40% of round ones; neither stress run states a round figure, so this result stands.
+1. **Verifier: kept** (D-036). Confirmed figures 84.5% → 93.5% on stress, no change in judged accuracy, about 20% more cost. Every amount in an answer is checked against the fact or page it cites. One that fails is sent back to the model once, to correct, cite or drop; any left unconfirmed are listed with the answer (D-048). Measured on accuracy, the share of figures confirmed, and cost. A later negative control (D-046) found the check confirms by chance under 1% of precise figures (0.96% on dev and stress) but 40% of round ones; neither stress run states a round figure, so this result stands.
 2. **Orchestrator with parallel workers: kept** (D-036). Stress 46 → 55 of 60 (51 for a 12-step single agent), at about five times the cost and three times the latency of the 6-step agent. For peer comparison and screening: one worker per company, the orchestrator combines them. Measured on accuracy, latency and cost.
 3. **Plan-then-execute: not kept** (D-036). 55 of 60 on stress against 56 without it, at about 9% more cost. Code and findings in [`experiments/`](../experiments/README.md).
 4. **Critic pass: kept** (D-036). Stress 56 → 59 of 60, nothing lost elsewhere, about a quarter more input tokens. Since 2026-12-06 its revisions cite their sources and go through the verifier, with the same result.
@@ -138,6 +140,10 @@ Techniques that don't meet their rule are removed, and the write-up says what th
 **README demo and page fix done (2026-12-09, D-039):** the README opens with what was built, what was found and what is next, then a GIF of a replayed Compare answer. Recording it showed the pages drew most answers wrongly, since Streamlit read each `$` as the start of a formula; the pages now show amounts as text and keep real formulas. The API's answers, replay and the eval rows are unchanged.
 
 **Exact numeric scorer fixed (2026-12-09, D-047):** an independent review found that the scorer read "$17,152,000,000" as millions and "decreased by 72%" as +72. Fixed, and every committed run rescored offline: 92 labels in 23 analyst runs, all from incorrect to correct, where the judge had already said correct. The final agent's exact score goes from 0.90 to 0.95, and agreement with the judge from 0.934 to 0.985. No keep decision moves.
+
+**Verifier and critic claims measured and corrected (2026-12-10, D-048):** the docs said a figure that fails the check is corrected or removed; it is sent back once, and whatever comes back ships, with the unconfirmed figures listed. On test, 40 of the final agent's 196 answers keep at least one unconfirmed amount, one flagged critic revision shipped, percentages are not checked at all, and a cited fact confirms an amount from any period its filing reports. The frozen agent is unchanged; a fallback for flagged critic revisions, a percentage check and a period check are next, under a rule written first.
+
+**Exact intervals (2026-12-11, D-049):** the analyst test's accuracies are given with Clopper-Pearson intervals, since the percentile bootstrap is too narrow near 100%: the final agent's is 0.972 to 1.000, not 0.985 to 1.000. The README now leads with the paired gain over the pipeline and the outside reference.
 
 The plan as first written follows.
 

@@ -599,16 +599,18 @@ An arm that passes joins the final configuration, and the test split then confir
 
 | Arm | Dev correct (paired) | Touched: wins / losses | Untouched flips | EDGAR | Rule | Decision |
 |---|---|---|---|---|---|---|
-| Abbreviation expansion | 0.92 → 0.94, diff +0.02 [−0.04, +0.08] | 8 touched: 1 / 0 (00302, the PPNE miss, declined → correct) | 42 untouched: 00080 won, 00585 lost | not touched | pass | **kept** |
-| Fiscal-year note | 0.92 → 0.94, diff +0.02 [0.00, +0.06] | 50 touched: 1 / 0 (00080) | none (touches every prompt) | numeric 32/32, narrative 16/16, no losses | pass | **rejected** (override) |
+| Abbreviation expansion | 0.92 → 0.94, diff +0.02 [−0.04, +0.08] | 8 touched: 1 / 0 (00302, the PPNE miss, declined → correct) | 43 untouched: 00080 won, 00585 lost | not touched | pass | **kept** |
+| Fiscal-year note | 0.92 → 0.94, diff +0.02 [0.00, +0.06] | 51 touched: 1 / 0 (00080) | none (touches every prompt) | numeric 32/32, narrative 16/16, no losses | pass | **rejected** (override) |
 
 - **Abbreviation expansion** fixed the question it was built for, and lost nothing it touched. Retrieval on dev moved the same way: hit@5 0.82 → 0.84, evidence hit@5 0.88 → 0.90, evidence hit@2000w 0.88 → 0.90 ([`fb_dev_abbrev_retrieval`](../evals/results/retrieval/fb_dev_abbrev_retrieval/)). It joins the frozen test configuration.
-- **The untouched flips are the noise measure** (D-003). Two of 42 questions this arm never changed flipped, one each way, at temperature 0 with thinking on.
+- **The untouched flips are the noise measure** (D-003). Two of 43 questions this arm never changed flipped, one each way, at temperature 0 with thinking on.
 - **The fiscal-year note passed the rule and was rejected anyway.** The override is recorded here because it goes against a rule written in advance:
   - **Its one win is noise.** 00080 is the same question that flipped in the abbreviation run, where nothing touched it.
   - **It didn't fix its target.** Ulta 00606, the miss it was built for, was still declined.
   - **It caused cut-off replies.** Its first run had 2 of 51 answers stop at the output-token limit (00606, 01079). That run is kept as [`answers_run1_truncated.jsonl`](../evals/results/answers/fb_dev_arms/rag_w4000_fy_note/answers_run1_truncated.jsonl). The committed run is a clean re-run, since cut-off replies are never cached (D-030).
   - **What this shows about the rule.** An arm that changes every prompt "touches" every question. With one or two noise flips per run, it can pass on a single lucky flip. For an arm like that, the rule should require more wins than the untouched-flip rate predicts. That change applies from D-031 on, not retroactively.
+
+**Update (2026-12-11): both reports rebuilt.** They were written while dev 00839 was still unjudged in the baseline run (D-018), so they paired 50 questions. It was judged later the same day (D-030, step 6), and the reports were not rebuilt. They are now, offline, with the commands below. 00839 is correct in all three runs, so it adds one question to the abbreviation arm's untouched set and one to the fiscal-year note's touched set. Wins, losses and both decisions are unchanged ([`abbrev.json`](../evals/results/compare/abbrev.json), [`fy_note.json`](../evals/results/compare/fy_note.json)).
 
 How the runs were made:
 
@@ -1355,6 +1357,7 @@ Each verifier run replays its base run's cached turns, so the two differ only by
 | **Final agent** | **0.995 (0.985 to 1.000)** | 0.000 | 0.95 | 90.2% | $16 | 46 / 173 s |
 
 - **The exact numeric score is as rescored by D-047** (as run: 0.89, 0.91, 0.90 and 0.90). The scorer had read full dollar amounts as millions.
+- **The intervals are percentile bootstrap,** as every summary reports them. Near 1.0 that is too narrow; D-049 gives exact ones (final agent 0.972 to 1.000, single agent 0.956 to 0.997).
 - **Primary comparison, final against the v2 pipeline:** +5.6 points (paired interval +2.6 to +8.7), 11 wins and no losses, exact McNemar p = 0.001, on 195 questions (the known gold error left out). All 11 wins are peer and screen questions over several companies. The pipeline declined 11 of its 13 misses, which is how it fails on these.
 - **Secondary, final against the single agent:** 2 wins and no losses (p = 0.5). The interval includes no difference. Both wins are peer questions where the single agent reached its step limit and returned an empty answer or the placeholder "dummy". The orchestrator split them by company.
 - **The 26 questions the orchestrator split** carry the whole difference: the pipeline gets 14 of the 25 compared, the single agent 23, the final agent 25. On the other 170, the final agent and the single agent give the same verdicts. Those answers replay the single agent's, plus the critic.
@@ -1885,4 +1888,57 @@ The EDGAR numeric answers (D-022) state millions with a scale word and never hit
 
 **Found while rebuilding.**
 - [`compare/agent_tools_run1.json`](../evals/results/compare/agent_tools_run1.json) named its runs `analyst_dev_agent/...`. Those runs moved to `analyst_dev_agent_run1/` when the re-run took their place (D-035), so the report pointed at the wrong files. The names are corrected; rebuilt from the `run1` runs, its judge counts are identical to what was committed.
-- **Open:** [`compare/abbrev.json`](../evals/results/compare/abbrev.json) and [`compare/fy_note.json`](../evals/results/compare/fy_note.json) pair 50 FinanceBench dev questions where their runs now give 51. They predate a later fill of those runs, and the scorer change does not touch them, so they are left as committed until that is looked at.
+- **Rebuilt since (2026-12-11):** [`compare/abbrev.json`](../evals/results/compare/abbrev.json) and [`compare/fy_note.json`](../evals/results/compare/fy_note.json) paired 50 FinanceBench dev questions where their runs give 51. They predated a later fill of those runs. Rebuilt with the commands in D-026, they pair all 51, with the same decisions.
+
+## D-048 What the verifier and the critic guarantee, measured on the test run
+
+**Context.** The independent review of 2026-12-09 found that the docs promised more than the code does. PRODUCT said "a figure that fails is corrected or removed", and the README said "a program checks each figure before the answer is returned" and that "a revision is verified too". What the code does:
+- **The verifier** ([`agent/loop.py`](../src/filing_analyst/agent/loop.py)) sends the unconfirmed amounts back to the model once. The reply replaces the answer only if it is an answer with a number in it. Either way, the result is returned without a second check.
+- **The critic** ([`agent/critic.py`](../src/filing_analyst/agent/critic.py)) has its revision checked the same way. If the second reply doesn't revise, the first revision ships even though the check flagged it.
+- **The check reads amounts only:** "$", a scale word, or a number with thousands separators. Percentages are never checked, nor are small bare numbers.
+- **The check compares values, not periods.** A cited fact is looked up by its filing and concept, and every value that filing reports under the concept counts ([`faithfulness.fact_values`](../src/filing_analyst/evals/faithfulness.py)), so a 10-K's prior-year comparative confirms an amount cited as the current year. A cited page confirms any number printed on it, at any of four scales. A figure from the wrong fiscal period, the failure the FinanceBench error analysis found (Ulta), is caught only by the judge, on questions with gold.
+- **Nothing is hidden.** The API lists every figure still unconfirmed in `verifier.unconfirmed` (D-039).
+
+**Measured** (`python -m filing_analyst.evals.check_outcomes`, no model call, [`check_outcomes_test.json`](../evals/results/faithfulness/check_outcomes_test.json)). The traces of the two test runs are read, and the calculator calls in them are re-run from their arguments:
+
+| Test run, 196 answers | Final agent | Single agent with verifier |
+|---|---|---|
+| Flagged by the verifier | 77 | 80 |
+| Second reply did not replace the answer | 7 (all peer or screen) | 3 (all screen) |
+| Critic revisions; flagged; revised again | 3; 2; 1 | none |
+| Flagged critic revision shipped | 1 (`analyst_screen_006`) | none |
+| Answers shipped with an unconfirmed amount | 40 | 41 |
+| Unconfirmed amounts; equal to a calculator result | 160; 54 | 136; 18 |
+| Percentages stated; equal to a calculator result | 718; 501 | 645; 207 |
+
+- **An unconfirmed amount is not necessarily wrong.** The other 106 of the final agent's include arithmetic the answer writes out: `analyst_ratio_020` subtracts capital expenditure from operating cash flow in its text. They are not sorted further, since that would take reading each one.
+- **`analyst_screen_006` shows both gaps.** The verifier flagged 33 amounts, and the reply was not a usable answer, so the first answer stood. The critic then added a missing company; the check flagged 28 amounts of that revision, and the second reply did not revise, so the revision shipped. It was judged correct.
+- **Percentages are most of what ratio and trend answers conclude**, and nothing reads them. 501 of the final agent's 718 equal a calculator result at the precision written, which makes them computed, though not checked against their inputs' sources. Of the single agent's 645, 207 do: it writes more of its percentages without the calculator.
+
+**Decision: the frozen agent is not changed; the docs now say what it does.** The test was run once on this configuration (D-037), and replay reproduces those answers. Changing what ships would change scored answers, and measuring the change on test would reuse the test set. README, PRODUCT, ROADMAP and WALKTHROUGH now say "sent back once; any left unconfirmed are listed", and that percentages are not checked.
+
+**Next, for the next frozen version, kept or dropped by a rule written before it runs on dev and stress:**
+- a critic revision the check still flags falls back to the answer before it;
+- a cited fact confirms an amount only with a value for the period the answer gives it;
+- the verifier checks a stated percentage against the calculator results and cited facts it can be computed from;
+- an answer kept with unconfirmed amounts says so in its text, not only in the API field.
+
+## D-049 Exact intervals for accuracy near 100%
+
+**Context.** The review of 2026-12-09 found that the README gave the final agent's 195 of 196 as 0.995 (0.985 to 1.000). Every summary's interval is a percentile bootstrap of the per-question scores ([`stats.bootstrap_ci`](../src/filing_analyst/evals/stats.py)). No resample of 195 right answers out of 196 can score above 1.0, so the upper end sits at 1.0, and the lower end is too high: the method covers less than 95% near the ends of the range.
+
+**Decision.** The analyst test's accuracies, the only ones near 100%, are reported with the Clopper-Pearson interval (`stats.exact_ci`), which inverts the exact binomial test and covers at least 95% for every true rate. `python -m filing_analyst.evals.intervals` computes it from a run's rows, with no model call, and saves it beside the bootstrap interval the summary reports.
+- The committed summaries keep their bootstrap intervals: a test recomputes every summary from its rows, and they are the record of each run.
+- Paired differences keep the paired bootstrap and the exact McNemar test (D-010).
+- The FinanceBench and Finance Agent Benchmark tables, far from 100% or on a 0 to 100 score, keep the bootstrap.
+
+**Result** ([`intervals/analyst_test.json`](../evals/results/intervals/analyst_test.json)):
+
+| Analyst test, 196 questions | Correct | Bootstrap | Exact |
+|---|---|---|---|
+| v2 pipeline | 183 (0.934) | 0.898 to 0.969 | 0.889 to 0.964 |
+| Oracle | 192 (0.980) | 0.959 to 0.995 | 0.949 to 0.994 |
+| Single agent with verifier | 193 (0.985) | 0.969 to 1.000 | 0.956 to 0.997 |
+| Final agent | 195 (0.995) | 0.985 to 1.000 | 0.972 to 1.000 |
+
+The exact intervals start 0.9 to 1.3 points lower. No comparison changes: those are paired. The README now leads with the paired gain over the pipeline and the outside reference, and gives the overall accuracy after them, with this interval and the D-044 limit beside it.

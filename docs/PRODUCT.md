@@ -21,10 +21,10 @@ What they do today: find the filing on EDGAR, search it with Ctrl-F, copy figure
 
 These requirements separate it from a general chat assistant. Each one is checked by the evaluation, not just stated.
 
-1. **Every figure is traceable.** A number in an answer points to a filing page or an XBRL fact (concept, period, accession number). The verifier checks it.
+1. **Every figure is traceable.** A number in an answer points to a filing page or an XBRL fact (concept, period, accession number). The verifier checks that what is cited holds each amount. It does not compare the period, and percentages are not checked yet (D-048).
 2. **It declines rather than guesses.** When the filings don't support an answer, it says so and says what is missing.
 3. **Arithmetic is shown.** Ratios and growth rates are computed by a tool, and the inputs and steps are part of the answer.
-4. **Periods are explicit.** Every figure carries its fiscal period and period end date, so "FY2024" is never ambiguous (the Ulta case in ERROR_ANALYSIS).
+4. **Periods are explicit.** Every figure carries its fiscal period and period end date, so "FY2024" is never ambiguous (the Ulta case in ERROR_ANALYSIS). The judge counts a figure from the wrong period as incorrect; no program checks the period yet (D-048).
 5. **Cost and time per question are bounded.** Each question runs under a step limit and a token budget, and the cost of every answer is recorded.
 6. **Answers are reproducible.** The same question against the same filings gives the same answer, from the response cache.
 7. **New filings are available soon after they are filed.** Not built: the corpus is fixed for the evaluation. [`SCALING.md`](SCALING.md) says what incremental ingestion would take.
@@ -84,7 +84,7 @@ flowchart LR
 ### Agent
 - **One agent with tools is the default.** Workers run in parallel only for peer comparisons, where the per-company work is independent. That split is measured against the single agent on the same questions; if it doesn't help, it goes.
 - **Every run has a step limit, a token budget and a time limit.** Every tool call is traced: arguments, result size, latency and cost.
-- **The verifier runs before an answer is returned.** It checks every figure against the fact or page it cites. A figure that fails is corrected or removed, and the answer says so. A critic's revision is checked the same way (D-036).
+- **The verifier runs before an answer is returned.** It checks every amount against the fact or page it cites: the value, not its period. Amounts that fail go back to the model once, to correct, cite or drop. Whatever comes back is returned, and the response lists the figures still unconfirmed. A critic's revision is checked the same way, also once (D-036, D-048).
 
 ## Why retrieval stays
 

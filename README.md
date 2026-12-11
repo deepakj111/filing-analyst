@@ -1,6 +1,6 @@
 # filing-analyst
 
-- **Built:** a research agent for the SEC filings of 33 companies. It queries XBRL facts, searches the filings and computes with a calculator, gives a question about several companies one worker per company, and cites every figure to a filing page or an XBRL fact. A program checks each figure against what it cites before the answer is returned.
+- **Built:** a research agent for the SEC filings of 33 companies. It queries XBRL facts, searches the filings and computes with a calculator, gives a question about several companies one worker per company, and cites every figure to a filing page or an XBRL fact. Before the answer is returned, a program checks each amount against what it cites, sends the ones it can't confirm back to the model once, and lists any still unconfirmed with the answer.
 - **Found:** its gain over a retrieval pipeline comes entirely from questions spanning several companies (D-037). On a public benchmark graded by human-written rubrics, the harder test, 20 of 27 answers stop at its 6-step limit (D-038).
 - **Next:** a test set whose gold the tools can't read, such as figures in the filing text that XBRL doesn't tag (D-044), and a "declined" status set by the model instead of read from its answer (D-045).
 
@@ -8,13 +8,14 @@
 
 *A replayed test question on the Compare page: one worker per company, each figure checked against the cited pages and facts, and the calculations behind each margin ([`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)).*
 
-- **Held-out analyst questions:** 0.995 correct, against 0.934 for a retrieval pipeline and 0.980 for an oracle given the gold pages (196 questions, run once, D-037). The numeric gold is built from the same XBRL facts the agent queries, so this shows it finds and combines the right rows, not that it reads them from the text (D-044).
-- **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, with no stock-price tool (D-038).
+- **Against a retrieval pipeline, on 196 held-out analyst questions run once:** +5.6 points (paired 95% interval +2.6 to +8.7), 11 questions won and none lost, all of them peer comparisons and screens (D-037).
+- **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, graded by rubrics people wrote, with no stock-price tool (D-038).
+- **Accuracy on the analyst set is near its ceiling:** 0.995 correct (exact 95% interval 0.972 to 1.000), against 0.934 for the pipeline and 0.980 for an oracle given the gold pages (D-049). The numeric gold is built from the same XBRL facts the agent queries, so this shows it finds and combines the right rows, not that it reads them from the text (D-044).
 - **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
 
 188 of the 196 analyst test answers replay from the eval runs' response cache, so the whole stack can serve them with no cloud credentials. The other 8 return 503. What replay needs is a 181 MB download ([Run it](#run-it)).
 
-Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 46 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+Every component was kept only by a rule written before its run, and every result links to a committed run file. Why the system exists and what each part is for: [`docs/PRODUCT.md`](docs/PRODUCT.md). What it took to get here: [`docs/ROADMAP.md`](docs/ROADMAP.md) and the 49 decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What it does
 
@@ -42,14 +43,14 @@ flowchart LR
     N -->|yes| W[One worker per company,<br/>in parallel, 6 steps each]
     W --> C[Combining agent<br/>with the calculator]
     A & W --> T[xbrl_facts: SQL over XBRL facts<br/>search_filing: retrieval in one filing<br/>calculator]
-    A & C --> V[Verifier: every figure<br/>against what it cites]
+    A & C --> V[Verifier: every amount<br/>against what it cites]
     V -->|unconfirmed figures,<br/>sent back once| A & C
-    V --> K[Critic: accepts or revises;<br/>a revision is verified too]
+    V --> K[Critic: accepts or revises;<br/>a revision is checked once too]
     K --> R[Answer with citations,<br/>calculations, checks, cost]
 ```
 
 - **Tools.** `xbrl_facts` gives tagged figures exactly, from SEC's company facts in DuckDB, and handles fiscal years that aren't calendar years. `search_filing` is the v2 retrieval core: dense search over 256-word chunks of one named filing, indexed on first use. The `calculator` records every step. Whole-section reading was built and dropped by its ablation; EDGAR full-text search was built and left out, since every call needs the live network and breaks exact replay (D-035).
-- **Verifier.** Each figure in an answer must appear on a cited page or match a cited fact. Figures that don't are sent back to the model once, to correct, cite or drop (D-036). A match is chance for under 1% of precise figures, but for about a third of round ones ("$5 billion"; 32% on test, 40% on dev), which the response lists as too round to check (D-046).
+- **Verifier.** Each amount in an answer must appear on a cited page or match a cited fact. Amounts that don't are sent back to the model once, to correct, cite or drop (D-036). Whatever comes back is returned, with the figures still unconfirmed listed: on test, 40 of the final agent's 196 answers keep at least one (160 figures, 54 of them calculator results). The check compares values, not periods: a cited fact confirms an amount that any year of its filing reports under that concept, and a cited page any number printed on it. Percentages are not checked (D-048). A match is chance for under 1% of precise figures, but for about a third of round ones ("$5 billion"; 32% on test, 40% on dev), which the response lists as too round to check (D-046).
 - **Workers.** A question about several companies gets one worker per company; a combining agent compares their reports. On the stress set this took the agent from 46 to 55 of 60 (D-036).
 - **Critic.** One call reads the question, the tool results and the answer, and accepts it or revises it (stress 56 to 59 of 60).
 - **Limits.** A step limit, a token budget and a time limit per question. The model is `gemini-3.8-flash` on Vertex AI, and every call is cached by its full request.
@@ -70,14 +71,14 @@ The rules, carried through every step:
 
 ## Agent results: analyst test split (run once)
 
-196 held-out questions over 10-Ks and earnings releases of 33 companies: single figures, trends, ratios, peer comparisons, screens, earnings releases, narrative, unanswerable and false-premise questions. No question or gold answer is written by a model or by hand: gold comes from XBRL or the filing text by program, and narrative candidates must also pass a model review (D-032). The setup was frozen and committed before the run (D-037). Judged by `gemini-3.1-pro-preview`, with 95% bootstrap intervals; cost is a high estimate from list prices.
+196 held-out questions over 10-Ks and earnings releases of 33 companies: single figures, trends, ratios, peer comparisons, screens, earnings releases, narrative, unanswerable and false-premise questions. No question or gold answer is written by a model or by hand: gold comes from XBRL or the filing text by program, and narrative candidates must also pass a model review (D-032). The setup was frozen and committed before the run (D-037). Judged by `gemini-3.1-pro-preview`, with exact 95% intervals ([`intervals/analyst_test.json`](evals/results/intervals/analyst_test.json), D-049); cost is a high estimate from list prices.
 
 | Setting | Correct | Cost per 100 questions | Median latency |
 |---|---|---|---|
-| v2 pipeline (retrieval, one call) | 0.934 (0.898–0.969) | $2 | 6 s |
-| Oracle (gold evidence pages given) | 0.980 (0.959–0.995) | $2 | 6 s |
-| Single agent with verifier | 0.985 (0.969–1.000) | $8 | 35 s |
-| **Final agent:** per-company workers, verifier, critic | **0.995 (0.985–1.000)** | $16 | 46 s |
+| v2 pipeline (retrieval, one call) | 0.934 (0.889–0.964) | $2 | 6 s |
+| Oracle (gold evidence pages given) | 0.980 (0.949–0.994) | $2 | 6 s |
+| Single agent with verifier | 0.985 (0.956–0.997) | $8 | 35 s |
+| **Final agent:** per-company workers, verifier, critic | **0.995 (0.972–1.000)** | $16 | 46 s |
 
 - Against the pipeline: +5.6 points (paired 95% interval +2.6 to +8.7), 11 wins and no losses, p = 0.001. All the wins are questions spanning several companies, where the pipeline declines.
 - Against the single agent: 2 wins, no losses, not significant. The gain is confined to the 26 questions the orchestrator split by company.

@@ -12,7 +12,9 @@ A figure is *confirmed* when it equals, to the precision it is written with:
 - a number printed on a cited page, read as units, thousands, millions or billions
   (a table's unit is rarely next to the number); or
 - the value of a cited XBRL fact, looked up in the facts table by the cited filing's
-  accession and concept. The value the model writes inside a citation is never used.
+  accession and concept. Every value the filing reports for the concept counts: the
+  period the answer gives is not compared (D-048). The value the model writes inside a
+  citation is never used.
   A figure written without a scale word may be the fact in thousands, millions or
   billions, as under an "in millions" heading.
 

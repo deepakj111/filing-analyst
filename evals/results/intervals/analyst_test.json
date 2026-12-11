@@ -1,0 +1,54 @@
+{
+ "analyst_test/rag_w4000": {
+  "judged": 196,
+  "correct": 183,
+  "share": 0.9337,
+  "bootstrap_ci95": [
+   0.898,
+   0.9694
+  ],
+  "exact_ci95": [
+   0.8893,
+   0.9642
+  ]
+ },
+ "analyst_test/oracle": {
+  "judged": 196,
+  "correct": 192,
+  "share": 0.9796,
+  "bootstrap_ci95": [
+   0.9592,
+   0.9949
+  ],
+  "exact_ci95": [
+   0.9486,
+   0.9944
+  ]
+ },
+ "analyst_test/agent_verify": {
+  "judged": 196,
+  "correct": 193,
+  "share": 0.9847,
+  "bootstrap_ci95": [
+   0.9693,
+   1.0
+  ],
+  "exact_ci95": [
+   0.9559,
+   0.9968
+  ]
+ },
+ "analyst_test/final": {
+  "judged": 196,
+  "correct": 195,
+  "share": 0.9949,
+  "bootstrap_ci95": [
+   0.9847,
+   1.0
+  ],
+  "exact_ci95": [
+   0.9719,
+   0.9999
+  ]
+ }
+}
