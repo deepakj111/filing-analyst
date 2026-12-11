@@ -1,4 +1,5 @@
-"""LLM judge for FinanceBench answers: correct, incorrect or declined.
+"""LLM judge: correct, incorrect or declined, for every answer set (FinanceBench, EDGAR,
+the analyst set).
 
 The labels follow the FinanceBench paper's grading. The judge sees the
 question, the gold answer, the gold justification and the candidate answer,

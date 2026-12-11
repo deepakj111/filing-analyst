@@ -20,6 +20,9 @@ from filing_analyst.display import answer_markdown
 
 API_URL = os.environ.get("FILING_ANALYST_API_URL", "http://localhost:8000")
 TIMEOUT = 600.0  # seconds; a live comparison of many companies can take minutes
+# The most companies /compare and /screen accept: the most the orchestrator splits
+# (agent.orchestrator.MAX_COMPANIES; a test keeps the two equal).
+MAX_COMPANIES = 12
 
 
 @st.cache_data(ttl=60, show_spinner=False)
@@ -34,7 +37,11 @@ def get(path: str) -> Any:
 
 def post(path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     r = httpx.post(f"{API_URL}{path}", json=body, timeout=TIMEOUT)
-    return r.status_code, r.json()
+    try:
+        return r.status_code, r.json()
+    except ValueError:  # not JSON, such as a server's plain-text "Internal Server Error"
+        status = r.status_code if r.is_error else 502
+        return status, {"detail": f"HTTP {r.status_code}: {r.text[:200] or 'no response body'}"}
 
 
 def show_answer(body: dict[str, Any]) -> None:
@@ -196,7 +203,7 @@ def compare_page(
         list(options),
         key="compare_tickers",
         format_func=lambda t: options.get(t, t),
-        max_selections=12,
+        max_selections=MAX_COMPANIES,
     )
     ratio = st.selectbox(
         "Ratio", list(labels), key="compare_ratio", format_func=lambda k: labels.get(k, k)
@@ -225,7 +232,7 @@ def screen_page(
         list(options),
         key="screen_tickers",
         format_func=lambda t: options.get(t, t),
-        max_selections=20,
+        max_selections=MAX_COMPANIES,
     )
     ratio = st.selectbox(
         "Ratio", list(labels), key="screen_ratio", format_func=lambda k: labels.get(k, k)

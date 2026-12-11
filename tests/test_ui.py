@@ -11,6 +11,8 @@ import httpx
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+from filing_analyst.agent.orchestrator import MAX_COMPANIES
+
 PAGE = "../src/filing_analyst/ui.py"
 # AppTest allows 3 s per run by default; a cold first run with streamlit imports can take longer.
 QUESTION = "What was Walmart's capital expenditures for fiscal 2026?"
@@ -115,6 +117,27 @@ def test_no_answer_and_api_errors_are_shown(monkeypatch: pytest.MonkeyPatch) -> 
     stub(monkeypatch, 503, {"detail": "replay mode: not cached"})
     at.button[0].click().run()
     assert [e.value for e in at.error] == ["replay mode: not cached"]
+
+
+def test_both_company_pickers_stop_at_the_api_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    stub(monkeypatch)
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
+    for key in ("compare_tickers", "screen_tickers"):
+        assert at.multiselect(key=key).proto.max_selections == MAX_COMPANIES
+
+
+def test_a_plain_text_error_is_shown_not_raised(monkeypatch: pytest.MonkeyPatch) -> None:
+    stub(monkeypatch)
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
+
+    def post(url: str, json: dict[str, Any], **kw: Any) -> httpx.Response:
+        return httpx.Response(500, text="Internal Server Error", request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    at.text_area(key="ask_question").input("What was Walmart's capex?").run()
+    at.button[0].click().run()
+    assert not at.exception
+    assert [e.value for e in at.error] == ["HTTP 500: Internal Server Error"]
 
 
 def test_an_unreachable_api_disables_the_pages(monkeypatch: pytest.MonkeyPatch) -> None:
