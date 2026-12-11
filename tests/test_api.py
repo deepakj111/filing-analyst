@@ -171,6 +171,10 @@ def test_screen_asks_the_analyst_sets_screen_question_word_for_word() -> None:
         ("/compare", {"tickers": ["WMT", "TGT"], "ratio": "p_e", "fiscal_year": 2024}),
         ("/screen", {"tickers": ["WMT", "TGT"], "ratio": "net_margin", "from_year": 2025,
                      "to_year": 2024}),
+        # 13 companies: more than the orchestrator splits.
+        ("/screen", {"tickers": ["WMT", "TGT", "COST", "MSFT", "ORCL", "CRM", "NVDA", "AMD",
+                                 "INTC", "AAPL", "CSCO", "DELL", "GOOGL"],
+                     "ratio": "net_margin", "from_year": 2024, "to_year": 2025}),
     ],
 )  # fmt: skip
 def test_structured_requests_are_validated(path: str, body: dict[str, Any]) -> None:

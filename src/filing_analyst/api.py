@@ -92,7 +92,9 @@ class CompareRequest(BaseModel):
 
 
 class ScreenRequest(BaseModel):
-    tickers: list[Ticker] = Field(min_length=2, max_length=20)
+    # The orchestrator splits at most MAX_COMPANIES; past that, one 6-step agent would
+    # get the whole list, a setup the evaluation never ran.
+    tickers: list[Ticker] = Field(min_length=2, max_length=MAX_COMPANIES)
     ratio: Ratio  # type: ignore[valid-type]
     from_year: int = Field(ge=2000, le=2100)
     to_year: int = Field(ge=2000, le=2100)

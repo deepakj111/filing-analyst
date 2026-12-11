@@ -339,9 +339,9 @@ The judge is validated by cross-model agreement (κ = 0.94, D-019) and by exact 
 - **Control:** the EDGAR set (D-021) uses fiscal 2023–26 filings, filed January 2024 to March 2026. These are likely newer than the generator's training data, but its cutoff isn't published, so results will be split by filing date rather than assumed. If closed-book falls on the newest filings while retrieval holds, retrieval's value is not an artifact of contamination.
 - **A related limitation:** closed-book answers reflect the model's present knowledge, while gold answers reflect the filing's date. For "does 3M maintain a stable dividend?", the model cited a 2024 cut against a gold answer written from the 2023 filing.
 
-**Provenance.** The GCP project was suspended before this run finished, but every answer was already cached. The results were rebuilt with `--offline`, which serves only cached responses. One of 204 answers had no cached verdict and is reported as unjudged.
+**Provenance.** Access to Vertex AI was cut off before this run finished, but every answer was already cached. The results were rebuilt with `--offline`, which serves only cached responses. One of 204 answers had no cached verdict and is reported as unjudged.
 
-**Cost check.** Billing shows about ₹1,090 (~$13) spent on everything so far, including embedding all 358 filings. The runner's deliberately high estimate was about $17.
+**Cost check.** Billing shows about $13 spent on everything so far, including embedding all 358 filings. The runner's deliberately high estimate was about $17.
 
 ---
 
@@ -523,7 +523,7 @@ This supersedes the "a person checks it" part of D-006 for narrative items, and 
 - All 18 candidates pass.
 
 **Model review** (`python -m filing_analyst.evals.review_candidates`) → [`narrative_review.json`](../evals/results/edgar/narrative_review.json). *Ran 2026-12-01: 16 of 18 pass (003 and 006 fail; see DATA_AND_EVAL.md).*
-- **Reviewer:** `review_model`, deliberately neither the generator nor the judge. It was `gemini-4-neon`, but on 2026-12-01 that model returned 403, "Access requires an eligible paid billing account", on this credits account, as did `gemini-4-carbon`. One-word probe calls found `gemini-4-hydrogen`, `gemini-3.1-pro-preview` and `gemini-2.5-pro` accessible. The reviewer is now `gemini-4-hydrogen`, the newest family that is still neither generator nor judge. No candidate had been reviewed before the switch.
+- **Reviewer:** `review_model`, deliberately neither the generator nor the judge. It was `gemini-4-neon`, but on 2026-12-01 that model returned 403 for this cloud project, as did `gemini-4-carbon`. One-word probe calls found `gemini-4-hydrogen`, `gemini-3.1-pro-preview` and `gemini-2.5-pro` accessible. The reviewer is now `gemini-4-hydrogen`, the newest family that is still neither generator nor judge. No candidate had been reviewed before the switch.
 - **Input:** only the filing text and the candidate.
 - **Output:** strict yes/no fields. Is every fact supported? Is the answer complete? Is the question unambiguous? Does the text answer it?
 - **Full filing for unanswerable questions,** since absence can't be judged from a few pages.
@@ -631,6 +631,8 @@ The EDGAR numeric arm run first lost 6 questions to a dropped network connection
 
 ## D-027 The API and UI run the evaluated pipeline, and prove it by replay
 
+*Superseded by D-039 (2026-12-07): the API and pages run the frozen final agent instead. The `Pipeline` class described here was removed on 2026-12-11; the eval runner's retrieval setting still uses `Retriever` from `pipeline.py`.*
+
 **What.**
 - **[`pipeline.py`](../src/filing_analyst/pipeline.py)** holds the final configuration in one place:
   - routing by company and fiscal year (D-013)
@@ -648,7 +650,7 @@ The EDGAR numeric arm run first lost 6 questions to a dropped network connection
 - **Stateless.** No sessions and nothing stored about callers, and the index is read-only. v1's session store had an IDOR (V1_POSTMORTEM). Any number of instances can serve behind a load balancer.
 - **No vector database.** The index is an in-memory numpy matrix: 135,542 chunks × 768 floats, about 416 MB. Exact search takes about 30 ms per query here (D-008).
 - **The API never builds an index.** Building one embeds the whole corpus, so a missing index fails at startup rather than starting a paid job.
-- **Replay mode** (`FILING_ANALYST_API_OFFLINE`) answers only from the response cache, and an uncached question gets a 503. The demo runs with no cloud credentials, which keeps it working after the cloud credits expire.
+- **Replay mode** (`FILING_ANALYST_API_OFFLINE`) answers only from the response cache, and an uncached question gets a 503. The demo runs with no cloud credentials, which keeps it working without a cloud account.
 - **Localhost only.** There is no authentication, so compose binds both ports to 127.0.0.1. Question text is not logged, only lengths and timings.
 
 **Update (2026-12-01).** Abbreviation expansion joined the final setup (D-026), so it is now `Pipeline`'s default, and the API runs it. The replay check and the compose stack's default namespace point at that run, `fb_dev_arms/rag_w4000_abbrev`. `python -m filing_analyst.evals.api_replay fb_dev_arms rag_w4000_abbrev` gives 51 of 51 identical ([`replay_fb_dev_arms_rag_w4000_abbrev.json`](../evals/results/api/replay_fb_dev_arms_rag_w4000_abbrev.json)). The HTTP replay against the container below was made before this change, on `fb_dev_answers/rag_w4000`, and has not been repeated.
@@ -674,9 +676,9 @@ Live latency is dominated by generation and is not measured yet: it needs the AP
 
 ---
 
-## D-028 Resuming Vertex AI calls after the reinstatement: throttled, in a fixed order
+## D-028 Resuming Vertex AI calls after an access cut-off: throttled, in a fixed order
 
-**Context.** Google suspended the project on 2026-11-29 with no specifics and reinstated it on 2026-11-30, after an appeal. The likely trigger was a new account's burst of about 210k embedding requests, sent 4 at a time. That is unconfirmed.
+**Context.** On 2026-11-29 the cloud project lost access to Vertex AI for a day. The likely trigger was a new project's burst of about 210k embedding requests, sent 4 at a time; that is unconfirmed.
 
 **Decision.**
 - **One setting caps concurrency.** `max_concurrency` (`FILING_ANALYST_MAX_CONCURRENCY`, default 2) bounds embedding batches in flight and the questions the answer runner handles at once. Both were hard-coded at 4.
@@ -693,7 +695,7 @@ Live latency is dominated by generation and is not measured yet: it needs the AP
 | 6 | `fb_dev_long_context` (1 run) and `fb_dev_thinking` (2 runs), 51 questions each | about 300 with judging | about $10 |
 | 7 | Re-judge the unjudged dev answer, and every answer to a disputed gold question with corrected gold (`evals/adjusted.py`, written 2026-12-01) | about 15 | < $0.1 |
 
-The total is about $24 at these estimates, out of roughly $210 in credits that expire 2026-12-23.
+The total is about $24 at these estimates, out of a budget of roughly $210.
 
 *Revised by D-030 (2026-12-01): row 6 now runs before row 5, so every dev decision is made before the test split is seen, and row 5 adds a long-context run on test (about $15–20 more).*
 
@@ -1515,6 +1517,8 @@ Both stay in PRODUCT.md, marked as not built.
 - The Docker image now carries `evals/datasets`. It was not built here (no Docker on this machine), so `docker compose up` is untested after this change.
 
 **Found while recording the README demo (2026-12-08).** The pages showed most answers wrongly. The agent writes dollar amounts and LaTeX in the same answer, and Streamlit reads `$...$` as a formula: the `$` of "$281,724 million" opened a formula that ran to the next amount, a formula with "MD&A" in it failed to render, and an inline formula holding an escaped `\$` ended there. The pages now show the answer through `display.answer_markdown`: a span between dollar signs stays a formula only when it holds a LaTeX command, every other `$` is shown as a dollar sign, and inside a formula a dollar sign is written as `\text{\textdollar}` and a bare `&` is escaped, except in a formula that opens an environment such as `\begin{aligned}`, where `&` aligns the lines (caught by the pre-push review). Only the page changes; the API returns the text as the agent wrote it, so no replay or eval row changes. Unit tests in `test_display.py` cover each case. No saved check renders every answer in a browser.
+
+**Found in review (2026-12-11).** `/screen` accepted up to 20 companies, but the orchestrator splits at most 12; a longer list went to one 6-step agent, a setup the evaluation never ran. It now accepts at most 12, as `/compare` does, and both pages' company pickers stop at 12; every evaluated screen names 12 or fewer. The pages also failed on an error that was not JSON, such as a plain-text 500; they now show it as an error.
 
 ---
 

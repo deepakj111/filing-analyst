@@ -30,8 +30,8 @@ class Settings(BaseSettings):
     judge_model: str = "gemini-3.1-pro-preview"
     # Reviews model-drafted question candidates (D-024). Deliberately neither the
     # generator nor the judge, so no model grades questions it wrote or answers.
-    # gemini-4-neon was the first choice, but it returns 403 "requires an eligible paid
-    # billing account" on this credits account (D-024 update, 2026-12-01).
+    # gemini-4-neon was the first choice, but this cloud project could not call it (403;
+    # D-024 update, 2026-12-01).
     review_model: str = "gemini-4-hydrogen"
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
@@ -40,8 +40,8 @@ class Settings(BaseSettings):
     cache_path: Path = Path("data/cache/llm_responses.sqlite")
 
     # Parallel requests to Vertex AI: embedding batches in flight, and questions
-    # answered at once by the eval runner. Kept low after the project's suspension
-    # (likely triggered by a burst of parallel embedding calls); raise with care.
+    # answered at once by the eval runner. Kept low so a new cloud project stays inside
+    # Vertex AI's limits (D-028); raise with care.
     max_concurrency: int = 2
     # Generation and chat calls waiting on Vertex AI at once, for the whole process: the
     # orchestrator's workers run inside one question, beyond `max_concurrency` (D-036).
