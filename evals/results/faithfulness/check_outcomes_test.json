@@ -1,0 +1,394 @@
+{
+ "analyst_test/final": {
+  "answers": 196,
+  "verifier": {
+   "flagged": 77,
+   "replaced": 70,
+   "kept_first": [
+    "analyst_peer_011",
+    "analyst_peer_013",
+    "analyst_peer_021",
+    "analyst_peer_026",
+    "analyst_screen_006",
+    "analyst_screen_009",
+    "analyst_screen_010"
+   ]
+  },
+  "critic": {
+   "revised": 3,
+   "revision_flagged": 2,
+   "revised_again": 1,
+   "shipped_flagged": [
+    "analyst_screen_006"
+   ]
+  },
+  "shipped": {
+   "answers_with_unconfirmed": 40,
+   "unconfirmed_figures": 160,
+   "computed": 54,
+   "not_computed": 106,
+   "not_computed_by_answer": {
+    "analyst_single_005": [
+     "$6,435 million",
+     "6,435",
+     "$6,435,000,000",
+     "$7,500",
+     "$220 million"
+    ],
+    "analyst_single_014": [
+     "$3,365 million"
+    ],
+    "analyst_single_049": [
+     "$17,661 million",
+     "$17,749 million",
+     "$88 million",
+     "$17,661,000,000",
+     "$9.72"
+    ],
+    "analyst_ratio_011": [
+     "$14,402 million",
+     "$14,402,000,000"
+    ],
+    "analyst_ratio_015": [
+     "$1,012 million",
+     "$1,012,000,000"
+    ],
+    "analyst_ratio_020": [
+     "$98,767 million"
+    ],
+    "analyst_ratio_023": [
+     "$7,473 million",
+     "$7,473,000,000",
+     "$7,863 million"
+    ],
+    "analyst_ratio_053": [
+     "$6,372 million",
+     "$5,771 million",
+     "$6,790 million"
+    ],
+    "analyst_peer_010": [
+     "$98,767,000,000",
+     "$1,869,000,000",
+     "$1,869 million"
+    ],
+    "analyst_peer_011": [
+     "$4,440 million",
+     "$12,437,000,000",
+     "$12,437 million",
+     "$13,659 million"
+    ],
+    "analyst_peer_013": [
+     "$9,461,053,000",
+     "$9,461.05 million",
+     "$9.461 billion"
+    ],
+    "analyst_peer_021": [
+     "$634 million",
+     "$9,413 million"
+    ],
+    "analyst_peer_024": [
+     "$8,918 million",
+     "$7,453 million"
+    ],
+    "analyst_screen_006": [
+     "$35,976.0 million",
+     "$1,988M",
+     "$64,809M",
+     "$2,821M",
+     "$67,589M",
+     "$3,372M",
+     "$64,168M",
+     "$4,112M",
+     "$65,011M",
+     "$2,775M",
+     "$25,920M",
+     "$3,365M",
+     "$26,885M",
+     "$439.54M",
+     "$39,000.97M",
+     "$688.22M",
+     "$45,183.04M",
+     "$670M",
+     "$53,803M",
+     "$905M",
+     "$56,654M",
+     "$636M",
+     "$25,785M",
+     "$34,639M",
+     "$3,322M",
+     "$84,039M",
+     "$3,773M",
+     "$84,284M"
+    ],
+    "analyst_screen_009": [
+     "$6,185 million",
+     "$6,372 million",
+     "$4,323M",
+     "$11,068M",
+     "$4,710M",
+     "$11,339M",
+     "$849M",
+     "$19,886M",
+     "$670M",
+     "$10,880M",
+     "$15,829M",
+     "$35,609M",
+     "$16,448M",
+     "$31,492M",
+     "$28,107M",
+     "$87,582M",
+     "$44,477M",
+     "$118,548M",
+     "$25,750M",
+     "$11,471M",
+     "$23,944M",
+     "$8,288M",
+     "$32,251M",
+     "$101,746M",
+     "$52,535M",
+     "$125,299M",
+     "$1,852M",
+     "$11,599M",
+     "$2,064M",
+     "$6,805M"
+    ],
+    "analyst_unanswerable_005": [
+     "$25,287 million"
+    ],
+    "analyst_unanswerable_006": [
+     "$16,674 million",
+     "$20,960 million"
+    ],
+    "analyst_unanswerable_008": [
+     "$3,797 million"
+    ],
+    "analyst_unanswerable_009": [
+     "$14,787 million",
+     "$14,787"
+    ],
+    "analyst_false_premise_002": [
+     "$495 million"
+    ],
+    "analyst_false_premise_012": [
+     "251 million",
+     "$5,119 million"
+    ],
+    "analyst_false_premise_017": [
+     "$1,679 million"
+    ],
+    "analyst_narrative_020": [
+     "189 million"
+    ],
+    "analyst_narrative_028": [
+     "$2,425 million"
+    ]
+   }
+  },
+  "percentages": {
+   "stated": 718,
+   "equal_a_calculation": 501
+  }
+ },
+ "analyst_test/agent_verify": {
+  "answers": 196,
+  "verifier": {
+   "flagged": 80,
+   "replaced": 77,
+   "kept_first": [
+    "analyst_screen_003",
+    "analyst_screen_009",
+    "analyst_screen_010"
+   ]
+  },
+  "critic": {
+   "revised": 0,
+   "revision_flagged": 0,
+   "revised_again": 0,
+   "shipped_flagged": []
+  },
+  "shipped": {
+   "answers_with_unconfirmed": 41,
+   "unconfirmed_figures": 136,
+   "computed": 18,
+   "not_computed": 118,
+   "not_computed_by_answer": {
+    "analyst_single_005": [
+     "$6,435 million",
+     "6,435",
+     "$6,435,000,000",
+     "$7,500",
+     "$220 million"
+    ],
+    "analyst_single_014": [
+     "$3,365 million"
+    ],
+    "analyst_single_049": [
+     "$17,661 million",
+     "$17,749 million",
+     "$88 million",
+     "$17,661,000,000",
+     "$9.72"
+    ],
+    "analyst_ratio_011": [
+     "$14,402 million",
+     "$14,402,000,000"
+    ],
+    "analyst_ratio_015": [
+     "$1,012 million",
+     "$1,012,000,000"
+    ],
+    "analyst_ratio_020": [
+     "$98,767 million"
+    ],
+    "analyst_ratio_023": [
+     "$7,473 million",
+     "$7,473,000,000",
+     "$7,863 million"
+    ],
+    "analyst_ratio_053": [
+     "$6,372 million",
+     "$5,771 million",
+     "$6,790 million"
+    ],
+    "analyst_peer_010": [
+     "$98,767,000,000",
+     "$13,288,000,000",
+     "$1,869,000,000"
+    ],
+    "analyst_peer_011": [
+     "$3,863 million",
+     "$12,437 million",
+     "$106,132 million"
+    ],
+    "analyst_peer_013": [
+     "73,266 million",
+     "$73,266,000,000",
+     "46,109 million",
+     "$46,109,000,000",
+     "9,461,053 thousand",
+     "$9,461,053,000"
+    ],
+    "analyst_peer_015": [
+     "$39,225 million"
+    ],
+    "analyst_peer_021": [
+     "$16,372,000,000",
+     "$9,525,000,000",
+     "$8,638,000,000"
+    ],
+    "analyst_peer_024": [
+     "1,877 million",
+     "$8,918 million",
+     "$6,099 million"
+    ],
+    "analyst_peer_026": [
+     "$7,186,000,000",
+     "$3,268,000,000",
+     "$2,442,000,000"
+    ],
+    "analyst_screen_003": [
+     "$22,680,000,000",
+     "22,680",
+     "$25,785,000,000",
+     "25,785",
+     "$307,394,000,000",
+     "307,394",
+     "$350,018,000,000",
+     "350,018",
+     "$54,228,000,000",
+     "54,228",
+     "$53,101,000,000",
+     "53,101",
+     "$85,159,000,000",
+     "85,159",
+     "$88,821,000,000",
+     "88,821",
+     "$134,902,000,000",
+     "134,902",
+     "$164,501,000,000",
+     "164,501"
+    ],
+    "analyst_screen_009": [
+     "$6,185 million",
+     "$6,818 million",
+     "$6,185",
+     "$6,818",
+     "$6,372 million",
+     "$6,653 million",
+     "$6,372",
+     "$6,653"
+    ],
+    "analyst_screen_010": [
+     "$15,544,000,000",
+     "$16,830,000,000",
+     "$9,447,000,000",
+     "$118,254,000,000",
+     "$12,715,000,000",
+     "$111,482,000,000",
+     "$1,988,000,000",
+     "$12,035,000,000",
+     "$2,821,000,000",
+     "$11,739,000,000",
+     "$2,756,000,000",
+     "$8,676,000,000",
+     "$2,652,000,000",
+     "$4,521,000,000",
+     "$52,535,000,000",
+     "$125,299,000,000",
+     "$91,447,000,000",
+     "$164,713,000,000",
+     "$1,069,000,000",
+     "$28,090,000,000",
+     "$3,236,000,000",
+     "$64,089,000,000",
+     "$6,866,000,000",
+     "$18,673,000,000",
+     "$21,215,000,000",
+     "$20,821,000,000",
+     "$3,322,000,000",
+     "$19,846,000,000",
+     "$3,773,000,000",
+     "$17,817,000,000",
+     "$20,606,000,000",
+     "$35,726,000,000",
+     "$23,783,000,000",
+     "$36,443,000,000"
+    ],
+    "analyst_unanswerable_005": [
+     "$25,287 million"
+    ],
+    "analyst_unanswerable_006": [
+     "$16,674 million",
+     "$20,960 million"
+    ],
+    "analyst_unanswerable_008": [
+     "$3,797 million"
+    ],
+    "analyst_unanswerable_009": [
+     "$14,787 million",
+     "$14,787"
+    ],
+    "analyst_false_premise_002": [
+     "$495 million"
+    ],
+    "analyst_false_premise_012": [
+     "251 million",
+     "$5,119 million"
+    ],
+    "analyst_false_premise_017": [
+     "$1,679 million"
+    ],
+    "analyst_narrative_020": [
+     "189 million"
+    ],
+    "analyst_narrative_028": [
+     "$2,425 million"
+    ]
+   }
+  },
+  "percentages": {
+   "stated": 645,
+   "equal_a_calculation": 207
+  }
+ }
+}

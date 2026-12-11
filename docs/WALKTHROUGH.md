@@ -21,7 +21,7 @@ A script for a recorded tour of about five minutes. It runs in replay mode: ever
 
 ## 1. What it is (20 s)
 
-On the home page: a research assistant over SEC filings. An agent queries XBRL figures, searches the 10-Ks and earnings releases, computes with a calculator, and cites every figure. A verifier checks each figure against what the answer cites; a critic reviews the answer. Everything on screen is replayed from the scored test run.
+On the home page: a research assistant over SEC filings. An agent queries XBRL figures, searches the 10-Ks and earnings releases, computes with a calculator, and cites every figure. A verifier checks each amount against what the answer cites; a critic reviews the answer. Everything on screen is replayed from the scored test run.
 
 ## 2. A ratio, with the arithmetic shown (45 s)
 
@@ -91,4 +91,4 @@ Point out: releases come weeks before the 10-Q and have no XBRL statements, so t
 
 ## 10. Close (20 s)
 
-The README's tables: 0.995 on 196 held-out analyst questions against 0.934 for the pipeline, with the limit stated beside it: the numeric gold is built from the XBRL rows the agent's own tool serves (D-044); 47.2 of 100 on the public Finance Agent Benchmark questions as an outside reference; every component kept only by a rule written before its run ([`DECISIONS.md`](DECISIONS.md)).
+The README's results: +5.6 points over the pipeline on 196 held-out analyst questions, all of it on questions spanning several companies; 47.2 of 100 on the public Finance Agent Benchmark questions as an outside reference; 0.995 overall, with the limit stated beside it: the numeric gold is built from the XBRL rows the agent's own tool serves (D-044); every component kept only by a rule written before its run ([`DECISIONS.md`](DECISIONS.md)).

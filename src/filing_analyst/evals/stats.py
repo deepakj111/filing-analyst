@@ -23,6 +23,49 @@ def bootstrap_ci(
     return (float(lo), float(hi))
 
 
+def _binomial_cdf(k: int, n: int, p: float) -> float:
+    """P(X <= k) for X ~ Binomial(n, p), summed in logs so large n does not overflow."""
+    if p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 1.0 if k >= n else 0.0
+    log_p, log_q = math.log(p), math.log1p(-p)
+    terms = (
+        math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * log_p
+        + (n - i) * log_q
+        for i in range(k + 1)
+    )  # fmt: skip
+    return min(1.0, sum(math.exp(t) for t in terms))
+
+
+def exact_ci(successes: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    """Clopper-Pearson interval for a proportion (D-049).
+
+    Near 0 or 1 the percentile bootstrap fails: no resample of 195 right out of 196 can
+    score above 1.0, so its upper end sits at 1.0 and its lower end is too high. This
+    interval inverts the binomial test, so it covers at least 1 - alpha for every p.
+    """
+    if not 0 <= successes <= n or n == 0:
+        raise ValueError(f"need 0 <= successes <= n and n > 0, got {successes} of {n}")
+
+    def p_where(k: int, target: float) -> float:
+        """The p at which P(X <= k) falls to `target`; it falls as p grows. Bisection."""
+        lo, hi = 0.0, 1.0
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if _binomial_cdf(k, n, mid) > target:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+
+    # Lower end: P(X >= successes) = alpha / 2, that is P(X <= successes - 1) = 1 - alpha / 2.
+    lower = 0.0 if successes == 0 else p_where(successes - 1, 1 - alpha / 2)
+    # Upper end: P(X <= successes) = alpha / 2.
+    upper = 1.0 if successes == n else p_where(successes, alpha / 2)
+    return (lower, upper)
+
+
 def paired_bootstrap_diff(
     a: Sequence[float], b: Sequence[float], n_resamples: int = 2000, alpha: float = 0.05
 ) -> tuple[float, float, float]:
