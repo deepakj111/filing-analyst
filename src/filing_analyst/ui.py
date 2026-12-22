@@ -251,7 +251,13 @@ def ask_page(examples: list[dict[str, Any]], ready: bool, replay: bool) -> None:
         if column.button(label, width="stretch", disabled=not ready):
             chosen = st.session_state["ask_question"] = text
     pick(examples, "/ask", "ask")
-    question = st.text_area("Question", key="ask_question", height=100, max_chars=1000).strip()
+    question = st.text_area(
+        "Question",
+        key="ask_question",
+        height=100,
+        max_chars=1000,
+        help="Don't enter personal or confidential information.",
+    ).strip()
     unknown = replay and bool(question) and question not in by_id.values()
     if unknown:
         st.caption("Not one of the evaluated questions, so this demo has no answer to replay.")
@@ -375,7 +381,7 @@ def main() -> None:
     examples = get("/examples") or []
     with st.sidebar:
         if health is None:
-            st.error(f"API not reachable at {API_URL}")
+            st.error("The service is not reachable. Reload the page in a moment.")
         else:
             st.success(f"{health['companies']} companies · {health['filings']} filings")
             if health["replay"]:

@@ -183,5 +183,5 @@ def test_a_plain_text_error_is_shown_not_raised(monkeypatch: pytest.MonkeyPatch)
 def test_an_unreachable_api_disables_the_pages(monkeypatch: pytest.MonkeyPatch) -> None:
     stub(monkeypatch, up=False)
     at = AppTest.from_file(PAGE, default_timeout=30).run()
-    assert "API not reachable" in at.sidebar.error[0].value
+    assert "not reachable" in at.sidebar.error[0].value
     assert all(b.disabled for b in at.button)

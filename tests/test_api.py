@@ -430,3 +430,9 @@ def test_replay_refuses_to_start_without_its_cache(
     ResponseCache(path).close()
     with pytest.raises(RuntimeError, match="answers:x"):
         api.get_service()
+
+
+def test_calculator_inputs_that_are_not_an_object_dont_lose_the_answer():
+    trace = [{"tool": "calculator", "args": {"expression": "a + b", "inputs": [1, 2]}}]
+    [c] = api.calculations(trace)
+    assert c.inputs == {} and c.error

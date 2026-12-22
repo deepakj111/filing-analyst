@@ -428,13 +428,12 @@ wheels = [
 
 [[package]]
 name = "filing-analyst"
-version = "2.1.0"
+version = "2.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "bm25s" },
     { name = "duckdb" },
     { name = "fastapi" },
-    { name = "flashrank" },
     { name = "google-genai" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -452,6 +451,7 @@ ui = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "flashrank" },
     { name = "httpx" },
     { name = "mypy" },
     { name = "pip-audit" },
@@ -465,7 +465,6 @@ requires-dist = [
     { name = "bm25s", specifier = ">=0.2" },
     { name = "duckdb", specifier = ">=2.0.1" },
     { name = "fastapi", specifier = ">=0.115" },
-    { name = "flashrank", specifier = ">=0.2.10" },
     { name = "google-genai", specifier = ">=3.6" },
     { name = "httpx", marker = "extra == 'ui'", specifier = ">=0.27" },
     { name = "numpy", specifier = ">=2.0" },
@@ -479,6 +478,7 @@ provides-extras = ["ui"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "flashrank", specifier = ">=0.2.10" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pip-audit", specifier = ">=2.7" },

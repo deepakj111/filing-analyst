@@ -363,8 +363,9 @@ def calculations(trace: list[dict[str, Any]]) -> list[Calculation]:
             continue
         args = t.get("args") or {}
         expression = str(args.get("expression", ""))
-        raw = args.get("inputs") or {}
-        inputs = {str(k): v for k, v in raw.items() if isinstance(v, (int, float))}
+        raw = args.get("inputs")  # as the model wrote it, so not always an object
+        items = raw.items() if isinstance(raw, dict) else ()
+        inputs = {str(k): v for k, v in items if isinstance(v, (int, float))}
         try:
             r = calc.calculate(expression, inputs)
             out.append(Calculation(expression=expression, inputs=inputs, result=r.get("result"),

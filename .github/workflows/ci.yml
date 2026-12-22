@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -33,7 +36,9 @@ jobs:
 
       # Audits the pinned versions in uv.lock (not whatever happens to be
       # installed in the CI environment), with hashes.
+      # CVE-2026-137940 (pillow) has no fixed release as of 2026-12-22; drop the exception when
+      # one is out.
       - name: Dependency audit
         run: |
           uv export --frozen --all-groups --all-extras --no-emit-project --quiet -o requirements-audit.txt
-          uv run pip-audit --disable-pip -r requirements-audit.txt
+          uv run pip-audit --disable-pip -r requirements-audit.txt --ignore-vuln CVE-2026-137940
