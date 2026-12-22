@@ -26,10 +26,10 @@ MAX_COMPANIES = 12
 REPO = "https://github.com/deepakj111/filing-analyst"
 # Shown as buttons when the API lists them: one of each kind of answer.
 STARTERS = {
-    "A ratio, with its arithmetic": "analyst_ratio_010",
-    "A reason from the filing's text": "analyst_narrative_012",
-    "A question with a false premise": "analyst_false_premise_002",
-    "Something the filing doesn't report": "analyst_unanswerable_003",
+    "A ratio": "analyst_ratio_010",
+    "A reason": "analyst_narrative_012",
+    "A false premise": "analyst_false_premise_002",
+    "Not reported": "analyst_unanswerable_003",
 }
 DISCLAIMER = (
     "Answers are written by an AI model from public SEC filings and can be wrong: check each "
@@ -232,7 +232,7 @@ def pick(examples: list[dict[str, Any]], endpoint: str, prefix: str) -> None:
 
     st.selectbox(
         f"Evaluated questions ({len(mine)})", ["", *mine], key=f"{prefix}_example",
-        on_change=fill, format_func=lambda q: q or "Choose one, or write your own below",
+        on_change=fill, format_func=lambda q: q or "Choose one",
     )  # fmt: skip
 
 

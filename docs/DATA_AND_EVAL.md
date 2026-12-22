@@ -16,7 +16,7 @@ Four sets, from the retrieval core outward: FinanceBench and the EDGAR set test 
 
 ### FinanceBench
 
-The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 questions, but only a 150-question sample is public. We use all 150 (D-005).
+The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 questions, but only a 150-question sample is public. We use all 150 (D-005). They are published by Patronus AI under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); the saved answer files repeat the questions and gold answers, with model answers and labels added.
 
 - **Questions.** 150 questions about 32 companies and 84 filings, in three types of 50:
   - `metrics-generated`: compute a figure, e.g. "FY2018 capital expenditure for 3M"
@@ -56,13 +56,17 @@ The full FinanceBench ([paper](https://arxiv.org/abs/2311.11944)) has 10,231 que
 
 Fiscal years use each company's own naming: Target's fiscal 2024 ended February 1, 2025. SEC's own label is wrong for Salesforce's latest 10-K, and the set records it. Dev results are in D-034 to D-036; the one test run is in D-037 and below.
 
+**What the set covers.** Of the 196 test questions, 26 compare or screen several companies. The rest are about one company, and most of those are lookups of one or two reported figures. Peers and screens are scored on the companies named, not on each figure beside them: `analyst_screen_006` is marked correct and holds one wrong revenue figure (D-048). Questions are built from templates, and dev and test share companies and templates. Leverage, returns on capital, tax and working capital are not covered.
+
+**Fiscal labels are not calendar dates.** `analyst_peer_009` compares NVIDIA's fiscal 2024, which ended in January 2024, with AMD's, which ended in December 2024. The gold follows the labels. The Compare and Screen pages warn when year ends are over a quarter apart (D-050).
+
 **Known gold errors** are listed in [`analyst_gold_errors.json`](../evals/datasets/analyst_gold_errors.json): three found on dev (one of them a test question), left out of every paired comparison, and one found among the test misses (D-037), left out only of a figure marked adjusted. The gold is never edited.
 
 **The stress set** (60 questions, D-036) is a harder dev set from the same builders and checks, made once the agent scored 0.99 on analyst dev. Each question covers 5 to 11 companies: peer comparisons, screens, one-year changes and group ratios. It was frozen with fingerprints before any technique ran, and every agent technique was kept or removed on it. It is a development set, now close to its ceiling.
 
 ### Finance Agent Benchmark public questions (outside reference, D-038)
 
-The 27 public questions of the Finance Agent Benchmark (Vals AI, v2.1), downloaded to `data/finance_agent/` and not tracked, since the dataset declares no license. They name 41 companies, 5 of them in the analyst corpus, and need 10-Ks, 10-Qs and 8-K exhibits; 7 also need stock prices, a group fixed before the run. Each question has a rubric of 3 to 14 criteria, with severity weights and a must-pass flag on some.
+The 27 public questions of the Finance Agent Benchmark (Vals AI, v2.1), downloaded to `data/finance_agent/` and not tracked, since the dataset's page declares no license. They name 41 companies, 5 of them in the analyst corpus, and need 10-Ks, 10-Qs and 8-K exhibits; 7 also need stock prices, a group fixed before the run. Each question has a rubric of 3 to 14 criteria, with severity weights and a must-pass flag on some.
 
 - **Tools as of a fixed date.** The agent sees EDGAR as it stood on 2026-03-31: no later filing is listed or searched, and later XBRL facts are deleted from a separate facts store. A re-run months later sees the same filings.
 - **Rubric grading.** One call per answer to `gemini-3.1-pro-preview` returns met or not met for each criterion (`evals/rubric.py`). The score is the severity-weighted share met; "all must-pass" is whether every must-pass criterion is met. The file has no reference answers, and the benchmark's own grader is not public.
@@ -112,8 +116,10 @@ The metric reads amounts only, as the verifier does: percentages are not checked
 | | Oracle | 0.980 [0.949, 0.994] | [`oracle`](../evals/results/answers/analyst_test/oracle/summary.json) |
 | | Single agent with verifier | 0.985 [0.956, 0.997] | [`agent_verify`](../evals/results/answers/analyst_test/agent_verify/summary.json) |
 | | Final agent (workers, verifier, critic) | 0.995 [0.972, 1.000]; against the pipeline +0.056 [+0.026, +0.087], 11–0 | [`final`](../evals/results/answers/analyst_test/final/summary.json) |
+| Analyst test, peers and screens (26) | Table look-up, no model (D-050) | 26 of 26, as the final agent | [`table_baseline`](../evals/results/table_baseline/analyst_test.json) |
+| Analyst stress (60), dev | One call, 4,000 words per company (D-051) | 57 of 60, against 59 for the final agent | [`rag_w4000_per_company`](../evals/results/answers/analyst_per_company/rag_w4000_per_company/summary.json) |
 | Finance Agent Benchmark public (27), run once (D-038) | Final agent, EDGAR-wide tools | score 47.2 of 100 [33.5, 60.9]; all must-pass 9 of 27; without the 7 price questions 52.3 [34.9, 68.9] | [`final`](../evals/results/finance_agent/final/summary.json) |
-| FinanceBench test (99) | Retrieval, shared index, routed | evidence hit@5 0.92, MRR@20 0.63 | [`fb_test_shared/final_routed`](../evals/results/retrieval/fb_test_shared/final_routed/summary.json) |
+| FinanceBench test (99) | Retrieval, shared index, routed | evidence hit@5 0.92, MRR@20 0.63, before abbreviation expansion | [`fb_test_shared/final_routed`](../evals/results/retrieval/fb_test_shared/final_routed/summary.json) |
 | FinanceBench test (99), run once | Closed-book | 0.53 correct [0.42, 0.63] | [`closed_book`](../evals/results/answers/fb_test_answers/closed_book/summary.json) |
 | | Oracle | 0.91 [0.85, 0.96] | [`oracle`](../evals/results/answers/fb_test_answers/oracle/summary.json) |
 | | Retrieval, 2,000 words | 0.84 [0.76, 0.91] | [`rag_w2000`](../evals/results/answers/fb_test_answers/rag_w2000/summary.json) |
