@@ -1,0 +1,429 @@
+{
+ "correct": {
+  "peer": {
+   "questions": 19,
+   "table": 19,
+   "rag_w4000": 14,
+   "agent_verify": 17,
+   "final": 19
+  },
+  "screen": {
+   "questions": 7,
+   "table": 7,
+   "rag_w4000": 0,
+   "agent_verify": 7,
+   "final": 7
+  }
+ },
+ "median_ms": 10.4,
+ "rows": [
+  {
+   "id": "analyst_peer_004",
+   "type": "peer",
+   "answer": [
+    "Microsoft"
+   ],
+   "gold": [
+    "Microsoft"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_007",
+   "type": "peer",
+   "answer": [
+    "NVIDIA"
+   ],
+   "gold": [
+    "NVIDIA"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_008",
+   "type": "peer",
+   "answer": [
+    "NVIDIA"
+   ],
+   "gold": [
+    "NVIDIA"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_009",
+   "type": "peer",
+   "answer": [
+    "NVIDIA"
+   ],
+   "gold": [
+    "NVIDIA"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_010",
+   "type": "peer",
+   "answer": [
+    "Apple"
+   ],
+   "gold": [
+    "Apple"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_011",
+   "type": "peer",
+   "answer": [
+    "Dell Technologies"
+   ],
+   "gold": [
+    "Dell Technologies"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_013",
+   "type": "peer",
+   "answer": [
+    "Netflix"
+   ],
+   "gold": [
+    "Netflix"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_014",
+   "type": "peer",
+   "answer": [
+    "Netflix"
+   ],
+   "gold": [
+    "Netflix"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_015",
+   "type": "peer",
+   "answer": [
+    "Netflix"
+   ],
+   "gold": [
+    "Netflix"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_018",
+   "type": "peer",
+   "answer": [
+    "Johnson & Johnson"
+   ],
+   "gold": [
+    "Johnson & Johnson"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_019",
+   "type": "peer",
+   "answer": [
+    "Coca-Cola"
+   ],
+   "gold": [
+    "Coca-Cola"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_020",
+   "type": "peer",
+   "answer": [
+    "PepsiCo"
+   ],
+   "gold": [
+    "PepsiCo"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_021",
+   "type": "peer",
+   "answer": [
+    "Procter & Gamble"
+   ],
+   "gold": [
+    "Procter & Gamble"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_022",
+   "type": "peer",
+   "answer": [
+    "Deere"
+   ],
+   "gold": [
+    "Deere"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_023",
+   "type": "peer",
+   "answer": [
+    "Caterpillar"
+   ],
+   "gold": [
+    "Caterpillar"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": false,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_024",
+   "type": "peer",
+   "answer": [
+    "Boeing"
+   ],
+   "gold": [
+    "Boeing"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_025",
+   "type": "peer",
+   "answer": [
+    "EOG Resources"
+   ],
+   "gold": [
+    "EOG Resources"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_026",
+   "type": "peer",
+   "answer": [
+    "McDonald's"
+   ],
+   "gold": [
+    "McDonald's"
+   ],
+   "table": true,
+   "rag_w4000": true,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_peer_027",
+   "type": "peer",
+   "answer": [
+    "Nike"
+   ],
+   "gold": [
+    "Nike"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": false,
+   "final": true
+  },
+  {
+   "id": "analyst_screen_003",
+   "type": "screen",
+   "answer": [
+    "EOG Resources",
+    "Intel",
+    "Johnson & Johnson",
+    "Starbucks"
+   ],
+   "gold": [
+    "EOG Resources",
+    "Intel",
+    "Johnson & Johnson",
+    "Starbucks"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_screen_004",
+   "type": "screen",
+   "answer": [
+    "Chevron",
+    "Cisco",
+    "EOG Resources",
+    "Meta Platforms"
+   ],
+   "gold": [
+    "Chevron",
+    "Cisco",
+    "EOG Resources",
+    "Meta Platforms"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_screen_005",
+   "type": "screen",
+   "answer": [
+    "Nike",
+    "Oracle",
+    "Salesforce",
+    "Target"
+   ],
+   "gold": [
+    "Nike",
+    "Oracle",
+    "Salesforce",
+    "Target"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_screen_006",
+   "type": "screen",
+   "answer": [
+    "Intel",
+    "Nike",
+    "Pfizer",
+    "Salesforce",
+    "Starbucks"
+   ],
+   "gold": [
+    "Intel",
+    "Nike",
+    "Pfizer",
+    "Salesforce",
+    "Starbucks"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_screen_008",
+   "type": "screen",
+   "answer": [
+    "Intel",
+    "Johnson & Johnson",
+    "NVIDIA"
+   ],
+   "gold": [
+    "Intel",
+    "Johnson & Johnson",
+    "NVIDIA"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_screen_009",
+   "type": "screen",
+   "answer": [
+    "Apple",
+    "EOG Resources",
+    "Merck",
+    "Pfizer",
+    "Salesforce"
+   ],
+   "gold": [
+    "Apple",
+    "EOG Resources",
+    "Merck",
+    "Pfizer",
+    "Salesforce"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  },
+  {
+   "id": "analyst_screen_010",
+   "type": "screen",
+   "answer": [
+    "Advanced Micro Devices",
+    "Chevron",
+    "Pfizer",
+    "Salesforce"
+   ],
+   "gold": [
+    "Advanced Micro Devices",
+    "Chevron",
+    "Pfizer",
+    "Salesforce"
+   ],
+   "table": true,
+   "rag_w4000": false,
+   "agent_verify": true,
+   "final": true
+  }
+ ]
+}

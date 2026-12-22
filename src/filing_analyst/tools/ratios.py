@@ -12,6 +12,7 @@ reported, or when the denominator is zero or less.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
 from filing_analyst.datasets.analyst_questions import RATIOS
 from filing_analyst.tools import facts
@@ -95,3 +96,19 @@ def fell(cells: list[Cell], from_year: int, to_year: int) -> list[str]:
         if before is not None and after is not None and after < before:
             out.append(ticker)
     return out
+
+
+MISALIGNED_DAYS = 92  # a quarter
+
+
+def misaligned(cells: list[Cell]) -> int:
+    """The widest gap, in days, between companies' year ends for one fiscal-year label, or 0
+    if none passes a quarter. NVIDIA's fiscal 2024 ended eleven months before AMD's, so a
+    ranking by label compares different periods."""
+    widest = 0
+    for year in {c.fiscal_year for c in cells}:
+        ends = [date.fromisoformat(i.period_end) for c in cells if c.fiscal_year == year
+                for i in c.inputs]  # fmt: skip
+        if ends:
+            widest = max(widest, (max(ends) - min(ends)).days)
+    return widest if widest > MISALIGNED_DAYS else 0

@@ -55,6 +55,16 @@ def within_budget(chunks: list[Chunk], word_budget: int) -> list[Chunk]:
     return out
 
 
+def by_company(docs: set[str] | None, companies: dict[str, str]) -> list[set[str] | None]:
+    """The routed filings, one set per company in name order; all of them if none is named."""
+    if docs is None:
+        return [None]
+    groups: dict[str, set[str]] = {}
+    for doc in docs:
+        groups.setdefault(companies.get(doc, ""), set()).add(doc)
+    return [groups[name] for name in sorted(groups)]
+
+
 @dataclass
 class Retrieval:
     excerpts: list[Excerpt]
@@ -89,10 +99,15 @@ class Retriever:
         )
 
     def retrieve(
-        self, question: str, word_budget: int = WORD_BUDGET, query: str | None = None
+        self,
+        question: str,
+        word_budget: int = WORD_BUDGET,
+        query: str | None = None,
+        per_company: bool = False,
     ) -> Retrieval:
         """Chunks for `query` (default: the question). Routing always reads the question
-        as asked, so a query rewrite can't change which filings are searched."""
+        as asked, so a query rewrite can't change which filings are searched. With
+        `per_company`, each company the question names gets the whole word budget (D-051)."""
         s = get_settings()
         index, router = self.load()
         [vector] = self.llm.embed(
@@ -102,8 +117,10 @@ class Retriever:
             dim=s.embedding_dim,
         )
         docs = router.route(question, ROUTING)
-        hits = dense_search(
-            index, np.asarray(vector, dtype=np.float32), DEPTH, index.doc_mask(docs)
-        )
-        chunks = within_budget([index.chunks[i] for i in hits], word_budget)
+        chunks: list[Chunk] = []
+        for group in by_company(docs, self.companies) if per_company else [docs]:
+            hits = dense_search(
+                index, np.asarray(vector, dtype=np.float32), DEPTH, index.doc_mask(group)
+            )
+            chunks += within_budget([index.chunks[i] for i in hits], word_budget)
         return Retrieval([self.excerpt(c) for c in chunks], docs)

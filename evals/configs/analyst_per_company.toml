@@ -1,0 +1,13 @@
+# One model call with 4,000 words of context per company named, instead of 4,000 shared by
+# all of them (D-051): is the agent's gain over the pipeline the agent, or the context?
+# The output limit is raised because 10 of the oracle's 60 replies on this set were cut off.
+dataset = "analyst_stress"
+judge_model = "gemini-3.1-pro-preview"
+
+[[run]]
+name = "rag_w4000_per_company"
+context = "retrieval"
+word_budget = 4000
+budget_per_company = true
+max_output_tokens = 16384
+expand_abbreviations = true

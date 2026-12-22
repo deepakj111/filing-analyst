@@ -38,7 +38,7 @@ from filing_analyst.datasets import finance_agent
 from filing_analyst.datasets.finance_agent import Question
 from filing_analyst.evals.answers import estimate_cost
 from filing_analyst.evals.faithfulness import check_row, fact_values
-from filing_analyst.evals.retrieval import git_state
+from filing_analyst.evals.provenance import git_state
 from filing_analyst.evals.rubric import RUBRIC_VERSION, all_must_pass, grade, score
 from filing_analyst.evals.stats import bootstrap_ci
 from filing_analyst.generate.answer import Answer

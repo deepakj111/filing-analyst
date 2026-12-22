@@ -5,6 +5,7 @@
 - POST /ask      {"question": "..."}
 - POST /compare  {"tickers": [...], "ratio": "...", "fiscal_year": N, "highest": true}
 - POST /screen   {"tickers": [...], "ratio": "...", "from_year": N, "to_year": N + 1}
+- POST /ratios   {"tickers": [...], "ratio": "...", "fiscal_years": [...]}: a table, no model
 - GET  /companies, /metrics, /examples: what the service covers
 - GET  /health   the mode and the corpus
 
@@ -12,6 +13,9 @@ Every answer carries a status, its page and XBRL citations, the calculations, th
 verifier's result, the critic's verdict, the steps, tokens, an estimated cost and the trace.
 `/compare` and `/screen` write their question with the analyst set's own wording, so a
 request with the set's companies and years is the evaluated question.
+
+`/ratios` reads the same ratios from the XBRL store without a model (D-050), so it answers
+for any covered company and year, in replay mode too.
 
 The agent is built by the same function the eval runner uses (`agent.final`), so the
 service runs the configuration that was tested. It covers the analyst set's companies:
@@ -58,7 +62,7 @@ from filing_analyst.evals import faithfulness
 from filing_analyst.evals.answers import ContextBuilder, estimate_cost, verifier
 from filing_analyst.evals.faithfulness import check_row, verifier_fact_values
 from filing_analyst.llm import LLM, CacheMissError
-from filing_analyst.tools import calc, edgar
+from filing_analyst.tools import calc, edgar, ratios
 
 logger = logging.getLogger("filing_analyst.api")
 
@@ -104,6 +108,39 @@ class ScreenRequest(BaseModel):
         if self.to_year <= self.from_year:
             raise ValueError("to_year must be after from_year")
         return self
+
+
+class RatiosRequest(BaseModel):
+    tickers: list[Ticker] = Field(min_length=1, max_length=MAX_COMPANIES)
+    ratio: Ratio  # type: ignore[valid-type]
+    fiscal_years: list[Annotated[int, Field(ge=2000, le=2100)]] = Field(min_length=1, max_length=5)
+
+
+class RatioInput(BaseModel):
+    metric: str
+    concept: str
+    value: float = Field(description="USD")
+    period_end: str
+    accession: str
+    url: str = Field(description="the filing's index page on EDGAR")
+
+
+class RatioCell(BaseModel):
+    ticker: str
+    company: str
+    fiscal_year: int
+    value: float | None
+    inputs: list[RatioInput]
+    missing: str = Field(description="why there is no value; empty when there is one")
+
+
+class RatiosResponse(BaseModel):
+    ratio: str
+    unit: str = Field(description="percent or USD")
+    cells: list[RatioCell]
+    year_ends_apart_days: int = Field(
+        description="the widest gap between companies' year ends for one label, when over a quarter"
+    )
 
 
 class PageCitation(BaseModel):
@@ -244,10 +281,15 @@ def companies() -> dict[str, Company]:
 
 
 @lru_cache(maxsize=1)
+def ciks() -> dict[str, str]:
+    return {c.ticker: c.cik for c in analyst_filings.companies()}
+
+
+@lru_cache(maxsize=1)
 def filing_urls() -> dict[str, str]:
     """Each corpus filing's index page on EDGAR, which lists its documents. The index URL
     follows from the CIK and accession alone, so no request is needed to build it."""
-    cik = {c.ticker: c.cik for c in analyst_filings.companies()}
+    cik = ciks()
     out = {}
     for doc in analyst_corpus.documents():
         ticker = doc.doc_name.split("_")[0]
@@ -488,3 +530,31 @@ def screen(request: ScreenRequest, service: ServiceDep) -> AnswerResponse:
     names = names_for(request.tickers)
     return answer(service, screen_question(names, request.ratio, request.from_year,
                                            request.to_year))  # fmt: skip
+
+
+@app.post("/ratios")
+def ratio_table(request: RatiosRequest) -> RatiosResponse:
+    names = dict(zip(request.tickers, names_for(request.tickers), strict=True))
+    cells = ratios.table(request.tickers, request.ratio, sorted(set(request.fiscal_years)))
+    return RatiosResponse(
+        ratio=RATIOS[request.ratio].label,
+        unit=RATIOS[request.ratio].unit,
+        cells=[
+            RatioCell(
+                ticker=c.ticker, company=names[c.ticker], fiscal_year=c.fiscal_year,
+                value=c.value, missing=c.missing,
+                inputs=[
+                    RatioInput(
+                        metric=i.metric, concept=i.concept, value=i.value,
+                        period_end=i.period_end, accession=i.accession,
+                        url=edgar.archive_url(
+                            ciks()[c.ticker], i.accession, f"{i.accession}-index.htm"
+                        ),
+                    )
+                    for i in c.inputs
+                ],
+            )
+            for c in cells
+        ],
+        year_ends_apart_days=ratios.misaligned(cells),
+    )  # fmt: skip

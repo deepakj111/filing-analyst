@@ -64,9 +64,15 @@ from filing_analyst.evals.evidence import EvidenceMatcher
 from filing_analyst.evals.faithfulness import check_row, verifier_fact_values
 from filing_analyst.evals.judge import JUDGE_VERSION, Verdict, judge
 from filing_analyst.evals.numeric import score as score_numeric
-from filing_analyst.evals.retrieval import git_state
+from filing_analyst.evals.provenance import git_state
 from filing_analyst.evals.stats import bootstrap_ci
-from filing_analyst.generate.answer import PROMPT_VERSION, Answer, Excerpt, answer_question
+from filing_analyst.generate.answer import (
+    MAX_OUTPUT_TOKENS,
+    PROMPT_VERSION,
+    Answer,
+    Excerpt,
+    answer_question,
+)
 from filing_analyst.ingest.pdf import load_or_parse
 from filing_analyst.llm import LLM, CacheMissError
 from filing_analyst.pipeline import Retriever
@@ -173,9 +179,11 @@ class ContextBuilder:
             if text.strip()
         ]
 
-    def retrieval(self, q: Question, word_budget: int, query: str | None = None) -> list[Excerpt]:
+    def retrieval(
+        self, q: Question, word_budget: int, query: str | None = None, per_company: bool = False
+    ) -> list[Excerpt]:
         """Retrieval as evaluated in v2 (`pipeline.Retriever`)."""
-        return self.retriever.retrieve(q.question, word_budget, query).excerpts
+        return self.retriever.retrieve(q.question, word_budget, query, per_company).excerpts
 
     def build(self, q: Question, run: dict[str, Any]) -> list[Excerpt]:
         kind = run["context"]
@@ -187,7 +195,8 @@ class ContextBuilder:
             return self.full_filing(q)
         if kind == "retrieval":
             budget = int(run.get("word_budget", 4000))
-            return self.retrieval(q, budget, retrieval_query(q.question, run))
+            per_company = bool(run.get("budget_per_company"))
+            return self.retrieval(q, budget, retrieval_query(q.question, run), per_company)
         raise ValueError(f"unknown context {kind!r}")
 
 
@@ -256,6 +265,7 @@ def evaluate_question(
             model=run.get("model", s.generation_model),
             thinking_budget=run.get("thinking_budget"),
             fiscal_year_note=bool(run.get("fiscal_year_note")),
+            max_output_tokens=int(run.get("max_output_tokens", MAX_OUTPUT_TOKENS)),
         )
     try:
         verdict: Verdict | None = judge(

@@ -1958,3 +1958,30 @@ The exact intervals start 0.9 to 1.3 points lower. No comparison changes: those 
 **The measure** (`python -m filing_analyst.evals.table_baseline`, no model call): the test split's peer and screen questions, exact match on company names, beside the saved verdicts of the pipeline, the single agent and the final agent.
 
 **The rule.** If the look-up answers at least as many as the final agent, structured requests get it: a `POST /ratios` endpoint, and the Compare and Screen pages show its table first, with the agent's cited answer as the second step. The agent itself does not change. If it answers fewer, only the measure is recorded.
+
+**Result** ([`table_baseline/analyst_test.json`](../evals/results/table_baseline/analyst_test.json)):
+
+| Test questions | Table look-up | Pipeline | Single agent | Final agent |
+|---|---|---|---|---|
+| 19 peer comparisons | 19 | 14 | 17 | 19 |
+| 7 screens | 7 | 0 | 7 | 7 |
+
+The look-up answers all 26, in about 10 ms at the median and with no model cost. The final agent also answers all 26, at a median of 142 s for a comparison and 150 s for a screen (SCALING.md). The rule is met, so `POST /ratios` and the table on the Compare and Screen pages are added.
+
+**What this changes.** For a ratio of tagged figures, asked with a form, the agent adds citations and an explanation, not accuracy. Its case is a question that arrives as text, needs a figure XBRL doesn't tag, or needs a reason. The table also answers for any covered company and year, so the replay demo is no longer limited to the evaluated questions on those two pages.
+
+**Shown with the table:** each company's year end, and a warning when they are over a quarter apart. The same review found that `analyst_peer_009` ranks NVIDIA's fiscal 2024, which ended in January 2024, against AMD's, which ended eleven months later. The answer is right by the companies' labels and by the gold, and neither says that the periods don't line up.
+
+## D-051 Is the gain the agent, or the context?
+
+**Context.** The same review re-ran the pipeline's retrieval on the multi-company questions. The pipeline shares one 4,000-word context among all the companies a question names: on the stress set, 3 to 10 or more. It names the companies' filings correctly and then has no room for their figures. So the +5.6 points of D-037 compare an agent with per-company workers against a single call that was short of context, and a single call with enough context was never run.
+
+**The arm** ([`analyst_per_company.toml`](../evals/configs/analyst_per_company.toml)): the v2 pipeline, one model call, with 4,000 words for each company named. The output limit is 16,384 tokens instead of 4,096, because 10 of the oracle's 60 stress replies were cut off. Everything else is unchanged.
+
+**Where.** The 60 stress questions, once. Not the test split: its one run is spent. Questions about one company get the same input as before, so analyst dev is not run.
+
+**How it is read, written before the run.** Paired with the final agent's stress run (59 of 60), same judge:
+- At most 2 net questions behind: the gain on multi-company questions comes from giving each company its own context, and the agent is not shown to be needed for it. README and PRODUCT say so, and the next version starts from this pipeline.
+- 3 or more net behind: the agent does something that context alone doesn't. The gap and its cost are reported.
+
+Either way the frozen agent stays the one served, since it is the one the test run measured.

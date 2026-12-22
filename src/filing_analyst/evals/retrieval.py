@@ -16,8 +16,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import shutil
-import subprocess
 import time
 import tomllib
 from dataclasses import asdict
@@ -41,6 +39,7 @@ from filing_analyst.evals.metrics import (
     hit_within_words,
     reciprocal_rank,
 )
+from filing_analyst.evals.provenance import git_state
 from filing_analyst.evals.stats import bootstrap_ci
 from filing_analyst.llm import LLM
 from filing_analyst.retrieve.expand import expand
@@ -55,28 +54,6 @@ K_VALUES = (1, 5, 10, 20)
 WORD_BUDGETS = (1000, 2000, 4000)
 EMBEDDING_PRICE_PER_M_TOKENS = 0.15  # USD, gemini-embedding-001 list price
 RESULTS_DIR = Path("evals/results/retrieval")
-
-
-def git_state() -> dict[str, Any]:
-    git = shutil.which("git") or "git"
-
-    def run(*args: str) -> str:
-        return subprocess.run(  # noqa: S603 (fixed arguments)
-            [git, *args], capture_output=True, text=True, check=True
-        ).stdout.strip()
-
-    # Paths with uncommitted changes; the runner's own result files don't count.
-    status = run("status", "--porcelain", "--", ".", ":(exclude)evals/results")
-    return {"commit": run("rev-parse", "HEAD"), "uncommitted": porcelain_paths(status)}
-
-
-def porcelain_paths(status: str) -> list[str]:
-    """Paths from `git status --porcelain` output ("XY path" per line).
-
-    Split rather than slice: the status column can start with a space that
-    surrounding code may already have stripped.
-    """
-    return sorted(line.split(maxsplit=1)[1] for line in status.splitlines() if line.strip())
 
 
 _RERANKERS: dict[str, Reranker] = {}
