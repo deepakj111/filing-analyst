@@ -307,6 +307,16 @@ def sql(query: str, path: Path | None = None) -> dict[str, Any]:
     }
 
 
+def lookup(query: str, params: list[Any], path: Path | None = None) -> list[tuple[Any, ...]]:
+    """Every row of one of this code's own queries. Values are bound, never written into the
+    text; `sql` is for queries a model wrote."""
+    con = _reader(path or store_path())
+    try:
+        return con.execute(query, params).fetchall()
+    finally:
+        con.close()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)

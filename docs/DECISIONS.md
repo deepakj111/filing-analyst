@@ -1946,3 +1946,15 @@ The EDGAR numeric answers (D-022) state millions with a scale word and never hit
 | Final agent | 195 (0.995) | 0.985 to 1.000 | 0.972 to 1.000 |
 
 The exact intervals start 0.9 to 1.3 points lower. No comparison changes: those are paired. The README now leads with the paired gain over the pipeline and the outside reference, and gives the overall accuracy after them, with this interval and the D-044 limit beside it.
+
+## D-050 A table look-up for structured comparisons, and what the agent adds to it
+
+**Context.** A review on 2026-12-22 pointed out that `/compare` and `/screen` take tickers, a ratio and fiscal years, turn them into an English sentence, and send agents to answer it. For structured input, a query on the XBRL store is the obvious first thing to try, and it was never measured. All 11 of the final agent's wins over the pipeline are on these two question types (D-037), so the missing baseline matters.
+
+**Known before the run.** The gold for both types is computed from the same facts (D-032), so the look-up should match it almost by construction. A high score is not evidence of a better system. It says that when the input is already structured, the question doesn't need a model.
+
+**The look-up** ([`tools/ratios.py`](../src/filing_analyst/tools/ratios.py)). Each input is the value in the latest-filed 10-K that reports the fiscal year. The gold takes the value from one named 10-K, so the two can differ on restated years. A company without an input gets an empty cell and the reason.
+
+**The measure** (`python -m filing_analyst.evals.table_baseline`, no model call): the test split's peer and screen questions, exact match on company names, beside the saved verdicts of the pipeline, the single agent and the final agent.
+
+**The rule.** If the look-up answers at least as many as the final agent, structured requests get it: a `POST /ratios` endpoint, and the Compare and Screen pages show its table first, with the agent's cited answer as the second step. The agent itself does not change. If it answers fewer, only the measure is recorded.
