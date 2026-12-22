@@ -47,6 +47,7 @@ from typing import Any
 from filing_analyst.datasets import analyst_corpus, financebench
 from filing_analyst.ingest.pdf import load_or_parse
 from filing_analyst.tools import facts
+from filing_analyst.tools.cited import ACCESSION, CONCEPT
 
 RESULTS = Path("evals/results/answers")
 OUT_DIR = Path("evals/results/faithfulness")
@@ -63,8 +64,6 @@ _SCALES = {"billion": 1e9, "bn": 1e9, "b": 1e9, "million": 1e6, "mn": 1e6, "m": 
            "thousand": 1e3, "k": 1e3}  # fmt: skip
 _PRINTED = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
 _PAGE_UNITS = (1.0, 1e3, 1e6, 1e9)
-_ACCESSION = re.compile(r"\b\d{10}-\d{2}-\d{6}\b")
-_CONCEPT = re.compile(r"\b[A-Z][A-Za-z]{5,}\b")
 CHECKABLE_DIGITS = 3
 
 
@@ -118,10 +117,10 @@ def printed_numbers(text: str) -> set[float]:
 def fact_values(filing: str, description: str, path: Path | None = None) -> list[float]:
     """The values of the cited concepts in the cited filing, from the facts table (the
     analyst store, or the one at `path`). A failed query raises, as `facts.sql` does."""
-    accessions = _ACCESSION.findall(f"{filing} {description}")
+    accessions = ACCESSION.findall(f"{filing} {description}")
     if not accessions:
         accessions = [d.accession for d in analyst_corpus.documents() if d.doc_name == filing]
-    concepts = sorted(set(_CONCEPT.findall(description)))
+    concepts = sorted(set(CONCEPT.findall(description)))
     if not accessions or not concepts:
         return []
     # Both lists hold only what the patterns above allow: digits and dashes, letters.

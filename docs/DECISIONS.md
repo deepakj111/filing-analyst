@@ -1985,3 +1985,9 @@ The look-up answers all 26, in about 10 ms at the median and with no model cost.
 - 3 or more net behind: the agent does something that context alone doesn't. The gap and its cost are reported.
 
 Either way the frozen agent stays the one served, since it is the one the test run measured.
+
+## D-052 A cited XBRL fact is shown with its stored value, period and filing
+
+**Context.** The page listed a cited fact as the text the agent wrote, such as "Revenues, fiscal year 2025, accession 0000018230-26-000008": no value, no period end and no link, although PRODUCT.md promises them. Some of these citations name no XBRL fact at all.
+
+**Decision.** When the API builds a response, it looks up each cited concept and accession in the facts store ([`tools/cited.py`](../src/filing_analyst/tools/cited.py)) and returns the matching rows as `reported`. The page shows them as a table with links to EDGAR, and lists the citations that match no row as such. The answer, the trace and the verifier's result are unchanged, so nothing that was scored moves.

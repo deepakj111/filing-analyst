@@ -62,7 +62,7 @@ from filing_analyst.evals import faithfulness
 from filing_analyst.evals.answers import ContextBuilder, estimate_cost, verifier
 from filing_analyst.evals.faithfulness import check_row, verifier_fact_values
 from filing_analyst.llm import LLM, CacheMissError
-from filing_analyst.tools import calc, edgar, ratios
+from filing_analyst.tools import calc, cited, edgar, ratios
 
 logger = logging.getLogger("filing_analyst.api")
 
@@ -151,9 +151,21 @@ class PageCitation(BaseModel):
     text: str = Field(description="the page's text; empty for a filing outside the corpus")
 
 
+class ReportedValue(BaseModel):
+    concept: str
+    value: float
+    unit: str
+    fiscal_year: int
+    period_end: str
+    url: str | None = Field(description="the filing's index page on EDGAR")
+
+
 class FactCitation(BaseModel):
     filing: str
     fact: str = Field(description="the XBRL concept, fiscal year and accession, as cited")
+    reported: list[ReportedValue] = Field(
+        description="what the XBRL store holds for it; empty when it names no tagged fact (D-052)"
+    )
 
 
 class Calculation(BaseModel):
@@ -352,6 +364,20 @@ def calculations(trace: list[dict[str, Any]]) -> list[Calculation]:
     return out
 
 
+def reported_values(filing: str, fact: str) -> list[ReportedValue]:
+    """The stored rows a cited fact names, each linked to its filing."""
+    accession = {d.doc_name: d.accession for d in analyst_corpus.documents()}.get(filing)
+    cik = ciks().get(filing.split("_")[0])
+    return [
+        ReportedValue(
+            concept=r.concept, value=r.value, unit=r.unit, fiscal_year=r.fiscal_year,
+            period_end=r.period_end,
+            url=edgar.archive_url(cik, r.accession, f"{r.accession}-index.htm") if cik else None,
+        )
+        for r in cited.stored(accession, fact)
+    ]  # fmt: skip
+
+
 def respond(service: Service, question: str, result: AgentResult) -> AnswerResponse:
     answer = result.answer
     status = status_of(answer.text, answer.answerable)
@@ -394,7 +420,10 @@ def respond(service: Service, question: str, result: AgentResult) -> AnswerRespo
             )
             for doc, page in cited_pages
         ],
-        facts=[FactCitation(filing=f, fact=fact) for f, fact in dict.fromkeys(answer.cited_facts)],
+        facts=[
+            FactCitation(filing=f, fact=fact, reported=reported_values(f, fact))
+            for f, fact in dict.fromkeys(answer.cited_facts)
+        ],
         calculations=calculations(result.trace),
         verifier=VerifierResult(
             figures=len(stated),

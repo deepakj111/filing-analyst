@@ -23,6 +23,7 @@ TIMEOUT = 600.0  # seconds; a live comparison of many companies can take minutes
 # The most companies /compare and /screen accept: the most the orchestrator splits
 # (agent.orchestrator.MAX_COMPANIES; a test keeps the two equal).
 MAX_COMPANIES = 12
+LINKS = {"source": st.column_config.LinkColumn("source", display_text="EDGAR")}
 
 
 @st.cache_data(ttl=60, show_spinner=False)
@@ -97,20 +98,71 @@ def show_answer(body: dict[str, Any]) -> None:
             if c["url"]:
                 st.markdown(f"[The filing on EDGAR]({c['url']})")
             st.text(c["text"] or "(not in the corpus)")
-    if body["facts"]:
-        st.subheader("XBRL facts")
-        st.table([{"filing": f["filing"], "fact": f["fact"]} for f in body["facts"]])
+    show_facts(body["facts"])
     if body["calculations"]:
         st.subheader("Calculations")
-        st.table([
+        st.dataframe([
             {"company": c["worker"] or "", "expression": c["expression"],
              "inputs": ", ".join(f"{k} = {v:,.6g}" for k, v in c["inputs"].items()),
              "result": "" if c["result"] is None else f"{c['result']:,.6g}",
              "error": c["error"] or ""}
             for c in body["calculations"]
-        ])  # fmt: skip
+        ], hide_index=True, width="stretch")  # fmt: skip
     with st.expander("Trace"):
         st.json(body["trace"], expanded=False)
+
+
+def amount(value: float, unit: str) -> str:
+    if unit == "percent":
+        return f"{value:.1f}%"
+    if unit == "USD":
+        return f"{'-' if value < 0 else ''}${abs(value) / 1e6:,.1f}M"
+    return f"{value:,.2f} {unit}"
+
+
+def show_facts(facts: list[dict[str, Any]]) -> None:
+    """The cited facts as the XBRL store reports them, then the ones it has no row for."""
+    rows = list({
+        (f["filing"], r["concept"], r["unit"], r["period_end"]): {
+            "filing": f["filing"], "concept": r["concept"], "fiscal year": str(r["fiscal_year"]),
+            "period end": r["period_end"], "value": amount(r["value"], r["unit"]),
+            "source": r["url"],
+        }
+        for f in facts for r in f["reported"]
+    }.values())  # fmt: skip
+    if rows:
+        st.subheader("XBRL facts cited, as reported")
+        st.dataframe(rows, hide_index=True, width="stretch", column_config=LINKS)
+    loose = [f for f in facts if not f["reported"]]
+    if loose:
+        st.caption(
+            "Cited as facts, but matching no tagged XBRL value: "
+            + "; ".join(f"{f['fact']} ({f['filing']})" for f in loose).replace("$", r"\$")
+        )
+
+
+def show_ratios(body: dict[str, Any]) -> None:
+    """The no-model table for a comparison or a screen (D-050)."""
+    if body["year_ends_apart_days"]:
+        st.warning(
+            "These companies' fiscal years with the same label end up to "
+            f"{round(body['year_ends_apart_days'] / 30.4)} months apart. The ranking follows each "
+            "company's own label, not the calendar."
+        )
+    rows = []
+    for c in body["cells"]:
+        inputs = {i["metric"].replace("_", " "): amount(i["value"], "USD") for i in c["inputs"]}
+        rows.append({
+            "company": c["company"], "fiscal year": str(c["fiscal_year"]),
+            "year end": c["inputs"][0]["period_end"] if c["inputs"] else "",
+            "ratio": amount(c["value"], body["unit"]) if c["value"] is not None else c["missing"],
+            **inputs, "source": c["inputs"][0]["url"] if c["inputs"] else None,
+        })  # fmt: skip
+    st.dataframe(rows, hide_index=True, width="stretch", column_config=LINKS)
+    st.caption(
+        "Computed from SEC's XBRL facts with no model, from the latest 10-K that reports each "
+        "year. Hover over the table to download it as CSV."
+    )
 
 
 def run(path: str, request: dict[str, Any], key: str) -> None:
