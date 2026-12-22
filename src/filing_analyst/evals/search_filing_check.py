@@ -28,7 +28,8 @@ from filing_analyst.datasets.financebench import (
     split,
 )
 from filing_analyst.evals.evidence import EvidenceMatcher
-from filing_analyst.evals.retrieval import evaluate, git_state, summarize
+from filing_analyst.evals.provenance import git_state
+from filing_analyst.evals.retrieval import evaluate, summarize
 from filing_analyst.ingest.pdf import load_or_parse
 from filing_analyst.llm import LLM
 from filing_analyst.tools import search

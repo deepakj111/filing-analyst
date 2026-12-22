@@ -1,29 +1,38 @@
 # filing-analyst
 
-- **Built:** a research agent for the SEC filings of 33 companies. It queries XBRL facts, searches the filings, computes with a calculator, and cites every figure to a filing page or an XBRL fact. A question about several companies gets one worker per company. Before an answer is returned, a program checks each amount against what it cites and sends the ones it can't confirm back to the model once.
-- **Found:** its gain over a retrieval pipeline comes entirely from questions spanning several companies (D-037). On a public benchmark graded by human-written rubrics, the harder test, 20 of 27 answers stop at its 6-step limit (D-038).
-- **Next:** a test set whose gold the tools can't read, such as figures in the filing text that XBRL doesn't tag (D-044), and a "declined" status set by the model instead of read from its answer (D-045).
+[![CI](https://github.com/deepakj111/filing-analyst/actions/workflows/ci.yml/badge.svg)](https://github.com/deepakj111/filing-analyst/actions/workflows/ci.yml)
+
+Answers questions across companies' SEC filings, shows the source and the arithmetic behind its figures, and lists the dollar amounts it could not confirm.
+
+**[Try the demo](https://filing-analyst-2zeu2ayipq-el.a.run.app)** (no sign-in; after a quiet spell, the first visit waits while it starts)
+
+US public companies file annual reports (10-Ks) of a hundred pages or more. An analyst comparing three companies' margins opens three of them, finds the right year in each, copies the figures and does the arithmetic. In a [published benchmark](https://arxiv.org/abs/2508.00828), experts took 16.8 minutes on average to answer a question of this kind. This project answers such questions for 33 companies, and measures how often it is right.
 
 ![The Compare page answering which of Microsoft, Oracle and Salesforce had the highest operating margin in fiscal 2025](docs/img/demo.gif)
 
-*A replayed test question: one worker per company, each figure checked against its citations, and the calculations behind each margin ([walkthrough](docs/WALKTHROUGH.md)).*
+## What was found
 
-- **Against a retrieval pipeline,** on 196 held-out analyst questions run once: +5.6 points (paired 95% interval +2.6 to +8.7), 11 questions won and none lost (D-037).
-- **Outside reference:** 47.2 of 100 on the 27 public questions of the Finance Agent Benchmark, graded by rubrics people wrote (D-038).
-- **Overall accuracy is near the ceiling, and mostly lookup:** 0.995 (exact 95% interval 0.972–1.000), against 0.934 for the pipeline. The numeric gold comes from the same XBRL facts the agent queries, so this shows it finds and combines the right rows, not that it reads them from text (D-044, D-049).
-- **Retrieval core:** on FinanceBench's test split, retrieval matches the oracle at 0.91 (D-030).
+- **The agent beats a retrieval pipeline, but mostly because it had more context.** On 196 held-out questions, run once, it wins 11 and loses none: 0.995 correct against 0.934. All 11 span several companies, where the pipeline had to fit every company into one 4,000-word context. Given 4,000 words per company, one model call answers 57 of 60 harder development questions, against the agent's 59, at a seventh of the cost ([D-051](docs/DECISIONS.md#d-051-is-the-gain-the-agent-or-the-context)).
+- **For a ratio of reported figures, no model is needed.** A plain query over SEC's structured data matches the agent on all 26 comparison and screening questions, in about 10 ms (D-050). The Compare and Screen pages show that table first.
+- **0.995 is not a claim about hard questions.** Most of the numeric answers come from the same structured data the agent can query, so the score shows that it finds and combines the right rows (D-044). On 27 public questions graded by rubrics people wrote, it scores **47.2 of 100**. The benchmark's [leaderboard](https://www.vals.ai/benchmarks/fabv2-1), on private questions with its own grader, had the same model at 65.8 in November 2026.
 
-188 of the 196 test answers replay from the response cache, so the stack runs with no cloud credentials ([Run it](#run-it)). Every component was kept only by a rule written before its run, and every result links to a committed run file; the 49 decisions are in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+## Limits
+
+- 33 companies, fiscal 2023 to 2026. The demo replays the answers that were evaluated; only the Compare and Screen tables take any selection.
+- 40 of the 196 test answers keep at least one amount that nothing they cite confirms. The page lists them. Percentages and fiscal periods are not checked (D-048).
+- An answer marked correct can still hold a wrong figure beside the right conclusion. One was found by reading: a prior year's revenue ([error analysis](docs/ERROR_ANALYSIS.md#analyst-test-split-the-agents-misses-d-037)).
+- Test questions are built from templates by program and verified by program. No finance professional has reviewed them, and nobody outside the project has used the system.
+- It is not investment advice, and it is not a compliance-ready product: [what an adopter would still need](docs/PRODUCT.md#using-it-in-a-regulated-firm).
 
 ## What it does
 
 | Page and endpoint | What it answers |
 |---|---|
-| **Ask** (`POST /ask`) | Any question about the 33 covered companies: a figure, a trend, a ratio, an explanation from MD&A, an earnings release |
-| **Compare** (`POST /compare`) | Which of a few companies had the highest or lowest value of a ratio in a fiscal year |
-| **Screen** (`POST /screen`) | Which of a list of companies saw a ratio fall from one fiscal year to the next |
+| **Ask** (`POST /ask`) | A figure, a trend, a ratio, a reason given in the filing, an earnings release |
+| **Compare** (`POST /ratios`, `POST /compare`) | Which of a few companies had the highest or lowest ratio in a fiscal year: the table, then the agent's cited answer |
+| **Screen** (`POST /ratios`, `POST /screen`) | Which of up to 12 companies saw a ratio fall from one year to the next |
 
-Each answer comes with its status, the cited pages linked to EDGAR, the cited XBRL facts, the calculations, the figures the verifier could not confirm, the critic's verdict, and its cost and trace. A known gap: the "declined" status comes from the agent's own flag, which it set on only 1 of the 9 unanswerable test questions, though all 9 answers say the figure is not reported (D-043).
+Each answer comes with the cited pages and XBRL facts linked to EDGAR, the calculations, the amounts the check could not confirm, and its cost and trace. XBRL is the tagged, machine-readable form of the figures in a filing.
 
 ## How it works
 
@@ -40,80 +49,80 @@ flowchart LR
     K --> R[Answer with citations,<br/>calculations, checks, cost]
 ```
 
-- **Tools.** `xbrl_facts`: read-only SQL over SEC's XBRL company facts, with each company's own fiscal years. `search_filing`: the v2 retrieval core, dense search over 256-word chunks of one filing. `calculator`: arithmetic with every step recorded.
-- **Verifier.** Each amount must appear on a cited page or match a cited fact. The rest go back to the model once, and any still unconfirmed are listed with the answer; 40 of the 196 test answers carry one. It compares values, not periods, and does not read percentages (D-048).
-- **Workers and critic.** One worker per company, then a combining agent: on the stress set, 46 to 55 of 60. A critic accepts or revises the answer: 56 to 59 (D-036).
-- **Model and limits.** `gemini-3.8-flash` on Vertex AI, with a step limit, a token budget and a time limit per question. Every call is cached by its full request.
+- **Search** is dense retrieval over 256-word chunks of one filing. BM25, hybrid search and two small rerankers were tried and ranked financial tables worse. There is no vector database: a filing is about 280 chunks.
+- **The verifier is a program, not a model.** It looks for each amount on the cited page or in the cited fact. What fails goes back to the model once.
+- **The model** is `gemini-3.8-flash` on Vertex AI. Every call is cached by its full request, which is how 188 of the 196 test answers replay exactly without credentials.
 
-## How it is evaluated
+## Results
 
-At three levels: FinanceBench's open sample for cited answers about one filing; an analyst set built for this (100 dev, 196 test questions) for the agent; and the Finance Agent Benchmark's public questions as an outside reference. Each ablation's keep rule is written in DECISIONS before it runs. Comparisons are paired. A test split runs once, on a setup frozen and committed first. Gold comes from XBRL or the filing text by program, never by hand (D-024, D-032). The sets and the scoring: [`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md).
-
-## Results: analyst test split (run once)
-
-Judged by `gemini-3.1-pro-preview`, with exact 95% intervals ([`intervals/analyst_test.json`](evals/results/intervals/analyst_test.json), D-049). Cost is a high estimate from list prices.
+The analyst test split, run once on a setup committed beforehand, judged by `gemini-3.1-pro-preview`, with exact 95% intervals ([run](evals/results/compare/analyst_test.json), [intervals](evals/results/intervals/analyst_test.json)). Cost is a high estimate from list prices.
 
 | Setting | Correct | Cost per 100 questions | Median latency |
 |---|---|---|---|
-| v2 pipeline (retrieval, one call) | 0.934 (0.889–0.964) | $2 | 6 s |
-| Oracle (gold evidence pages given) | 0.980 (0.949–0.994) | $2 | 6 s |
+| Pipeline: retrieval, one call | 0.934 (0.889–0.964) | $2 | 6 s |
+| Oracle: given the right pages | 0.980 (0.949–0.994) | $2 | 6 s |
 | Single agent with verifier | 0.985 (0.956–0.997) | $8 | 35 s |
-| **Final agent:** per-company workers, verifier, critic | **0.995 (0.972–1.000)** | $16 | 46 s |
+| **Served agent:** worker per company, verifier, critic | **0.995 (0.972–1.000)** | $16 | 46 s |
 
-- **Against the pipeline:** +5.6 points (+2.6 to +8.7), 11 wins and no losses, p = 0.001, all on peer comparisons and screens, which the pipeline declines. Against the single agent: 2 wins and no losses, not significant.
-- **Declines:** all 9 unanswerable questions, and none of the 187 answerable ones (D-043).
-- **The one miss** is a gold error found in review. It is listed, not edited.
-- **Read with D-044:** on 145 of the 156 questions with XBRL gold, the agent's own queries returned every gold value. On the 40 with text or absence gold, the agent and the pipeline both score 40 of 40 ([`gold_exposure/analyst_test.json`](evals/results/gold_exposure/analyst_test.json)).
+- **Against the pipeline:** +5.6 points (paired 95% interval +2.6 to +8.7) on 195 questions; one with a known error in its reference answer is left out. Against the single agent: 2 wins, no losses, not significant.
+- **Outside reference:** 47.2 of 100 (33.5–60.9) on the public questions of the Finance Agent Benchmark, with 9 of 27 meeting every required criterion. The agent has no price tool, which 7 questions need. 20 answers stopped at the 6-step limit, the likeliest main cause; a larger limit was not tested (D-038).
+- **Retrieval alone:** on the 99 FinanceBench test questions, 0.91, the same as with the gold pages given, against 0.53 with no documents (D-030).
 
-## Outside reference: Finance Agent Benchmark (run once)
-
-The 27 public questions of the [Finance Agent Benchmark](https://huggingface.co/datasets/vals-ai/finance_agent) (Vals AI, v2.1): analyst tasks over 41 companies, most outside the corpus, each graded against a weighted rubric by `gemini-3.1-pro-preview`. The frozen agent ran unchanged, with tools over all of EDGAR as it stood on 2026-03-31 and no stock-price tool (D-038).
-
-- **47.2 of 100** (33.5–60.9), with every must-pass criterion met on 9 of 27; 52.3 without the 7 questions that need a stock price.
-- **The 6-step limit decides most of it:** 20 answers stopped there. Questions split by company average 63; those one agent answers, 34.
-- **A reference, not a leaderboard score:** the leaderboard's grader and test set are private. The dataset has no license, so the repo holds answers and verdicts, not questions.
-
-## The retrieval core (v2, tag `v2.0`)
-
-Before the agent, v2 built cited answers about one filing, now the `search_filing` tool. On FinanceBench's test split, routed retrieval over all 358 filings scores 0.91, the same as an oracle given the gold pages, against 0.53 closed-book (D-030). BM25, hybrid search and rerankers were tried and rejected ([details](docs/DATA_AND_EVAL.md#the-retrieval-core-on-financebench)). The first version, and why its benchmark was invalid: [`docs/V1_POSTMORTEM.md`](docs/V1_POSTMORTEM.md).
+How the sets are built and scored: [`docs/DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md).
 
 ## Run it
 
+Needs git, [uv](https://docs.astral.sh/uv/) and about 1 GB of disk. No cloud account.
+
 ```bash
+git clone https://github.com/deepakj111/filing-analyst && cd filing-analyst
 uv run python -m filing_analyst.evals.replay_bundle fetch   # 181 MB, into data/
 docker compose up --build                                   # then open http://localhost:8501
 ```
 
-`fetch` downloads the replay bundle from the release `replay-bundle-1`: the filings, their indexes, the XBRL store and the 2,662 cache entries the test answers hit. It checks the SHA-256 against [`evals/replay_bundle.json`](evals/replay_bundle.json) and never overwrites a file in `data/` (D-042). Replay mode needs no cloud credentials and serves the 188 test questions the pages list; the other 8 return 503 (D-039). For live answers, add `compose.live.yaml` (gcloud application-default credentials) and build the corpus from EDGAR: `datasets.analyst_filings fetch` and `exhibits`, `datasets.analyst_releases fetch`, then `tools.facts load --analyst-set`.
-
-To check that the API answers exactly as the evaluation did (it passes on a fresh clone with only the bundle, [`compose run`](evals/results/api/replay_analyst_test_final_http_compose_bundle.json)):
+Without Docker, after the fetch, in two terminals:
 
 ```bash
-uv run python -m filing_analyst.evals.api_replay analyst_test final --url http://localhost:8000
+uv sync --extra ui
+FILING_ANALYST_API_OFFLINE=true FILING_ANALYST_API_NAMESPACE=answers:analyst_test:agent_verify:r0 \
+  uv run --extra ui uvicorn filing_analyst.api:app
 ```
 
-`GET /examples` lists every evaluated question with its request body. In replay, one API process answers in 49 ms at the median and levels off at 14 to 17 requests a second (D-040); [`docs/SCALING.md`](docs/SCALING.md) covers what changes at scale.
+```bash
+uv run --extra ui streamlit run src/filing_analyst/ui.py
+```
+
+To check that the API returns exactly the evaluated answers (expected: 188 identical, 8 not replayable):
+
+```bash
+uv run python -m filing_analyst.evals.api_replay analyst_test final --url http://localhost:8000 --label local
+```
+
+**Live answers** need a Google Cloud project with Vertex AI and application-default credentials. Copy `.env.example` to `.env`, set `SEC_USER_AGENT` (SEC requires a contact in it), and add `-f compose.yaml -f compose.live.yaml`. To deploy the replay demo: [`deploy/cloud_run.sh`](deploy/cloud_run.sh) (D-053).
 
 ## Documents
 
-- [`PRODUCT.md`](docs/PRODUCT.md): who it is for, and why each component exists.
-- [`ROADMAP.md`](docs/ROADMAP.md): the steps from v2 to this, and what each found.
-- [`DECISIONS.md`](docs/DECISIONS.md): every choice, its rule written first, and its result.
-- [`DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md): the sets, the scoring, and every result with its run.
-- [`ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md): every test miss, tagged with a cause.
-- [`SCALING.md`](docs/SCALING.md): the load test, and what changes for many users and all of EDGAR.
-- [`WALKTHROUGH.md`](docs/WALKTHROUGH.md): the demo, step by step, in replay mode.
-- [`experiments/`](experiments/README.md): techniques that failed their keep rule, with their code.
+- [`DECISIONS.md`](docs/DECISIONS.md): 53 decisions, each with its rule written before the run. Start with the index.
+- [`PRODUCT.md`](docs/PRODUCT.md): the problem and its evidence, related work, what it would cost, use in a regulated firm.
+- [`DATA_AND_EVAL.md`](docs/DATA_AND_EVAL.md) and [`ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md): the sets, the scoring, every result and every miss.
+- [`SCALING.md`](docs/SCALING.md): the load test, and what changes for many users.
+- [`WALKTHROUGH.md`](docs/WALKTHROUGH.md): the demo, step by step. [`ROADMAP.md`](docs/ROADMAP.md): what was built when, and what is next.
+- [`V1_POSTMORTEM.md`](docs/V1_POSTMORTEM.md): the first version, and why its benchmark was invalid. [`experiments/`](experiments/README.md): what failed its rule.
 
 ## Development
 
-Requires [uv](https://docs.astral.sh/uv/).
-
 ```bash
-uv sync                      # create .venv from uv.lock
+uv sync --extra ui
 uv run pre-commit install    # fast checks on each commit
-uv run pytest                # unit tests (no API calls)
-uv run pytest -m live        # one real Vertex AI call per model; needs gcloud ADC
+uv run pytest                # no API calls
 ```
 
-CI also runs `ruff`, `mypy` and a `pip-audit` of the pinned dependencies in `uv.lock`.
+CI also runs `ruff`, `mypy` and `pip-audit`.
+
+## Licence and data
+
+The code is under the [MIT licence](LICENSE). The data is not:
+
+- **FinanceBench** (Patronus AI, [paper](https://arxiv.org/abs/2311.11944), [dataset](https://huggingface.co/datasets/PatronusAI/financebench)) is under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Answer files under `evals/results` repeat its questions and reference answers; model answers and labels were added. Those files are for non-commercial use.
+- **Finance Agent Benchmark** (Vals AI): its questions and rubrics are not in this repository, only answers and verdicts.
+- **Filings and XBRL facts** come from SEC EDGAR. This project is not affiliated with the SEC or any company shown.

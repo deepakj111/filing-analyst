@@ -47,7 +47,7 @@ def test_split_is_stratified_and_stable() -> None:
 
 
 def test_porcelain_paths_survive_a_stripped_first_line() -> None:
-    from filing_analyst.evals.retrieval import porcelain_paths
+    from filing_analyst.evals.provenance import porcelain_paths
 
     status = " M docs/DECISIONS.md\n?? new.txt\nM  src/a.py"
     assert porcelain_paths(status) == ["docs/DECISIONS.md", "new.txt", "src/a.py"]

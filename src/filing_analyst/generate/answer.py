@@ -82,6 +82,9 @@ SCHEMA: dict[str, Any] = {
 }
 
 
+MAX_OUTPUT_TOKENS = 4096
+
+
 def format_excerpts(excerpts: list[Excerpt]) -> str:
     return "\n\n".join(f"[{i}] {e.label()}\n{e.text}" for i, e in enumerate(excerpts, start=1))
 
@@ -123,7 +126,7 @@ def answer_question(
     excerpts: list[Excerpt],
     *,
     model: str,
-    max_output_tokens: int = 4096,
+    max_output_tokens: int = MAX_OUTPUT_TOKENS,
     thinking_budget: int | None = None,
     fiscal_year_note: bool = False,
 ) -> Answer:

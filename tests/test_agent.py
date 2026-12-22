@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from filing_analyst.agent import toolset as ts
-from filing_analyst.agent.loop import run_agent
+from filing_analyst.agent.loop import parse_final, run_agent
 from filing_analyst.agent.toolset import FINAL, Tool
 from filing_analyst.llm import Step
 
@@ -217,3 +217,11 @@ def test_a_revision_that_drops_every_number_leaves_the_first_answer() -> None:
     )
     r = run_agent(llm, "q", [], model="m", check=lambda a: ["$5 million"])  # type: ignore[arg-type]
     assert r.answer.text.startswith("Revenue was $5")
+
+
+@pytest.mark.parametrize("citations", [[{"filing": "A", "page": "12-13"},
+                                        {"filing": "A", "page": 4}], None])  # fmt: skip
+def test_a_malformed_citation_does_not_discard_the_answer(citations: Any) -> None:
+    got = parse_final({"answer": "Not reported.", "answerable": False, "citations": citations})
+    assert (got.answerable, got.parse_failed) == (False, False)
+    assert got.cited_pages == ([("A", 3)] if citations else [])

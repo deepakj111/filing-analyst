@@ -1,4 +1,8 @@
-# Error analysis: FinanceBench dev answers
+# Error analysis
+
+Every miss, by set: [FinanceBench dev](#financebench-dev-answers), [FinanceBench test](#test-split-99-questions-run-once), [the analyst test](#analyst-test-split-the-agents-misses-d-037) and [the Finance Agent Benchmark](#finance-agent-benchmark-public-questions-the-misses-d-038).
+
+# FinanceBench dev answers
 
 Every wrong or declined answer in the dev runs that have documents (oracle and both retrieval budgets) has a cause, and every number here is reproducible. Closed-book misses are counted but not tagged:
 
@@ -146,10 +150,11 @@ Every miss of the four settings run once on the 196 test questions, read from th
 | Final agent | 1 | `analyst_ratio_053`: a gold error. The gold takes EOG's capital expenditures from one of the two lines the cash flow statement adds; the agent used both, and also gave the gold's figure as an alternative. Every setting but the oracle missed it; the oracle's answer, hedged the same way, was passed by the judge. |
 | Single agent with verifier | 3 | `analyst_peer_023` and `analyst_peer_027`: three-company peer questions where it reached its 6-step limit and returned an empty answer and the placeholder "dummy". The forced-final note and its retry (D-035) did not prevent it here. The orchestrator answers both by giving each company its own worker. Plus `analyst_ratio_053`. |
 | Oracle | 4 | Three screens whose replies were cut off at the output limit, as on stress (10 of 60 cut off there), and `analyst_single_018`, declined because the given pages did not show Intel's fiscal 2025 dividends. The oracle is a single call with no room to finish a long screen; it is a reference, not a ceiling, on screens. |
-| v2 pipeline | 13 | 11 declines on peer and screen questions, whose figures span filings the router does not combine. Plus the two gold-error questions. |
+| v2 pipeline | 13 | 11 on peer and screen questions, all declined. The router finds the companies' filings; one 4,000-word context shared by 3 to 12 companies then has no room for their figures (D-051). Plus the two gold-error questions. |
 
 **What it changes.**
-- The pipeline's only failure type on this split is the one the agent was built for (D-031). On single-filing questions it matches the agent.
+- The pipeline's only failure type on this split is questions over several companies. On the rest it matches the agent. On the stress set, the same pipeline with 4,000 words for each company answers 57 of 60 against the agent's 59, so the cause was the shared context (D-051).
+- **An answer marked correct can hold a wrong figure.** `analyst_screen_006` names the right companies and gives Starbucks' fiscal 2024 revenue as $35,976.0M, which is fiscal 2023's, instead of $36,176.2M (D-048). It was found by reading, not by any score.
 - A placeholder can still reach the user from the single agent at its step limit. The API returns a final answer under 25 characters with the status "no answer", not the text (D-039).
 - The judge treats hedged answers inconsistently (ratio_053). D-019 noted the same on wrong-reason declines.
 - The step limit is reached often without costing answers: 94 of the final agent's 196 answers were written on the forced last step, and the only miss among them is ratio_053 (D-037, found in review). A larger limit was not tried on test.

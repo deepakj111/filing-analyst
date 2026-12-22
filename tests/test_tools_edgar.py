@@ -5,9 +5,12 @@ from __future__ import annotations
 import io
 import json
 import os
+import threading
 import urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -116,13 +119,25 @@ def test_filing_documents_come_with_their_declared_type(served: dict[str, Any]) 
     ]  # fmt: skip
 
 
-def test_fulltext_hits_carry_company_form_date_and_document() -> None:
-    data = {"hits": {"total": {"value": 38}, "hits": [{
-        "_id": "0001437749-26-021496:crws20260329_10k.htm",
-        "_source": {"ciks": ["0000025895"], "display_names": ["CROWN CRAFTS INC  (CRWS)"],
-                    "form": "10-K", "file_date": "2026-06-24", "period_ending": "2026-03-29",
-                    "adsh": "0001437749-26-021496"},
-    }]}}  # fmt: skip
-    total, hits = edgar.parse_fulltext(data, limit=10)
-    assert total == 38
-    assert hits[0].document == "crws20260329_10k.htm" and hits[0].filed == date(2026, 6, 24)
+def test_no_contact_address_is_an_error_a_tool_can_report(monkeypatch: pytest.MonkeyPatch) -> None:
+    """SystemExit went through the agent loop's `except Exception` and failed the request."""
+    monkeypatch.setattr(edgar, "get_settings", lambda: SimpleNamespace(sec_user_agent=""))
+    with pytest.raises(RuntimeError, match="SEC_USER_AGENT"):
+        edgar.fetch(edgar.TICKERS)
+
+
+def test_threads_fetching_one_url_do_not_share_a_temporary_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    together = threading.Barrier(8)
+
+    def fetch(url: str) -> bytes:
+        together.wait()
+        return b"x" * 100_000
+
+    monkeypatch.setattr(edgar, "cache_dir", lambda: tmp_path)
+    monkeypatch.setattr(edgar, "fetch", fetch)
+    with ThreadPoolExecutor(8) as pool:
+        got = list(pool.map(edgar.get, [edgar.TICKERS] * 8))
+    assert {len(b) for b in got} == {100_000}
+    assert len(list(tmp_path.iterdir())) == 1

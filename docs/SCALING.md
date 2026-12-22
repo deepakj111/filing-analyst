@@ -105,12 +105,16 @@ Measured on the analyst corpus: 33 companies and 144 filings (111 10-Ks and 33 e
 - **SEC's fair-access limit** (10 requests per second, which the EDGAR client keeps under) caps how fast filings can be fetched. A full backfill is a batch job, not something to do at question time.
 - **The evaluation does not scale on its own.** The analyst set's gold is built from XBRL for 33 companies (D-032). More companies would need the same builder run on them, and new test questions answered once, before any claim about accuracy on them.
 
+## Known limits of the live path
+
+- **No wall-clock limit per question.** Steps and tokens are bounded, and each model call and facts query has a time limit, but a question can still take minutes (the longest took 396 s of model time).
+- **The verifier doesn't read amounts written with "trillion"** or with the minus sign before the dollar sign. Changing how it reads amounts would change what is sent back to the model, and the tested answers would no longer replay. It belongs in the next frozen version.
+
 ## What would change first
 
 1. Live questions as jobs, with the steps streamed.
 2. A shared limiter against the model provider's quota, counting each per-company agent.
 3. A shared response cache.
-4. `OPENBLAS_NUM_THREADS=1` (measured: half the CPU, same latency).
-5. Done in D-041: a facts query that times out in the verifier leaves that figure unconfirmed instead of returning a 500 (found in D-040). While the response is built, the answer is a 200 with the figure unconfirmed. In the agent loop the figure is sent back to the model like any unconfirmed one: live, that is one more model turn; in replay, that note was never recorded, so the request gets the replay miss's 503. The four-worker load test was not run again.
-6. Several workers per container, only once the stall in D-040 is found.
-7. Larger output limits for the critic and the combining agent (D-038, D-039), measured against a rule written first.
+4. `OPENBLAS_NUM_THREADS=1` for compose as well (measured: half the CPU, same latency). The public demo's image already sets it (D-053).
+5. Several workers per container, only once the stall in D-040 is found.
+6. Larger output limits for the critic and the combining agent (D-038, D-039), measured against a rule written first.

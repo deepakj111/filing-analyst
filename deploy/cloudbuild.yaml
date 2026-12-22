@@ -1,0 +1,9 @@
+# Builds the demo target and pushes it. Run through deploy/cloud_run.sh.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    env: [DOCKER_BUILDKIT=1]
+    args: [build, --target=demo, --tag=$_IMAGE, .]
+images: [$_IMAGE]
+timeout: 1200s
+options:
+  logging: CLOUD_LOGGING_ONLY

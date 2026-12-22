@@ -41,7 +41,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from filing_analyst.evals.retrieval import git_state
+from filing_analyst.evals.provenance import git_state
 
 POINTER = Path("evals/replay_bundle.json")  # the published archive: URL, size, SHA-256
 DIST = Path("dist")

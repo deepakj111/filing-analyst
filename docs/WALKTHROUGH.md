@@ -1,6 +1,6 @@
 # Walkthrough: the demo, step by step
 
-A script for a recorded tour of about five minutes. It runs in replay mode: every answer comes from the evaluation's response cache, with no cloud credentials and no model calls, so each answer shown is the one that was scored on the analyst test split (D-037, D-039). The question ids are rows of [`analyst_test/final`](../evals/results/answers/analyst_test/final/answers.jsonl). What to point out was read from the API's replayed responses to these questions on 2026-12-07, and the verifier lines again after D-046 added the too-round list.
+A tour of about five minutes, in replay mode: each of the agent's answers comes from the evaluation's response cache, so it is the one that was scored on the analyst test split (D-037, D-039). The question ids are rows of [`analyst_test/final`](../evals/results/answers/analyst_test/final/answers.jsonl). Four of the questions are buttons on the Ask page.
 
 ## Before recording
 
@@ -25,11 +25,11 @@ On the home page: a research assistant over SEC filings. An agent queries XBRL f
 
 ## 2. A ratio, with the arithmetic shown (45 s)
 
-**Ask** tab, pick from "Evaluated questions": *What was Oracle's operating margin (operating income as a percentage of total revenue) for fiscal 2025?* (`analyst_ratio_010`).
+**Ask** tab, the first button, or pick from "Evaluated questions": *What was Oracle's operating margin (operating income as a percentage of total revenue) for fiscal 2025? Round to one decimal place.* (`analyst_ratio_010`).
 
 Point out:
 - the answer, 30.8%, with Oracle's fiscal year end (May 31, 2025): fiscal years are the company's own;
-- the **XBRL facts** table: operating income and revenue, each with its accession number;
+- the **XBRL facts cited** table: operating income and revenue as stored, each with its period end and a link to the filing;
 - the **Calculations** table: `operating_income / total_revenues * 100`, with its inputs, computed by the calculator, not by the model;
 - the verifier line: 4 of 4 figures found in what the answer cites; the critic accepted the answer;
 - the caption: steps, tool calls, tokens, estimated cost, and "replayed from the cache".
@@ -60,18 +60,18 @@ The page shows no "declined" banner here: the agent set its own `answerable` fla
 
 ## 6. A peer comparison, split by company (60 s)
 
-**Compare** tab, pick: Microsoft, Oracle and Salesforce, operating margin, fiscal 2025, highest (`analyst_peer_004`). The page writes the analyst set's own question from the form.
+**Compare** tab, pick: Microsoft, Oracle and Salesforce, operating margin, fiscal 2025, highest (`analyst_peer_004`). The table appears at once: each company's margin, inputs and year end, computed from XBRL with no model. Then **Ask the agent for a cited answer**.
 
 Point out:
 - the caption: "split by company: …". Each company got its own worker with its own 6 steps, run in parallel, and a combining agent compared their reports;
 - the calculations table: each worker's margin, labelled with its company, then the combining agent's own comparison;
 - 22 steps in all across the workers, and about $0.27 of model cost;
 - each company's fiscal year end is stated, since they differ;
-- this question type is where the agent beats the retrieval pipeline, which declines when figures span filings (11 wins, 0 losses on test).
+- the table already had the answer. For a ratio of tagged figures the agent adds citations and wording, not accuracy (D-050). Its 11 wins over the pipeline on test are all on this kind of question, and most of that gain is context, not agents (D-051).
 
 ## 7. A screen (40 s)
 
-**Screen** tab, pick the eight-company question on capital expenditures as a percentage of revenue, fiscal 2023 to 2024 (`analyst_screen_005`).
+**Screen** tab, pick the eight-company question on capital expenditures as a percentage of revenue, fiscal 2023 to 2024 (`analyst_screen_005`). The table comes first here too; then ask the agent.
 
 Point out:
 - eight workers, one per company, 54 steps in all, about $1.00 of model cost: the most expensive kind of question;
@@ -87,8 +87,8 @@ Point out: releases come weeks before the 10-Q and have no XBRL statements, so t
 ## 9. The trace, and what replay means (30 s)
 
 - Open **Trace** on any answer: every model turn and tool call, with arguments, result size and latency.
-- Type a new question of your own in **Ask**. In replay mode the API refuses it with "only questions already in the response cache can be answered" (a 503), rather than answering something that was never evaluated. Live mode (`compose.live.yaml`) answers anything, with Vertex AI credentials.
+- Type a new question of your own in **Ask**. In replay mode the page says it has no answer to replay, and the API returns a 503. Live mode (`compose.live.yaml`) answers anything, with Vertex AI credentials.
 
 ## 10. Close (20 s)
 
-The README's results: +5.6 points over the pipeline on 196 held-out analyst questions, all of it on questions spanning several companies; 47.2 of 100 on the public Finance Agent Benchmark questions as an outside reference; 0.995 overall, with the limit stated beside it: the numeric gold is built from the XBRL rows the agent's own tool serves (D-044); every component kept only by a rule written before its run ([`DECISIONS.md`](DECISIONS.md)).
+The README's findings: 11 wins and no losses against the pipeline on 196 held-out questions, most of it explained by context per company (D-051); a plain query matching the agent on comparisons (D-050); 47.2 of 100 on the public Finance Agent Benchmark questions; and the limits, starting with the 40 answers that keep an unconfirmed amount.

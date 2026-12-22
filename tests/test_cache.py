@@ -1,4 +1,7 @@
+import sqlite3
 from pathlib import Path
+
+import pytest
 
 from filing_analyst.cache import ResponseCache, request_key
 
@@ -51,3 +54,28 @@ def test_an_open_reader_does_not_block_a_write(tmp_path: Path) -> None:
     assert time.monotonic() - start < 1
     reader.rollback()
     assert cache.get("k2") == {"v": 2}
+
+
+def test_a_read_only_cache_serves_and_never_writes(tmp_path: Path) -> None:
+    path = tmp_path / "c.sqlite"
+    writer = ResponseCache(path)
+    writer.put("k", "ns", {"text": "a"})
+    writer.close()
+    before = path.read_bytes()
+    cache = ResponseCache(path, read_only=True)
+    assert cache.get("k") == {"text": "a"} and cache.get("other") is None
+    assert cache.has_namespace("ns") and not cache.has_namespace("elsewhere")
+    with pytest.raises(sqlite3.OperationalError):
+        cache.put("k2", "ns", {"text": "b"})
+    assert path.read_bytes() == before
+
+
+def test_a_read_only_cache_works_in_a_folder_it_cannot_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "c.sqlite"
+    writer = ResponseCache(path)
+    writer.put("k", "ns", {"text": "a"})
+    writer.close()
+    monkeypatch.setattr("filing_analyst.cache.os.access", lambda *a: False)
+    assert ResponseCache(path, read_only=True).get("k") == {"text": "a"}

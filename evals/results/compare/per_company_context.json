@@ -1,0 +1,62 @@
+{
+  "arm": "per_company_context",
+  "pairs": {
+    "analyst_stress/orchestrator_critic_checked:analyst_per_company/rag_w4000_per_company": {
+      "paired": 60,
+      "unjudged_or_failed": 0,
+      "failed": 0,
+      "correct": {
+        "baseline": 0.9833,
+        "arm": 0.95,
+        "diff": -0.0333,
+        "diff_ci95": [
+          -0.1,
+          0.0333
+        ],
+        "wins": 1,
+        "losses": 3,
+        "mcnemar_p": 0.625,
+        "win_ids": [
+          "analyst_stress_combined_004"
+        ],
+        "loss_ids": [
+          "analyst_stress_combined_006",
+          "analyst_stress_peer_002",
+          "analyst_stress_screen_004"
+        ]
+      },
+      "numeric_correct": {
+        "baseline": 0.9167,
+        "arm": 0.9167,
+        "diff": 0.0,
+        "diff_ci95": [
+          -0.25,
+          0.25
+        ],
+        "wins": 1,
+        "losses": 1,
+        "mcnemar_p": 1.0,
+        "touched": {
+          "n": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_ids": [],
+          "loss_ids": []
+        },
+        "untouched": {
+          "n": 12,
+          "wins": 1,
+          "losses": 1,
+          "win_ids": [
+            "analyst_stress_combined_004"
+          ],
+          "loss_ids": [
+            "analyst_stress_combined_006"
+          ]
+        },
+        "missing": 48
+      }
+    }
+  },
+  "decision": null
+}

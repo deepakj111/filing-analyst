@@ -1,15 +1,16 @@
 [project]
 name = "filing-analyst"
-version = "2.1.0"
+version = "2.2.0"
 description = "Question answering over SEC 10-K/10-Q filings with cited retrieval and reproducible evaluation."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.13"
 authors = [{ name = "Deepak Jangra" }]
 dependencies = [
     "bm25s>=0.2",
     "duckdb>=2.0.1",
     "fastapi>=0.115",
-    "flashrank>=0.2.10",
     "google-genai>=3.6",
     "numpy>=2.0",
     "pydantic-settings>=2.6",
@@ -26,6 +27,7 @@ ui = [
 
 [dependency-groups]
 dev = [
+    "flashrank>=0.2.10",  # only the reranker experiment (D-015); the service never loads it
     "pytest>=8.3",
     "ruff>=0.9",
     "mypy>=1.13",

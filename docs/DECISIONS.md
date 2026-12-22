@@ -6,6 +6,68 @@ decision is made and updated when measurements arrive.
 
 ---
 
+## Index
+
+Five that changed the direction: D-001, D-031, D-044, D-050 and D-051.
+
+| | Decision | Outcome |
+|---|---|---|
+| [D-001](#d-001-rebuild-v1-instead-of-patching-it) | Rebuild v1 instead of patching it | Kept. v1's benchmark was invalid |
+| [D-002](#d-002-call-gemini-through-the-google-genai-sdk-directly) | Call Gemini through the google-genai SDK directly | Kept |
+| [D-003](#d-003-exact-match-response-cache-no-semantic-cache) | Exact-match response cache; no semantic cache | Kept. Exact replay depends on it |
+| [D-004](#d-004-uv-for-packaging-audit-the-lock-file-not-the-environment) | uv for packaging; audit the lock file, not the environment | Kept |
+| [D-005](#d-005-financebench-open-sample-is-the-headline-benchmark-with-the-papers-full-filing-set) | FinanceBench open sample is the headline benchmark, with the paper's full filing set | Kept; licence statement corrected |
+| [D-006](#d-006-gold-answers-come-from-an-authoritative-source-or-a-human-check-never-only-from-a-model) | Gold answers come from an authoritative source or a human check, never only from a model | Kept |
+| [D-007](#d-007-pdf-text-extraction-with-pypdfium2) | PDF text extraction with pypdfium2 | Kept |
+| [D-008](#d-008-exact-vector-search-in-memory-no-vector-database-yet) | Exact vector search in memory; no vector database yet | Kept. A filing is about 280 chunks |
+| [D-009](#d-009-fixed-devtest-split-of-financebench) | Fixed dev/test split of FinanceBench | Kept |
+| [D-010](#d-010-evaluation-protocol) | Evaluation protocol | Kept; exact intervals added in D-049 |
+| [D-011](#d-011-chunk-size-256-words-chunks-bounded-by-pages) | Chunk size: 256 words, chunks bounded by pages | Kept over whole pages and 512 words |
+| [D-012](#d-012-bm25-and-hybrid-search-rejected) | BM25 and hybrid search: rejected | Rejected: both ranked worse than dense |
+| [D-013](#d-013-route-questions-to-filings-by-company-and-fiscal-year) | Route questions to filings by company and fiscal year | Kept: small gain, repeated on test |
+| [D-014](#d-014-evidence-level-retrieval-metrics-primary-metric-fixed) | Evidence-level retrieval metrics; primary metric fixed | Kept |
+| [D-015](#d-015-reranker-candidates-local-open-cross-encoders-first) | Reranker candidates: local open cross-encoders first | Rejected: evidence MRR fell from 0.70 to 0.33–0.42 |
+| [D-016](#d-016-final-retrieval-setup-and-its-one-time-test-split-result) | Final retrieval setup and its one-time test-split result | Test hit@5 0.92 with routing |
+| [D-017](#d-017-no-further-reranker-experiments-before-generation) | No further reranker experiments before generation | Kept |
+| [D-018](#d-018-answer-generation-and-the-llm-judge) | Answer generation and the LLM judge | Kept: 4,000 words over 2,000 |
+| [D-019](#d-019-judge-validation-round-1-cross-model-agreement-gold-disputes-logged) | Judge validation, round 1: cross-model agreement; gold disputes logged | Judges agree at κ = 0.94 |
+| [D-020](#d-020-reported-figures-from-sec-companyfacts-with-the-fiscal-year-trap-handled) | Reported figures from SEC companyfacts, with the fiscal-year trap handled | Kept |
+| [D-021](#d-021-the-edgar-corpus-and-a-numeric-question-set-with-gold-from-xbrl) | The EDGAR corpus and a numeric question set with gold from XBRL | 12 filings, 32 numeric questions |
+| [D-022](#d-022-running-the-edgar-set-same-runner-plus-an-exact-numeric-score) | Running the EDGAR set: same runner, plus an exact numeric score | 32 of 32 with retrieval, 5 of 32 without |
+| [D-023](#d-023-narrative-unanswerable-and-false-premise-questions-drafted-with-quotes-kept-only-when-verified) | Narrative, unanswerable and false-premise questions: drafted with quotes, kept only when verified | 16 of 18 drafts kept |
+| [D-024](#d-024-the-narrative-set-is-machine-verified-and-human-labels-are-dropped) | The narrative set is machine-verified, and human labels are dropped | Kept: labelled machine-verified everywhere |
+| [D-025](#d-025-what-the-dev-error-analysis-changes) | What the dev error analysis changes | Led to D-026 |
+| [D-026](#d-026-two-candidate-arms-with-the-keep-rule-fixed-before-they-run) | Two candidate arms, with the keep rule fixed before they run | Abbreviations kept, fiscal-year note rejected |
+| [D-027](#d-027-the-api-and-ui-run-the-evaluated-pipeline-and-prove-it-by-replay) | The API and UI run the evaluated pipeline, and prove it by replay | Kept, extended in D-039 |
+| [D-028](#d-028-resuming-vertex-ai-calls-after-an-access-cut-off-throttled-in-a-fixed-order) | Resuming Vertex AI calls after an access cut-off: throttled, in a fixed order | Done |
+| [D-029](#d-029-every-financebench-gold-answer-is-checked-the-same-way-and-the-check-only-flags) | Every FinanceBench gold answer is checked the same way, and the check only flags | 3 of 150 gold answers contradict the filing |
+| [D-030](#d-030-an-end-to-end-review-before-the-test-run-fixes-a-new-run-order-and-what-v2-wont-do) | An end-to-end review before the test run: fixes, a new run order, and what v2 won't do | FinanceBench test 0.91, same as the oracle |
+| [D-031](#d-031-the-system-becomes-a-research-assistant-over-sec-filings-and-retrieval-becomes-one-of-its-tools) | The system becomes a research assistant over SEC filings, and retrieval becomes one of its tools | Done |
+| [D-032](#d-032-the-analyst-set-design-fixed-before-any-question-is-generated) | The analyst set: design fixed before any question is generated | 296 questions: 100 dev, 196 test |
+| [D-033](#d-033-the-agents-tools-plain-functions-with-fixed-contracts-built-and-tested-before-the-agent) | The agent's tools: plain functions with fixed contracts, built and tested before the agent | Done |
+| [D-034](#d-034-search_filing-its-regression-check-and-the-v2-baseline-on-analyst-dev) | `search_filing`, its regression check, and the v2 baseline on analyst dev | Baseline 0.94 on dev |
+| [D-035](#d-035-one-agent-with-tools-and-the-rules-its-ablations-are-judged-by) | One agent with tools, and the rules its ablations are judged by | XBRL and search kept, whole sections dropped, 6 steps |
+| [D-036](#d-036-more-agent-techniques-are-tried-each-against-a-rule-written-first) | More agent techniques are tried, each against a rule written first | Verifier, workers and critic kept; planning dropped |
+| [D-037](#d-037-the-setup-is-frozen-and-the-analyst-test-split-is-run-once) | The setup is frozen, and the analyst test split is run once | 0.995 against 0.934 for the pipeline |
+| [D-038](#d-038-the-finance-agent-benchmarks-public-questions-an-outside-reference-with-edgar-wide-tools-and-a-rubric-grader) | The Finance Agent Benchmark's public questions: an outside reference, with EDGAR-wide tools and a rubric grader | 47.2 of 100 |
+| [D-039](#d-039-the-product-surface-an-api-over-the-frozen-agent-served-from-the-cache) | The product surface: an API over the frozen agent, served from the cache | 188 of 196 answers replay |
+| [D-040](#d-040-load-test-of-the-replay-service-and-what-scaling-would-change) | Load test of the replay service, and what scaling would change | One process per container; 4 workers failed |
+| [D-041](#d-041-a-facts-look-up-that-times-out-in-the-verifier-leaves-the-figure-unconfirmed) | A facts look-up that times out in the verifier leaves the figure unconfirmed | Done |
+| [D-042](#d-042-a-replay-bundle-so-anyone-can-run-the-demo-without-the-authors-data) | A replay bundle, so anyone can run the demo without the author's data | 181 MB, checked by hash |
+| [D-043](#d-043-decline-precision-how-often-a-decline-is-right-by-the-status-the-api-shows-and-by-the-judge) | Decline precision: how often a decline is right, by the status the API shows and by the judge | Flag set on 1 of 9 declines |
+| [D-044](#d-044-the-analyst-sets-numeric-gold-is-a-row-the-agents-own-tool-serves) | The analyst set's numeric gold is a row the agent's own tool serves | Limits what D-037 can show |
+| [D-045](#d-045-a-declined-status-read-from-the-answers-first-sentence-tried-not-kept) | A "declined" status read from the answer's first sentence: tried, not kept | Rejected by its rule |
+| [D-046](#d-046-how-often-the-figure-check-confirms-by-chance-and-figures-too-round-to-check) | How often the figure check confirms by chance, and figures too round to check | Round figures reported apart |
+| [D-047](#d-047-the-exact-numeric-scorer-misread-full-dollar-amounts-and-stated-decreases) | The exact numeric scorer misread full dollar amounts and stated decreases | Exact score 0.90 to 0.95; no decision moved |
+| [D-048](#d-048-what-the-verifier-and-the-critic-guarantee-measured-on-the-test-run) | What the verifier and the critic guarantee, measured on the test run | 40 of 196 answers keep an unconfirmed amount |
+| [D-049](#d-049-exact-intervals-for-accuracy-near-100) | Exact intervals for accuracy near 100% | Final agent 0.972 to 1.000 |
+| [D-050](#d-050-a-table-look-up-for-structured-comparisons-and-what-the-agent-adds-to-it) | A table look-up for structured comparisons, and what the agent adds to it | A plain query answers 26 of 26 |
+| [D-051](#d-051-is-the-gain-the-agent-or-the-context) | Is the gain the agent, or the context? | Mostly the context: 57 of 60 against 59 |
+| [D-052](#d-052-a-cited-xbrl-fact-is-shown-with-its-stored-value-period-and-filing) | A cited XBRL fact is shown with its stored value, period and filing | Done |
+| [D-053](#d-053-the-public-demo-one-container-replay-only) | The public demo: one container, replay only | Done |
+
+---
+
 ## D-001 Rebuild v1 instead of patching it
 
 **Decision.** Tag v1 as `v1-prototype` and rebuild a small system from scratch. The few useful v1 pieces get ported deliberately.
@@ -56,7 +118,7 @@ decision is made and updated when measurements arrive.
 - Two listed filings (Intel 8-Ks dated 2023-02-10 and 2023-08-16) cannot be parsed by PDFium. Neither is referenced by any question.
 - The shared index therefore covers **358 filings** (53,180 pages, about 27M words; [`corpus_stats.json`](../evals/results/corpus_stats.json)), and every filing a question needs is included.
 
-**Limits.** n=150 gives roughly ±8 percentage points of 95% confidence interval on accuracy, so paired tests are needed to compare configurations. The data is CC-BY-NC-4.0 (per its Hugging Face release) and is not redistributed here.
+**Limits.** n=150 gives roughly ±8 percentage points of 95% confidence interval on accuracy, so paired tests are needed to compare configurations. The data is CC-BY-NC-4.0 (per its Hugging Face release) and the source filings are not redistributed here. **Corrected 2026-12-22:** this entry said the data itself was not redistributed, which was wrong. The saved answer files under `evals/results` repeat FinanceBench's questions and gold answers. The README now gives the attribution and the non-commercial licence those files fall under.
 
 ---
 
@@ -180,6 +242,8 @@ Paired bootstrap differences (256 minus the alternative, 95% CI):
 - The best hybrid (BM25 weight 0.25) is still worse than dense on ranking: MRR −0.119 [−0.209, −0.031]. Its gain at finding the right filing, +0.020 [0.000, +0.059], is within noise.
 
 So exact company and year terms didn't make BM25 useful for picking the filing either.
+
+**Outside evidence (added 2026-12-22).** An independent study on the same 150 questions found the same order: dense, then hybrid, then BM25 ([arXiv 2602.17981](https://arxiv.org/abs/2602.17981)). A larger benchmark whose queries were rewritten to carry the company and year found BM25 ahead ([arXiv 2604.01733](https://arxiv.org/abs/2604.01733)). So this result is specific to questions phrased like FinanceBench's.
 
 **What the shared setting does show.** Dense loses hit@5 −0.118 [−0.216, −0.039] and MRR −0.134 [−0.210, −0.070] compared with knowing the filing. The next experiment routes each question to its likely filings (company, fiscal period, form type) before searching.
 
@@ -1381,7 +1445,7 @@ Raw accuracy is the headline. Since only misses were checked, the adjustment fav
 **What this shows, and what it doesn't.**
 - On held-out questions, the agent beats the v2 pipeline, and the gain is where the design says it should be: questions that span several companies. On the 170 questions the orchestrator did not split, the agent and the pipeline give the same verdicts; the pipeline was already strong on single-filing questions (D-034).
 - **This set is near its ceiling for agents:** the single agent already scores 0.985. The test cannot separate the orchestrator and critic from a cheaper single agent, except on the 26 split questions. For routing (step 7), the evidence is: split questions gain from the orchestrator; on the rest, the single agent gives the same verdicts at about half the cost.
-- The questions are built from templates by the same code as dev and stress (D-032), so this is a held-out split of one distribution, not an outside benchmark. The Finance Agent Benchmark extension is the outside reference.
+- The questions are built from templates by the same code as dev and stress (D-032), so this is a held-out split of one distribution, not an outside benchmark. A peer comparison can also be guessed: with no documents, the model got 8 of 10 on dev (D-034). The Finance Agent Benchmark extension is the outside reference.
 
 **Found in review (2026-12-08); no result changes.**
 - **Most answers are written on the forced last step.** 94 of the final agent's 196 test answers stopped at the step limit, 1 after an empty turn, and 101 ended on their own ([`final/summary.json`](../evals/results/answers/analyst_test/final/summary.json)). The single agent with the verifier stopped at the limit on 103 ([`agent_verify/summary.json`](../evals/results/answers/analyst_test/agent_verify/summary.json)). On the last allowed step the model may only call `final_answer` (D-035), so most of these are complete answers written on that turn: all but one of the final agent's 94 were judged correct, and the miss is the gold error above. The rate matches dev, where the 6-step limit was chosen (61 of 100 for the single agent, [`no_sections_s6`](../evals/results/answers/analyst_dev_agent/no_sections_s6/summary.json); 59 for the final setup, [`orchestrator_critic_checked`](../evals/results/answers/analyst_dev_agent/orchestrator_critic_checked/summary.json)). For a question the orchestrator split, the reason is the combiner's; a worker that stopped at its limit is not counted. The API shows the reason in `stopped`.
@@ -1407,7 +1471,7 @@ Raw accuracy is the headline. Since only misses were checked, the adjustment fav
 
 **How it is reported.** As a reference, not a benchmark score: the grader differs from the benchmark's, the leaderboard uses a private test set, and 27 questions give a wide interval. The published reference harness was not run; it needs keys for a paid EDGAR API and a web search API.
 
-**Data.** The dataset declares no license. Its files stay in `data/` (not tracked). Committed results hold question numbers, types, the agent's answers and the met / not-met verdicts, but not the question or rubric text.
+**Data.** The dataset's page declares no license. (The benchmark's authors also publish an MIT-licensed [harness repository](https://github.com/vals-ai/finance-agent-v2) that holds the same questions, found 2026-12-22; nothing committed here depends on it.) Its files stay in `data/` (not tracked). Committed results hold question numbers, types, the agent's answers and the met / not-met verdicts, but not the question or rubric text.
 
 **Addendum (written after the tools were built, before any question is run).**
 - **A fixed date.** The tools see EDGAR as of 2026-03-31. `list_filings` lists nothing filed later, `search_filing` refuses a later filing, and facts filed later are deleted from the store after it is loaded. The system prompt says "Today is March 31, 2026". The latest date any question names is 2026-02-27. With the date fixed, "the most recent filing" means the same thing on a re-run months later.
@@ -1917,6 +1981,7 @@ The EDGAR numeric answers (D-022) state millions with a scale word and never hit
 
 - **An unconfirmed amount is not necessarily wrong.** The other 106 of the final agent's include arithmetic the answer writes out: `analyst_ratio_020` subtracts capital expenditure from operating cash flow in its text. They are not sorted further, since that would take reading each one.
 - **`analyst_screen_006` shows both gaps.** The verifier flagged 33 amounts, and the reply was not a usable answer, so the first answer stood. The critic then added a missing company; the check flagged 28 amounts of that revision, and the second reply did not revise, so the revision shipped. It was judged correct.
+  - **Found 2026-12-22:** that shipped revision contains a wrong figure. It gives Starbucks' fiscal 2024 revenue as $35,976.0M; the 10-K says $36,176.2M, and the figure given is fiscal 2023's, rounded. The ratio moves from 7.68 to 7.72 and the list of companies is still right, so the judge passed it. The check had flagged the figure. Peer and screen questions are scored on the companies named, not on every figure beside them.
 - **Percentages are most of what ratio and trend answers conclude**, and nothing reads them. 501 of the final agent's 718 equal a calculator result at the precision written, which makes them computed, though not checked against their inputs' sources. Of the single agent's 645, 207 do: it writes more of its percentages without the calculator.
 
 **Decision: the frozen agent is not changed; the docs now say what it does.** The test was run once on this configuration (D-037), and replay reproduces those answers. Changing what ships would change scored answers, and measuring the change on test would reuse the test set. README, PRODUCT, ROADMAP and WALKTHROUGH now say "sent back once; any left unconfirmed are listed", and that percentages are not checked.
@@ -1946,3 +2011,77 @@ The EDGAR numeric answers (D-022) state millions with a scale word and never hit
 | Final agent | 195 (0.995) | 0.985 to 1.000 | 0.972 to 1.000 |
 
 The exact intervals start 0.9 to 1.3 points lower. No comparison changes: those are paired. The README now leads with the paired gain over the pipeline and the outside reference, and gives the overall accuracy after them, with this interval and the D-044 limit beside it.
+
+## D-050 A table look-up for structured comparisons, and what the agent adds to it
+
+**Context.** A review on 2026-12-22 pointed out that `/compare` and `/screen` take tickers, a ratio and fiscal years, turn them into an English sentence, and send agents to answer it. For structured input, a query on the XBRL store is the obvious first thing to try, and it was never measured. All 11 of the final agent's wins over the pipeline are on these two question types (D-037), so the missing baseline matters.
+
+**Known before the run.** The gold for both types is computed from the same facts (D-032), so the look-up should match it almost by construction. A high score is not evidence of a better system. It says that when the input is already structured, the question doesn't need a model.
+
+**The look-up** ([`tools/ratios.py`](../src/filing_analyst/tools/ratios.py)). Each input is the value in the latest-filed 10-K that reports the fiscal year. The gold takes the value from one named 10-K, so the two can differ on restated years. A company without an input gets an empty cell and the reason.
+
+**The measure** (`python -m filing_analyst.evals.table_baseline`, no model call): the test split's peer and screen questions, exact match on company names, beside the saved verdicts of the pipeline, the single agent and the final agent.
+
+**The rule.** If the look-up answers at least as many as the final agent, structured requests get it: a `POST /ratios` endpoint, and the Compare and Screen pages show its table first, with the agent's cited answer as the second step. The agent itself does not change. If it answers fewer, only the measure is recorded.
+
+**Result** ([`table_baseline/analyst_test.json`](../evals/results/table_baseline/analyst_test.json)):
+
+| Test questions | Table look-up | Pipeline | Single agent | Final agent |
+|---|---|---|---|---|
+| 19 peer comparisons | 19 | 14 | 17 | 19 |
+| 7 screens | 7 | 0 | 7 | 7 |
+
+The look-up answers all 26, in about 10 ms at the median and with no model cost. The final agent also answers all 26, at a median of 142 s for a comparison and 150 s for a screen (SCALING.md). The rule is met, so `POST /ratios` and the table on the Compare and Screen pages are added.
+
+**What this changes.** For a ratio of tagged figures, asked with a form, the agent adds citations and an explanation, not accuracy. Its case is a question that arrives as text, needs a figure XBRL doesn't tag, or needs a reason. The table also answers for any covered company and year, so the replay demo is no longer limited to the evaluated questions on those two pages.
+
+**Shown with the table:** each company's year end, and a warning when they are over a quarter apart. The same review found that `analyst_peer_009` ranks NVIDIA's fiscal 2024, which ended in January 2024, against AMD's, which ended eleven months later. The answer is right by the companies' labels and by the gold, and neither says that the periods don't line up.
+
+## D-051 Is the gain the agent, or the context?
+
+**Context.** The same review re-ran the pipeline's retrieval on the multi-company questions. The pipeline shares one 4,000-word context among all the companies a question names: on the stress set, 3 to 10 or more. It names the companies' filings correctly and then has no room for their figures. So the +5.6 points of D-037 compare an agent with per-company workers against a single call that was short of context, and a single call with enough context was never run.
+
+**The arm** ([`analyst_per_company.toml`](../evals/configs/analyst_per_company.toml)): the v2 pipeline, one model call, with 4,000 words for each company named. The output limit is 16,384 tokens instead of 4,096, because 10 of the oracle's 60 stress replies were cut off. Everything else is unchanged.
+
+**Where.** The 60 stress questions, once. Not the test split: its one run is spent. Questions about one company get the same input as before, so analyst dev is not run.
+
+**How it is read, written before the run.** Paired with the final agent's stress run (59 of 60), same judge:
+- At most 2 net questions behind: the gain on multi-company questions comes from giving each company its own context, and the agent is not shown to be needed for it. README and PRODUCT say so, and the next version starts from this pipeline.
+- 3 or more net behind: the agent does something that context alone doesn't. The gap and its cost are reported.
+
+Either way the frozen agent stays the one served, since it is the one the test run measured.
+
+**Result (2026-12-22,** [`compare/per_company_context.json`](../evals/results/compare/per_company_context.json), [`summary.json`](../evals/results/answers/analyst_per_company/rag_w4000_per_company/summary.json)**).**
+
+| Stress set, 60 questions | Correct | Generation cost, all 60 | Input tokens | Latency p50 / p95 |
+|---|---|---|---|---|
+| Pipeline, 4,000 words shared (D-036) | 4 | | | |
+| **Pipeline, 4,000 words per company** | **57** | $7.29 | 3.8M | 17 / 44 s |
+| Final agent | 59 | $51.13 | 26.1M | 181 / 509 s |
+
+- Paired with the final agent: 1 win, 3 losses, −3.3 points (−10.0 to +3.3), p = 0.625. Two net behind, so the first reading applies.
+- **The gain on multi-company questions comes from giving each company its own context.** The agent is not shown to be needed for it, and costs about seven times as much and takes about ten times as long.
+- **The misses:** `combined_006` is declined, `peer_002` hedges between two companies, and `screen_004` leaves out Pfizer. The agent's one miss, `combined_004`, is answered here.
+- **What this doesn't show.** 60 questions cannot separate 57 from 59. The set is also a development set the agent was tuned on, which favours the agent, and the new arm ran on it once. On the analyst test split the arm has not been run, and won't be.
+- **What the agent still has:** tool access to filings a router would not pick, recorded arithmetic, the verifier and critic. None of these has been shown to improve accuracy over this arm.
+
+**What changes.** README and PRODUCT say this where they give the agent's gain. The next version starts from one call with a context per company, adds the verifier, and keeps an agent only where a rule shows it earns its cost. The served agent stays as tested.
+
+## D-052 A cited XBRL fact is shown with its stored value, period and filing
+
+**Context.** The page listed a cited fact as the text the agent wrote, such as "Revenues, fiscal year 2025, accession 0000018230-26-000008": no value, no period end and no link, although PRODUCT.md promises them. Some of these citations name no XBRL fact at all.
+
+**Decision.** When the API builds a response, it looks up each cited concept and accession in the facts store ([`tools/cited.py`](../src/filing_analyst/tools/cited.py)) and returns the matching rows as `reported`. The page shows them as a table with links to EDGAR, and lists the citations that match no row as such. The answer, the trace and the verifier's result are unchanged, so nothing that was scored moves.
+
+## D-053 The public demo: one container, replay only
+
+**Context.** Trying the system meant cloning it and downloading 181 MB. A public address removes that step. It must not be able to spend model credits, and it should cost close to nothing when nobody is using it.
+
+**Decision.** One Cloud Run service built from the `demo` target of the [`Dockerfile`](../Dockerfile) and deployed by [`deploy/cloud_run.sh`](../deploy/cloud_run.sh).
+- **Replay only.** The replay settings and the bundle (D-042) are in the image. The container has no model credentials, and its service account has no roles, so a changed setting still could not call a model. The ratio tables (D-050) are computed live from the bundled facts and work for any covered company.
+- **Two processes in one container.** Streamlit is public; the API listens on localhost only. Two services would be the usual split, but the API would then need its own access control and a second cold start, for a demo with one client.
+- **Scales to zero, at most one instance.** Zero idle instances means the first visit after a quiet period waits for a start. One instance is the cost limit: whatever the traffic, no more than one container is ever billed. It also means heavy traffic queues; D-040 measured 14 to 17 requests a second for one process on a laptop.
+- **CPU only during requests,** with extra CPU at start-up. An open browser tab holds a websocket, which counts as a request, so a tab left open keeps the container billed.
+- **Images:** only the last two are kept.
+
+**Not done:** sign-in, a custom domain, a load balancer or a web firewall. The demo holds public data and has nothing to protect beyond its own uptime.

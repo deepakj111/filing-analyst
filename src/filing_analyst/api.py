@@ -5,6 +5,7 @@
 - POST /ask      {"question": "..."}
 - POST /compare  {"tickers": [...], "ratio": "...", "fiscal_year": N, "highest": true}
 - POST /screen   {"tickers": [...], "ratio": "...", "from_year": N, "to_year": N + 1}
+- POST /ratios   {"tickers": [...], "ratio": "...", "fiscal_years": [...]}: a table, no model
 - GET  /companies, /metrics, /examples: what the service covers
 - GET  /health   the mode and the corpus
 
@@ -12,6 +13,9 @@ Every answer carries a status, its page and XBRL citations, the calculations, th
 verifier's result, the critic's verdict, the steps, tokens, an estimated cost and the trace.
 `/compare` and `/screen` write their question with the analyst set's own wording, so a
 request with the set's companies and years is the evaluated question.
+
+`/ratios` reads the same ratios from the XBRL store without a model (D-050), so it answers
+for any covered company and year, in replay mode too.
 
 The agent is built by the same function the eval runner uses (`agent.final`), so the
 service runs the configuration that was tested. It covers the analyst set's companies:
@@ -41,8 +45,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated, Any, Literal
 
-import httpx
 from fastapi import Depends, FastAPI, HTTPException
+from google.auth.exceptions import GoogleAuthError
 from google.genai import errors
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
@@ -57,10 +61,13 @@ from filing_analyst.datasets.analyst_questions import RATIOS, peer_question, scr
 from filing_analyst.evals import faithfulness
 from filing_analyst.evals.answers import ContextBuilder, estimate_cost, verifier
 from filing_analyst.evals.faithfulness import check_row, verifier_fact_values
-from filing_analyst.llm import LLM, CacheMissError
-from filing_analyst.tools import calc, edgar
+from filing_analyst.llm import LLM, TIMEOUT_ERRORS, TRANSPORT_ERRORS, CacheMissError
+from filing_analyst.tools import calc, cited, edgar, ratios
 
 logger = logging.getLogger("filing_analyst.api")
+
+# A failed login to the provider ends a request the same way a dropped connection does.
+CONNECTION_ERRORS: tuple[type[BaseException], ...] = (*TRANSPORT_ERRORS, GoogleAuthError)
 
 NO_ANSWER = (
     "No answer: the agent did not reach one within its limits. Try a narrower question, "
@@ -106,6 +113,39 @@ class ScreenRequest(BaseModel):
         return self
 
 
+class RatiosRequest(BaseModel):
+    tickers: list[Ticker] = Field(min_length=1, max_length=MAX_COMPANIES)
+    ratio: Ratio  # type: ignore[valid-type]
+    fiscal_years: list[Annotated[int, Field(ge=2000, le=2100)]] = Field(min_length=1, max_length=5)
+
+
+class RatioInput(BaseModel):
+    metric: str
+    concept: str
+    value: float = Field(description="USD")
+    period_end: str
+    accession: str
+    url: str = Field(description="the filing's index page on EDGAR")
+
+
+class RatioCell(BaseModel):
+    ticker: str
+    company: str
+    fiscal_year: int
+    value: float | None
+    inputs: list[RatioInput]
+    missing: str = Field(description="why there is no value; empty when there is one")
+
+
+class RatiosResponse(BaseModel):
+    ratio: str
+    unit: str = Field(description="percent or USD")
+    cells: list[RatioCell]
+    year_ends_apart_days: int = Field(
+        description="the widest gap between companies' year ends for one label, when over a quarter"
+    )
+
+
 class PageCitation(BaseModel):
     filing: str
     company: str
@@ -114,9 +154,21 @@ class PageCitation(BaseModel):
     text: str = Field(description="the page's text; empty for a filing outside the corpus")
 
 
+class ReportedValue(BaseModel):
+    concept: str
+    value: float
+    unit: str
+    fiscal_year: int
+    period_end: str
+    url: str | None = Field(description="the filing's index page on EDGAR")
+
+
 class FactCitation(BaseModel):
     filing: str
     fact: str = Field(description="the XBRL concept, fiscal year and accession, as cited")
+    reported: list[ReportedValue] = Field(
+        description="what the XBRL store holds for it; empty when it names no tagged fact (D-052)"
+    )
 
 
 class Calculation(BaseModel):
@@ -215,7 +267,10 @@ class Service:
 @lru_cache(maxsize=1)
 def get_service() -> Service:
     s = get_settings()
-    cache = ResponseCache(s.cache_path)
+    cache = ResponseCache(s.cache_path, read_only=s.api_offline)
+    if s.api_offline and not cache.has_namespace(s.api_namespace):
+        # Otherwise the service would start healthy and answer every question with a 503.
+        raise RuntimeError(f"the response cache holds nothing for {s.api_namespace!r}")
     embed_llm = LLM(cache=cache, namespace="embeddings", offline=s.api_offline)
     gen_llm = LLM(cache=cache, namespace=s.api_namespace, offline=s.api_offline)
     return Service(
@@ -226,7 +281,12 @@ def get_service() -> Service:
     )
 
 
-ServiceDep = Annotated[Service, Depends(get_service)]
+async def current_service() -> Service:
+    """Async, so `/health` answers while live questions hold every worker thread."""
+    return get_service()
+
+
+ServiceDep = Annotated[Service, Depends(current_service)]
 LIVE_SLOT_WAIT_S = 60.0
 
 
@@ -244,10 +304,15 @@ def companies() -> dict[str, Company]:
 
 
 @lru_cache(maxsize=1)
+def ciks() -> dict[str, str]:
+    return {c.ticker: c.cik for c in analyst_filings.companies()}
+
+
+@lru_cache(maxsize=1)
 def filing_urls() -> dict[str, str]:
     """Each corpus filing's index page on EDGAR, which lists its documents. The index URL
     follows from the CIK and accession alone, so no request is needed to build it."""
-    cik = {c.ticker: c.cik for c in analyst_filings.companies()}
+    cik = ciks()
     out = {}
     for doc in analyst_corpus.documents():
         ticker = doc.doc_name.split("_")[0]
@@ -274,11 +339,13 @@ def configure_logging() -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     get_service()
+    live_slots()  # made once, before two first requests can race to make it
+    companies()
     filing_urls()  # fail at startup, not on the first request, if the corpus is missing
     yield
 
 
-app = FastAPI(title="filing-analyst", version="2.1.0", lifespan=lifespan)
+app = FastAPI(title="filing-analyst", version="2.2.0", lifespan=lifespan)
 
 
 def status_of(text: str, answerable: bool) -> Literal["answered", "declined", "no_answer"]:
@@ -296,8 +363,9 @@ def calculations(trace: list[dict[str, Any]]) -> list[Calculation]:
             continue
         args = t.get("args") or {}
         expression = str(args.get("expression", ""))
-        raw = args.get("inputs") or {}
-        inputs = {str(k): v for k, v in raw.items() if isinstance(v, (int, float))}
+        raw = args.get("inputs")  # as the model wrote it, so not always an object
+        items = raw.items() if isinstance(raw, dict) else ()
+        inputs = {str(k): v for k, v in items if isinstance(v, (int, float))}
         try:
             r = calc.calculate(expression, inputs)
             out.append(Calculation(expression=expression, inputs=inputs, result=r.get("result"),
@@ -308,6 +376,20 @@ def calculations(trace: list[dict[str, Any]]) -> list[Calculation]:
                                    error=f"{type(exc).__name__}: {exc}"[:300],
                                    worker=t.get("worker")))  # fmt: skip
     return out
+
+
+def reported_values(filing: str, fact: str) -> list[ReportedValue]:
+    """The stored rows a cited fact names, each linked to its filing."""
+    accession = {d.doc_name: d.accession for d in analyst_corpus.documents()}.get(filing)
+    cik = ciks().get(filing.split("_")[0])
+    return [
+        ReportedValue(
+            concept=r.concept, value=r.value, unit=r.unit, fiscal_year=r.fiscal_year,
+            period_end=r.period_end,
+            url=edgar.archive_url(cik, r.accession, f"{r.accession}-index.htm") if cik else None,
+        )
+        for r in cited.stored(accession, fact)
+    ]  # fmt: skip
 
 
 def respond(service: Service, question: str, result: AgentResult) -> AnswerResponse:
@@ -352,7 +434,10 @@ def respond(service: Service, question: str, result: AgentResult) -> AnswerRespo
             )
             for doc, page in cited_pages
         ],
-        facts=[FactCitation(filing=f, fact=fact) for f, fact in dict.fromkeys(answer.cited_facts)],
+        facts=[
+            FactCitation(filing=f, fact=fact, reported=reported_values(f, fact))
+            for f, fact in dict.fromkeys(answer.cited_facts)
+        ],
         calculations=calculations(result.trace),
         verifier=VerifierResult(
             figures=len(stated),
@@ -397,10 +482,10 @@ def answer(service: Service, question: str) -> AnswerResponse:
     except errors.APIError as exc:
         logger.warning("model provider error: %s", exc)
         raise HTTPException(502, "the model provider returned an error; try again") from exc
-    except httpx.TimeoutException as exc:
+    except TIMEOUT_ERRORS as exc:
         logger.warning("model provider timed out: %s", type(exc).__name__)
         raise HTTPException(504, "the model provider timed out; try again") from exc
-    except httpx.TransportError as exc:
+    except CONNECTION_ERRORS as exc:
         logger.warning("model provider connection failed: %s", type(exc).__name__)
         raise HTTPException(502, "could not reach the model provider; try again") from exc
     finally:
@@ -427,7 +512,7 @@ def names_for(tickers: list[str]) -> list[str]:
 
 
 @app.get("/health")
-def health(service: ServiceDep) -> Health:
+async def health(service: ServiceDep) -> Health:
     return Health(
         status="ok",
         replay=service.gen_llm.offline,
@@ -488,3 +573,31 @@ def screen(request: ScreenRequest, service: ServiceDep) -> AnswerResponse:
     names = names_for(request.tickers)
     return answer(service, screen_question(names, request.ratio, request.from_year,
                                            request.to_year))  # fmt: skip
+
+
+@app.post("/ratios")
+def ratio_table(request: RatiosRequest) -> RatiosResponse:
+    names = dict(zip(request.tickers, names_for(request.tickers), strict=True))
+    cells = ratios.table(request.tickers, request.ratio, sorted(set(request.fiscal_years)))
+    return RatiosResponse(
+        ratio=RATIOS[request.ratio].label,
+        unit=RATIOS[request.ratio].unit,
+        cells=[
+            RatioCell(
+                ticker=c.ticker, company=names[c.ticker], fiscal_year=c.fiscal_year,
+                value=c.value, missing=c.missing,
+                inputs=[
+                    RatioInput(
+                        metric=i.metric, concept=i.concept, value=i.value,
+                        period_end=i.period_end, accession=i.accession,
+                        url=edgar.archive_url(
+                            ciks()[c.ticker], i.accession, f"{i.accession}-index.htm"
+                        ),
+                    )
+                    for i in c.inputs
+                ],
+            )
+            for c in cells
+        ],
+        year_ends_apart_days=ratios.misaligned(cells),
+    )  # fmt: skip

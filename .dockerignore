@@ -9,3 +9,6 @@
 !src/
 !evals/datasets/
 **/__pycache__
+!LICENSE
+!evals/replay_bundle.json
+!deploy/start.sh
