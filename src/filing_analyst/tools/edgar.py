@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import threading
 import time
@@ -27,12 +28,11 @@ from typing import Any
 
 from filing_analyst.config import get_settings
 
-HOSTS = ("https://www.sec.gov/", "https://data.sec.gov/", "https://efts.sec.gov/")
+HOSTS = ("https://www.sec.gov/", "https://data.sec.gov/")
 TICKERS = "https://www.sec.gov/files/company_tickers.json"
 SUBMISSIONS = "https://data.sec.gov/submissions/{name}"
 COMPANYFACTS = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
-FULLTEXT = "https://efts.sec.gov/LATEST/search-index"
 MIN_INTERVAL_S = 0.12  # just over 8 requests a second
 DAY_S = 24 * 3600
 RETRIES = 4
@@ -68,7 +68,8 @@ def fetch(url: str) -> bytes:
         raise ValueError(f"not an SEC URL: {url}")
     user_agent = get_settings().sec_user_agent
     if not user_agent:
-        raise SystemExit("set SEC_USER_AGENT (SEC requires a contact in the User-Agent)")
+        # Not SystemExit: in the agent loop this becomes a tool error the model can answer around.
+        raise RuntimeError("set SEC_USER_AGENT (SEC requires a contact in the User-Agent)")
     for attempt in range(RETRIES):
         _wait()
         request = urllib.request.Request(  # noqa: S310 (https, SEC hosts only)
@@ -92,7 +93,8 @@ def get(url: str, max_age_s: float | None = None) -> bytes:
         return path.read_bytes()
     body = fetch(url)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
+    # One name per writer: parallel company workers fetch the same ticker list at once.
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     tmp.write_bytes(body)
     tmp.replace(path)  # a crash mid-write never leaves a truncated entry
     return body
@@ -179,53 +181,3 @@ def filing_documents(cik: str, accession: str) -> list[tuple[str, str]]:
 def companyfacts(cik: str) -> dict[str, Any]:
     data: dict[str, Any] = get_json(COMPANYFACTS.format(cik=cik), DAY_S)
     return data
-
-
-# ── Full-text search ───────────────────────────────────────────────────────
-
-
-@dataclass(frozen=True)
-class Hit:
-    company: str
-    ciks: tuple[str, ...]
-    form: str
-    filed: date
-    period_ending: date | None
-    accession: str
-    document: str
-
-
-def fulltext(
-    phrase: str,
-    forms: list[str] | None = None,
-    start: date | None = None,
-    end: date | None = None,
-    ciks: list[str] | None = None,
-    limit: int = 100,
-) -> tuple[int, list[Hit]]:
-    """Filings whose text contains `phrase` (EDGAR full-text search, 2001 onward):
-    the total number of matches and up to `limit` of them."""
-    params: dict[str, str] = {"q": f'"{phrase}"'}
-    if forms:
-        params["forms"] = ",".join(forms)
-    if start or end:
-        params |= {"dateRange": "custom", "startdt": str(start or date(2001, 1, 1)),
-                   "enddt": str(end or date.today())}  # fmt: skip
-    if ciks:
-        params["ciks"] = ",".join(ciks)
-    data = get_json(f"{FULLTEXT}?{urllib.parse.urlencode(params)}", DAY_S)
-    return parse_fulltext(data, limit)
-
-
-def parse_fulltext(data: dict[str, Any], limit: int) -> tuple[int, list[Hit]]:
-    hits = []
-    for h in data["hits"]["hits"][:limit]:
-        s = h["_source"]
-        period = s.get("period_ending")
-        hits.append(Hit(
-            company=(s.get("display_names") or [""])[0], ciks=tuple(s.get("ciks", [])),
-            form=s.get("form", ""), filed=date.fromisoformat(s["file_date"]),
-            period_ending=date.fromisoformat(period) if period else None,
-            accession=s["adsh"], document=h["_id"].split(":", 1)[1],
-        ))  # fmt: skip
-    return int(data["hits"]["total"]["value"]), hits

@@ -1,0 +1,106 @@
+{
+  "config": {
+    "dataset": "analyst_stress",
+    "judge_model": "gemini-3.1-pro-preview",
+    "run": {
+      "name": "rag_w4000_per_company",
+      "context": "retrieval",
+      "word_budget": 4000,
+      "budget_per_company": true,
+      "max_output_tokens": 16384,
+      "expand_abbreviations": true
+    }
+  },
+  "models": {
+    "generator": "gemini-3.8-flash",
+    "judge": "gemini-3.1-pro-preview"
+  },
+  "versions": {
+    "prompt": "answer-v1",
+    "judge": "judge-v2"
+  },
+  "questions": 60,
+  "results": {
+    "n": 60,
+    "unjudged": 0,
+    "correct": {
+      "mean": 0.95,
+      "ci95": [
+        0.8833,
+        1.0
+      ]
+    },
+    "declined": {
+      "mean": 0.0167,
+      "ci95": [
+        0.0,
+        0.05
+      ]
+    },
+    "evidence_in_context": {
+      "mean": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "cites_evidence": {
+      "mean": 0.9833,
+      "ci95": [
+        0.95,
+        1.0
+      ]
+    },
+    "incorrect": 0.0333,
+    "correct_by_type": {
+      "analyst-stress_combined": 0.9167,
+      "analyst-stress_growth": 1.0,
+      "analyst-stress_peer": 0.9167,
+      "analyst-stress_screen": 0.9167,
+      "analyst-stress_threshold": 1.0
+    },
+    "tokens": {
+      "gen_in": 3763214,
+      "gen_out": 183208,
+      "judge_in": 72820,
+      "judge_out": 11970
+    },
+    "estimated_cost_usd": {
+      "generation": 7.294,
+      "judge": 0.265,
+      "note": "high estimates from list prices; includes cached calls; check GCP billing"
+    },
+    "numeric_correct": {
+      "mean": 0.9167,
+      "ci95": [
+        0.75,
+        1.0
+      ]
+    },
+    "numeric_labels": {
+      "correct": 11,
+      "declined": 1
+    },
+    "judge_agrees_with_numeric": 1.0,
+    "mean_context_words": 27888.0,
+    "no_context": 0,
+    "parse_failures": 0,
+    "generation_latency_s": {
+      "n": 60,
+      "p50": 16.77,
+      "p95": 43.77
+    }
+  },
+  "git": {
+    "commit": "6fd940c121e6bc20710bcd579f53e9e3d3da0244",
+    "uncommitted": [
+      "data"
+    ]
+  },
+  "seconds": 591.0,
+  "api_retries": {
+    "generation": {},
+    "judge": {}
+  },
+  "offline": false
+}

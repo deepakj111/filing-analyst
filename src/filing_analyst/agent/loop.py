@@ -93,22 +93,26 @@ def _real_answer(turn: Step) -> bool:
 
 def parse_final(args: dict[str, Any]) -> Answer:
     """An `Answer` from the arguments of a `final_answer` call (also the critic's `review`)."""
+    given = args.get("citations")
+    cites = [c for c in given if isinstance(c, dict)] if isinstance(given, list) else []
+    pages = []
+    for c in cites:
+        if c.get("filing") and c.get("page"):
+            try:
+                pages.append((str(c["filing"]), int(c["page"]) - 1))
+            except (TypeError, ValueError):  # "12-13": drop this citation, keep the rest
+                continue
     try:
-        cites = [c for c in args.get("citations", []) if isinstance(c, dict)]
         return Answer(
             text=str(args["answer"]),
             answerable=bool(args["answerable"]),
             citations=[],
-            cited_pages=[
-                (str(c["filing"]), int(c["page"]) - 1)
-                for c in cites
-                if c.get("filing") and c.get("page")
-            ],
+            cited_pages=pages,
             cited_facts=[
                 (str(c.get("filing", "")), str(c["fact"])) for c in cites if c.get("fact")
             ],
         )
-    except (KeyError, TypeError, ValueError):
+    except KeyError:
         return Answer(text=str(args.get("answer", "")), answerable=True, citations=[],
                       parse_failed=True)  # fmt: skip
 

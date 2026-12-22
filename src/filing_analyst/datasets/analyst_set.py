@@ -93,11 +93,6 @@ def check() -> list[str]:
     return problems
 
 
-def split_of(question_id: str) -> str:
-    split: str = json.loads(SPLIT.read_text())["split"][question_id]["split"]
-    return split
-
-
 class Gold(NamedTuple):
     """The numeric gold of a question, as the runner's exact scorer reads it."""
 

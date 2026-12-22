@@ -7,6 +7,7 @@ services:
       FILING_ANALYST_API_OFFLINE: "false"
       FILING_ANALYST_API_NAMESPACE: ${FILING_ANALYST_API_NAMESPACE:-api}
       GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?set GOOGLE_CLOUD_PROJECT}
+      SEC_USER_AGENT: ${SEC_USER_AGENT:-}  # needed for companies outside the corpus
       GOOGLE_APPLICATION_CREDENTIALS: /run/gcloud/adc.json
     volumes:
       - ${HOME}/.config/gcloud/application_default_credentials.json:/run/gcloud/adc.json:ro

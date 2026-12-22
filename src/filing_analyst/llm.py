@@ -29,11 +29,11 @@ from filing_analyst.config import get_settings
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
 
-def _transport_errors() -> tuple[type[BaseException], ...]:
-    """Timeouts and dropped connections, from whichever HTTP library the SDK uses."""
+def _http_errors(*wanted: tuple[str, tuple[str, ...]]) -> tuple[type[BaseException], ...]:
+    """The named exception classes, from whichever HTTP libraries are installed. The SDK
+    has changed library between versions (httpx, then httpx2), and their classes are unrelated."""
     found: list[type[BaseException]] = []
-    for module, names in (("httpx", ("TransportError",)), ("httpx2", ("TransportError",)),
-                          ("requests", ("ConnectionError", "Timeout"))):  # fmt: skip
+    for module, names in wanted:
         try:
             mod = importlib.import_module(module)
         except ImportError:
@@ -43,7 +43,14 @@ def _transport_errors() -> tuple[type[BaseException], ...]:
     return tuple(found)
 
 
-_RETRYABLE_ERRORS: tuple[type[BaseException], ...] = (errors.APIError, *_transport_errors())
+TIMEOUT_ERRORS = _http_errors(
+    ("httpx", ("TimeoutException",)), ("httpx2", ("TimeoutException",)), ("requests", ("Timeout",))
+)
+TRANSPORT_ERRORS = _http_errors(
+    ("httpx", ("TransportError",)), ("httpx2", ("TransportError",)),
+    ("requests", ("ConnectionError", "Timeout")),
+)  # fmt: skip
+_RETRYABLE_ERRORS: tuple[type[BaseException], ...] = (errors.APIError, *TRANSPORT_ERRORS)
 NO_RESPONSE = 0  # key in LLM.retries for a timeout or dropped connection
 logger = logging.getLogger(__name__)
 

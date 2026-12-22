@@ -41,7 +41,13 @@ ANSWER: dict[str, Any] = {
     "answerable": True, "parse_failed": False, "companies": ["Walmart"],
     "citations": [{"filing": "WMT_FY2026_10K", "company": "Walmart", "page": 56,
                    "url": "https://www.sec.gov/x-index.htm", "text": "Payments (26,617)"}],
-    "facts": [{"filing": "WMT_FY2026_10K", "fact": "PaymentsToAcquirePropertyPlantAndEquipment"}],
+    "facts": [
+        {"filing": "WMT_FY2026_10K", "fact": "PaymentsToAcquirePropertyPlantAndEquipment",
+         "reported": [{"concept": "PaymentsToAcquirePropertyPlantAndEquipment", "value": 26617e6,
+                       "unit": "USD", "fiscal_year": 2026, "period_end": "2026-01-31",
+                       "url": "https://www.sec.gov/x-index.htm"}]},
+        {"filing": "WMT_FY2026_10K", "fact": "Capital expenditures table", "reported": []},
+    ],
     "calculations": [{"expression": "a - b", "inputs": {"a": 2.0, "b": 1.0}, "result": 1.0,
                       "steps": ["2 - 1 = 1"], "error": None, "worker": None}],
     "verifier": {"figures": 1, "unconfirmed": [], "too_round": [], "sent_back": []},
@@ -51,6 +57,21 @@ ANSWER: dict[str, Any] = {
               "model_seconds": 48.8},
     "model": "gemini-3.8-flash", "replay": True, "trace": [{"step": 1, "tool": "xbrl_facts"}],
 }  # fmt: skip
+
+
+RATIOS: dict[str, Any] = {
+    "ratio": "net margin", "unit": "percent", "year_ends_apart_days": 335,
+    "cells": [{"ticker": "WMT", "company": "Walmart", "fiscal_year": 2024, "value": 2.39,
+               "missing": "", "inputs": [{"metric": "net_income", "concept": "NetIncomeLoss",
+               "value": 15511e6, "period_end": "2024-01-31", "accession": "a",
+               "url": "https://www.sec.gov/x-index.htm"}]},
+              {"ticker": "JPM", "company": "JPMorgan", "fiscal_year": 2024, "value": None,
+               "missing": "no revenue tagged", "inputs": []}],
+}  # fmt: skip
+
+
+def click(at: AppTest, label: str) -> None:
+    next(b for b in at.button if b.label == label).click().run()
 
 
 @pytest.fixture(autouse=True)
@@ -72,6 +93,8 @@ def stub(
         )
 
     def post(url: str, json: dict[str, Any], **kw: Any) -> httpx.Response:
+        if url.endswith("/ratios"):
+            return httpx.Response(200, json=RATIOS, request=httpx.Request("POST", url))
         sent.append((url.split("8000")[-1], json))
         return httpx.Response(status, json=body or ANSWER, request=httpx.Request("POST", url))
 
@@ -87,7 +110,7 @@ def test_ask_shows_the_answer_its_sources_and_checks(monkeypatch: pytest.MonkeyP
     assert at.sidebar.info  # replay mode is shown
     at.selectbox(key="ask_example").select(QUESTION).run()
     assert at.text_area(key="ask_question").value == QUESTION
-    at.button[0].click().run()
+    click(at, "Ask")
     assert sent == [("/ask", {"question": QUESTION})]
     # The amount's "$" is escaped, so Streamlit does not read it as the start of a formula.
     assert any(m.value == ANSWER["answer"].replace("$", r"\$") for m in at.markdown)
@@ -95,6 +118,20 @@ def test_ask_shows_the_answer_its_sources_and_checks(monkeypatch: pytest.MonkeyP
     assert "Walmart · WMT FY2026 10K · page 56" in labels and "Trace" in labels
     assert any("1 of 1 figures found" in i.value for i in at.info)
     assert not at.error and not at.warning
+    assert list(at.dataframe[0].value["value"]) == ["$26,617.0M"]
+    assert any("Capital expenditures table" in c.value for c in at.caption)  # names no fact
+
+
+def test_replay_does_not_offer_a_question_it_cannot_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    sent = stub(monkeypatch)
+    at = AppTest.from_file(PAGE, default_timeout=30).run()
+    at.text_area(key="ask_question").input("What will Walmart earn next year?").run()
+    assert next(b for b in at.button if b.label == "Ask").disabled
+    # A selection the evaluation never asked still gets its table, without the agent's button.
+    at.multiselect(key="compare_tickers").set_value(["WMT", "TGT"]).run()
+    assert len(at.dataframe) == 1
+    assert "Ask the agent for a cited answer" not in [b.label for b in at.button]
+    assert not sent
 
 
 def test_compare_fills_its_form_from_an_evaluated_example(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -103,19 +140,22 @@ def test_compare_fills_its_form_from_an_evaluated_example(monkeypatch: pytest.Mo
     at.selectbox(key="compare_example").select(PEER).run()
     assert at.multiselect(key="compare_tickers").value == ["WMT", "TGT", "COST"]
     assert at.radio(key="compare_which").value == "lowest"
-    at.button[1].click().run()
+    assert not sent  # the table needs no agent
+    assert any("11 months apart" in w.value for w in at.warning)
+    assert list(at.dataframe[0].value["ratio"]) == ["2.4%", "no revenue tagged"]
+    click(at, "Ask the agent for a cited answer")
     assert sent == [("/compare", PEER_BODY)]
 
 
 def test_no_answer_and_api_errors_are_shown(monkeypatch: pytest.MonkeyPatch) -> None:
     stub(monkeypatch, body={**ANSWER, "status": "no_answer", "answer": "No answer: limits."})
     at = AppTest.from_file(PAGE, default_timeout=30).run()
-    at.text_area(key="ask_question").input("What was Walmart's capex?").run()
-    at.button[0].click().run()
+    at.text_area(key="ask_question").input(QUESTION).run()
+    click(at, "Ask")
     assert [e.value for e in at.error] == ["No answer: limits."]
 
     stub(monkeypatch, 503, {"detail": "replay mode: not cached"})
-    at.button[0].click().run()
+    click(at, "Ask")
     assert [e.value for e in at.error] == ["replay mode: not cached"]
 
 
@@ -134,8 +174,8 @@ def test_a_plain_text_error_is_shown_not_raised(monkeypatch: pytest.MonkeyPatch)
         return httpx.Response(500, text="Internal Server Error", request=httpx.Request("POST", url))
 
     monkeypatch.setattr(httpx, "post", post)
-    at.text_area(key="ask_question").input("What was Walmart's capex?").run()
-    at.button[0].click().run()
+    at.text_area(key="ask_question").input(QUESTION).run()
+    click(at, "Ask")
     assert not at.exception
     assert [e.value for e in at.error] == ["HTTP 500: Internal Server Error"]
 

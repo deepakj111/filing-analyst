@@ -45,8 +45,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated, Any, Literal
 
-import httpx
 from fastapi import Depends, FastAPI, HTTPException
+from google.auth.exceptions import GoogleAuthError
 from google.genai import errors
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
@@ -61,10 +61,13 @@ from filing_analyst.datasets.analyst_questions import RATIOS, peer_question, scr
 from filing_analyst.evals import faithfulness
 from filing_analyst.evals.answers import ContextBuilder, estimate_cost, verifier
 from filing_analyst.evals.faithfulness import check_row, verifier_fact_values
-from filing_analyst.llm import LLM, CacheMissError
+from filing_analyst.llm import LLM, TIMEOUT_ERRORS, TRANSPORT_ERRORS, CacheMissError
 from filing_analyst.tools import calc, cited, edgar, ratios
 
 logger = logging.getLogger("filing_analyst.api")
+
+# A failed login to the provider ends a request the same way a dropped connection does.
+CONNECTION_ERRORS: tuple[type[BaseException], ...] = (*TRANSPORT_ERRORS, GoogleAuthError)
 
 NO_ANSWER = (
     "No answer: the agent did not reach one within its limits. Try a narrower question, "
@@ -264,7 +267,10 @@ class Service:
 @lru_cache(maxsize=1)
 def get_service() -> Service:
     s = get_settings()
-    cache = ResponseCache(s.cache_path)
+    cache = ResponseCache(s.cache_path, read_only=s.api_offline)
+    if s.api_offline and not cache.has_namespace(s.api_namespace):
+        # Otherwise the service would start healthy and answer every question with a 503.
+        raise RuntimeError(f"the response cache holds nothing for {s.api_namespace!r}")
     embed_llm = LLM(cache=cache, namespace="embeddings", offline=s.api_offline)
     gen_llm = LLM(cache=cache, namespace=s.api_namespace, offline=s.api_offline)
     return Service(
@@ -275,7 +281,12 @@ def get_service() -> Service:
     )
 
 
-ServiceDep = Annotated[Service, Depends(get_service)]
+async def current_service() -> Service:
+    """Async, so `/health` answers while live questions hold every worker thread."""
+    return get_service()
+
+
+ServiceDep = Annotated[Service, Depends(current_service)]
 LIVE_SLOT_WAIT_S = 60.0
 
 
@@ -328,11 +339,13 @@ def configure_logging() -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     get_service()
+    live_slots()  # made once, before two first requests can race to make it
+    companies()
     filing_urls()  # fail at startup, not on the first request, if the corpus is missing
     yield
 
 
-app = FastAPI(title="filing-analyst", version="2.1.0", lifespan=lifespan)
+app = FastAPI(title="filing-analyst", version="2.2.0", lifespan=lifespan)
 
 
 def status_of(text: str, answerable: bool) -> Literal["answered", "declined", "no_answer"]:
@@ -468,10 +481,10 @@ def answer(service: Service, question: str) -> AnswerResponse:
     except errors.APIError as exc:
         logger.warning("model provider error: %s", exc)
         raise HTTPException(502, "the model provider returned an error; try again") from exc
-    except httpx.TimeoutException as exc:
+    except TIMEOUT_ERRORS as exc:
         logger.warning("model provider timed out: %s", type(exc).__name__)
         raise HTTPException(504, "the model provider timed out; try again") from exc
-    except httpx.TransportError as exc:
+    except CONNECTION_ERRORS as exc:
         logger.warning("model provider connection failed: %s", type(exc).__name__)
         raise HTTPException(502, "could not reach the model provider; try again") from exc
     finally:
@@ -498,7 +511,7 @@ def names_for(tickers: list[str]) -> list[str]:
 
 
 @app.get("/health")
-def health(service: ServiceDep) -> Health:
+async def health(service: ServiceDep) -> Health:
     return Health(
         status="ok",
         replay=service.gen_llm.offline,

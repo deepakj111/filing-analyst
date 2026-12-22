@@ -14,17 +14,22 @@ from types import SimpleNamespace
 from typing import Any
 
 import httpx
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
+from google.auth.exceptions import RefreshError
 from google.genai import errors
 
 from filing_analyst import api
 from filing_analyst.agent.final import FINAL, AgentSetup
 from filing_analyst.agent.loop import AgentResult, run_agent
+from filing_analyst.cache import ResponseCache
 from filing_analyst.evals import answers, faithfulness
 from filing_analyst.generate.answer import Answer
 from filing_analyst.llm import CacheMissError, Step
 from filing_analyst.tools import facts
+from filing_analyst.tools.cited import StoredFact
+from filing_analyst.tools.ratios import Cell, Reported
 
 DOC = "WMT_FY2026_10K"
 NUMERIC = [
@@ -33,6 +38,8 @@ NUMERIC = [
 PAGES = {DOC: ["cover", "Payments for property and equipment (26,617) (23,783)"]}
 URL = "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/x-index.htm"
 TEXT = "Walmart's fiscal 2026 capital expenditures were $26,617 million, up from $23,783 million."
+STORED = StoredFact("PaymentsToAcquirePropertyPlantAndEquipment", 26_617e6, "USD", 2026,
+                    "2026-01-31", "0000104169-26-000055")  # fmt: skip
 TRACE: list[dict[str, Any]] = [
     {"step": 0, "companies": ["Walmart"], "input_tokens": 10, "output_tokens": 2},
     {"step": 1, "tool": "calculator", "args": {"expression": "a - b",
@@ -71,6 +78,8 @@ def _corpus(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(api, "filing_urls", lambda: {DOC: URL})
     # The XBRL files under data/ are not in the repo, so CI has none; no cited fact confirms.
     monkeypatch.setattr(api, "verifier_fact_values", lambda filing, text: [])
+    monkeypatch.setattr(api.cited, "stored", lambda accession, text: [STORED])
+    monkeypatch.setattr(api.analyst_corpus, "documents", lambda: ())
     yield
     api.app.dependency_overrides.clear()
 
@@ -79,7 +88,7 @@ def client(
     outcome: AgentResult | Exception, offline: bool = True
 ) -> tuple[TestClient, FakeService]:
     service = FakeService(outcome, offline)
-    api.app.dependency_overrides[api.get_service] = lambda: service
+    api.app.dependency_overrides[api.current_service] = lambda: service
     return TestClient(api.app), service  # not entered as a context: no startup corpus load
 
 
@@ -95,7 +104,20 @@ def test_ask_returns_the_answer_with_its_sources_steps_and_cost() -> None:
         {"filing": DOC, "company": "Walmart", "page": 2, "url": URL, "text": PAGES[DOC][1]}
     ]
     assert body["facts"] == [
-        {"filing": DOC, "fact": "PaymentsToAcquirePropertyPlantAndEquipment, FY2026"}
+        {
+            "filing": DOC,
+            "fact": "PaymentsToAcquirePropertyPlantAndEquipment, FY2026",
+            "reported": [
+                {
+                    "concept": "PaymentsToAcquirePropertyPlantAndEquipment",
+                    "value": 26_617e6,
+                    "unit": "USD",
+                    "fiscal_year": 2026,
+                    "period_end": "2026-01-31",
+                    "url": URL.replace("x-index", "0000104169-26-000055-index"),
+                }
+            ],
+        }
     ]
     calc = body["calculations"][0]
     assert (calc["result"], calc["error"], calc["inputs"]) == (2834, None, {"a": 26617, "b": 23783})
@@ -333,7 +355,7 @@ def test_a_fact_look_up_that_times_out_in_the_agent_loop_leaves_the_figure_uncon
             return run_agent(llm, question, [], model="m", check=check)  # type: ignore[arg-type]
 
     service = LoopService(Exception("unused"))
-    api.app.dependency_overrides[api.get_service] = lambda: service
+    api.app.dependency_overrides[api.current_service] = lambda: service
     r = TestClient(api.app).post("/ask", json={"question": "Walmart capex?"})
     assert r.status_code == 200
     body = r.json()
@@ -347,3 +369,64 @@ def test_a_fact_look_up_that_times_out_in_the_agent_loop_leaves_the_figure_uncon
     }
     assert len(llm.sent) == 2 and "$30,000 million" in json.dumps(llm.sent[1][-1])
     assert len(queries) == 2  # the loop's check, then the response's
+
+
+@pytest.mark.parametrize(
+    ("error", "status"),
+    [
+        (httpx2.ReadTimeout("slow"), 504),
+        (httpx2.ConnectError("refused"), 502),
+        (RefreshError("login expired"), 502),
+    ],
+)
+def test_the_sdks_own_http_errors_are_mapped(error: Exception, status: int) -> None:
+    """google-genai raises httpx2 errors, which are not subclasses of httpx's."""
+    c, _ = client(error, offline=False)
+    assert c.post("/ask", json={"question": "Walmart capex?"}).status_code == status
+
+
+def test_ratios_returns_the_table_with_sources_and_the_gap_between_year_ends(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def cell(ticker: str, end: str) -> Cell:
+        parts = (Reported("capex", "Capex", 5.0, end, "0000000001-25-000001"),
+                 Reported("revenue", "Revenues", 100.0, end, "0000000001-25-000001"))  # fmt: skip
+        return Cell(ticker, 2024, 5.0, parts)
+
+    monkeypatch.setattr(
+        api.ratios, "table", lambda *a: [cell("NVDA", "2024-01-28"), cell("AMD", "2024-12-28")]
+    )
+    c, service = client(result())
+    body = c.post(
+        "/ratios",
+        json={"tickers": ["nvda", "AMD"], "ratio": "capex_intensity", "fiscal_years": [2024]},
+    ).json()
+    assert [(x["company"], x["value"]) for x in body["cells"]] == [
+        ("NVIDIA", 5.0),
+        ("Advanced Micro Devices", 5.0),
+    ]
+    assert body["cells"][0]["inputs"][0]["url"].startswith("https://www.sec.gov/Archives/")
+    assert (body["unit"], body["year_ends_apart_days"]) == ("percent", 335)
+    assert service.asked == []  # no model
+
+
+def test_ratios_refuses_a_company_outside_the_corpus() -> None:
+    c, _ = client(result())
+    body = {"tickers": ["TSLA"], "ratio": "net_margin", "fiscal_years": [2024]}
+    assert c.post("/ratios", json=body).status_code == 422
+
+
+def test_replay_refuses_to_start_without_its_cache(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """It used to start healthy on an empty cache and answer every question with a 503."""
+    path = tmp_path / "c.sqlite"
+    settings = SimpleNamespace(cache_path=path, api_offline=True, api_namespace="answers:x")
+    monkeypatch.setattr(api, "get_settings", lambda: settings)
+    api.get_service.cache_clear()
+    with pytest.raises(FileNotFoundError):
+        api.get_service()
+    assert not path.exists()
+    ResponseCache(path).close()
+    with pytest.raises(RuntimeError, match="answers:x"):
+        api.get_service()

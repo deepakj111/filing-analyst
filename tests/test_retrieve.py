@@ -10,6 +10,7 @@ import pytest
 
 from filing_analyst.ingest.pdf import Page
 from filing_analyst.llm import LLM
+from filing_analyst.pipeline import by_company
 from filing_analyst.retrieve.index import DocInfo, Index, IndexConfig
 from filing_analyst.retrieve.search import rrf, search
 
@@ -157,3 +158,10 @@ def test_edgar_index_is_rebuilt_when_the_filing_set_changes(
     assert store.get_index(config, "edgar", None)[0] != "loaded"  # type: ignore[arg-type]
     assert built == ["build", "build"]
     assert store.corpus_key("all_docs") == ""
+
+
+def test_a_budget_per_company_searches_each_companys_filings_apart() -> None:
+    companies = {"A_2024": "Alpha", "A_2025": "Alpha", "B_2024": "Beta"}
+    groups = by_company({"B_2024", "A_2025", "A_2024"}, companies)
+    assert groups == [{"A_2024", "A_2025"}, {"B_2024"}]
+    assert by_company(None, companies) == [None]  # no company named: every filing, one budget

@@ -265,8 +265,16 @@ def _reader(path: Path) -> duckdb.DuckDBPyConnection:
             # in a different order from run to run, which changed the text an agent saw and
             # broke exact replay (D-035). Both settings belong to the database, so every
             # cursor has them.
+            # The memory limit stops a model-written cross join that the 10 s timeout doesn't.
             con = duckdb.connect(
-                key, read_only=True, config={"enable_external_access": False, "threads": 1}
+                key,
+                read_only=True,
+                config={
+                    "enable_external_access": False,
+                    "threads": 1,
+                    "memory_limit": "512MB",
+                    "max_temp_directory_size": "0B",
+                },
             )
             _readers[key] = open_ = (mtime, con)
         return open_[1].cursor()
