@@ -81,7 +81,7 @@ A live question is different work. The agent calls the model a median of 8 times
 - **The response cache is one SQLite file per container, read through one lock.** That suits one process. Several containers writing live answers would share a store with the same exact keys, such as Postgres or Redis. The demo's share of the cache is small: the final run's namespace is 2,411 cached turns, about 4 MB.
 - **Not built:**
   - **Authentication and per-user limits.** v1's sessions were removed because they had no authentication (V1_POSTMORTEM).
-  - **Metrics.** The logs record counts only, never question text. Every response already carries what a dashboard would plot: model time, tokens, cost, the reason the run stopped, figures the verifier couldn't confirm, and critic revisions.
+  - **Metrics.** The logs record counts and tool names only, never question text: one line per live model call, tool call and check, and one per answer. Every response already carries what a dashboard would plot: model time, tokens, cost, the reason the run stopped, figures the verifier couldn't confirm, and critic revisions.
 - **One setting to apply first:** `OPENBLAS_NUM_THREADS=1`. NumPy's default starts a thread per core for each vector search. In D-040, one thread cut the server's CPU per request from 195 ms to 99 ms, at the same latency ([`load_one_process_openblas1.json`](../evals/results/api/load_one_process_openblas1.json)). It wasn't applied there, because D-040 allowed one change.
 
 ## All of EDGAR instead of 33 companies

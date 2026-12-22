@@ -16,7 +16,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from filing_analyst.agent.loop import SYSTEM, AgentResult, run_agent
+from filing_analyst.agent.loop import SYSTEM, AgentResult, log_turn, run_agent
 from filing_analyst.agent.toolset import Tool
 from filing_analyst.generate.answer import Answer
 from filing_analyst.llm import LLM
@@ -89,6 +89,7 @@ def run_orchestrator(
                          thinking_budget=thinking_budget, system=system, **kw)  # fmt: skip
 
     names, split = companies_in(llm, question, model, thinking_budget)
+    log_turn(f"orchestrator: {len(names)} companies named", split)
     naming = {"step": 0, "companies": names, "input_tokens": split.input_tokens,
               "output_tokens": split.output_tokens, "latency_s": split.latency_s}  # fmt: skip
 
@@ -98,11 +99,13 @@ def run_orchestrator(
     else:
         tasks = [WORKER_TASK.format(question=question, company=n) for n in names]
         with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
-            workers = list(pool.map(lambda t: agent(t, tools), tasks))
+            workers = list(
+                pool.map(lambda nt: agent(nt[1], tools, who=f"worker {nt[0]}"), enumerate(tasks, 1))
+            )
         reports = [report(n, w) for n, w in zip(names, workers, strict=True)]
         task = COMBINE_TASK.format(question=question, reports=json.dumps(reports, indent=1))
         calculator = [t for t in tools if t.name == "calculator"]
-        single = agent(task, calculator, check=check)
+        single = agent(task, calculator, check=check, who="combiner")
 
     answer = single.answer
     answer.input_tokens += split.input_tokens + sum(w.answer.input_tokens for w in workers)

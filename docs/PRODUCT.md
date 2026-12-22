@@ -139,7 +139,7 @@ This is a demo over public data. It has not been validated for use in a bank, br
 - **EU AI Act.** Answering questions about companies' filings is not one of the high-risk uses in Annex III of the [regulation](https://eur-lex.europa.eu/eli/reg/2024/1689/oj). Transparency duties can still apply; the page says that answers are written by an AI model.
 - **Missing for such use:** sign-in and roles, a retained and tamper-proof log of questions and answers, a sign-off step, validation by someone independent, monitoring after a model change, and terms with the model provider.
 
-What is in place: each answer carries its sources, calculations, unconfirmed amounts, model name and full trace; the tested setup is fixed; and the service's logs hold counts, never question text.
+What is in place: each answer carries its sources, calculations, unconfirmed amounts, model name and full trace; the tested setup is fixed; and the service's logs hold counts and tool names, never question text.
 
 ## Build or buy
 

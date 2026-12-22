@@ -10,6 +10,7 @@ a question that runs out of budget still gets the best answer the model can give
 from __future__ import annotations
 
 import json
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -24,6 +25,8 @@ from filing_analyst.agent.toolset import (
 )
 from filing_analyst.generate.answer import Answer, Excerpt
 from filing_analyst.llm import LLM, Step
+
+logger = logging.getLogger("filing_analyst.agent")
 
 SYSTEM = (
     "You are a careful research analyst answering questions about public companies from "
@@ -117,6 +120,17 @@ def parse_final(args: dict[str, Any]) -> Answer:
                       parse_failed=True)  # fmt: skip
 
 
+def log_turn(who: str, turn: Step) -> None:
+    """One line per live model call; a replayed one is logged at debug level. Counts and tool
+    names only: no question, argument or result text."""
+    logger.log(
+        logging.DEBUG if turn.cached else logging.INFO,
+        "%s: %s answered in %.1f s, %d tokens in, %d out -> %s",
+        who, turn.model, turn.latency_s or 0.0, turn.input_tokens, turn.output_tokens,
+        ", ".join(c["name"] for c in turn.calls) or "text",
+    )  # fmt: skip
+
+
 def run_agent(
     llm: LLM,
     question: str,
@@ -129,10 +143,12 @@ def run_agent(
     thinking_budget: int | None = None,
     check: Callable[[Answer], list[str]] | None = None,
     system: str = SYSTEM,
+    who: str = "agent",
 ) -> AgentResult:
     """With `check` (the verifier), the figures it returns for the final answer are sent
     back once, for one more final_answer turn outside the step limit. `system` is the
-    instructions; another tool set (D-038) names its own tools."""
+    instructions; another tool set (D-038) names its own tools. `who` names this agent in
+    the log."""
     base = system
     by_name = {t.name: t for t in tools}
     declared = [t.declaration() for t in tools] + [FINAL_ANSWER]
@@ -182,6 +198,7 @@ def run_agent(
                 messages, model=model, system=system + RETRY_NOTE, tools=declared,
                 only_tool=FINAL, thinking_budget=thinking_budget,
             )  # fmt: skip
+        log_turn(f"{who} step {step}", turn)
         in_tokens += turn.input_tokens
         out_tokens += turn.output_tokens
         finish = turn.finish_reason
@@ -215,6 +232,12 @@ def run_agent(
             trace.append({"step": step, "tool": call["name"], "args": call["args"],
                           "result_chars": len(str(sent)), "error": "error" in result,
                           "latency_s": round(time.perf_counter() - t0, 3)})  # fmt: skip
+            logger.log(
+                logging.DEBUG if turn.cached else logging.INFO,
+                "%s step %d: tool %s returned %d characters in %.0f ms%s",
+                who, step, call["name"], len(str(sent)), 1000 * (time.perf_counter() - t0),
+                " (error)" if "error" in result else "",
+            )  # fmt: skip
         messages.append({"role": "tool", "results": results})
     else:  # unreachable: the last step forces a final answer
         answer = Answer("", False, [])
@@ -224,6 +247,11 @@ def run_agent(
     if check is not None and final is not None and not answer.parse_failed:
         problems = check(answer)
         flagged = len(problems)
+        logger.log(
+            logging.DEBUG if turn.cached else logging.INFO,
+            "verifier: %d amounts not found in what the answer cites%s",
+            flagged, ", sent back once" if flagged else "",
+        )  # fmt: skip
         if problems:
             note = VERIFY_NOTE.format(figures="; ".join(problems))
             messages.append({"role": "model", "text": turn.text, "calls": [final]})
@@ -234,6 +262,7 @@ def run_agent(
                 messages, model=model, system=base, tools=declared,
                 only_tool=FINAL, thinking_budget=thinking_budget,
             )  # fmt: skip
+            log_turn(f"{who} after the verifier", turn)
             in_tokens += turn.input_tokens
             out_tokens += turn.output_tokens
             model_time += turn.latency_s or 0.0
