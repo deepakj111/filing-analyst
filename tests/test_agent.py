@@ -225,3 +225,18 @@ def test_a_malformed_citation_does_not_discard_the_answer(citations: Any) -> Non
     got = parse_final({"answer": "Not reported.", "answerable": False, "citations": citations})
     assert (got.answerable, got.parse_failed) == (False, False)
     assert got.cited_pages == ([("A", 3)] if citations else [])
+
+
+def test_live_steps_are_logged_with_counts_and_no_question(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    turns = [step(("add", {"a": 1, "b": 2})), step(final("It is $5 million"))]
+    with caplog.at_level("INFO", logger="filing_analyst.agent"):
+        run_agent(
+            Script(*turns), "What was the secret capex?", [adder()], model="m",
+            check=lambda a: [],
+        )  # fmt: skip
+    text = caplog.text
+    assert "agent step 1: " in text and "-> add" in text and "agent step 1: tool add" in text
+    assert "verifier: 0 amounts not found" in text
+    assert "secret" not in text and "$5 million" not in text

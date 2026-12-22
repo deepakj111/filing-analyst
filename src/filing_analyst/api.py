@@ -50,6 +50,7 @@ from google.auth.exceptions import GoogleAuthError
 from google.genai import errors
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 
+from filing_analyst.agent import loop as agent_loop
 from filing_analyst.agent.final import FINAL, run_setup
 from filing_analyst.agent.loop import MIN_ANSWER_CHARS, AgentResult
 from filing_analyst.agent.orchestrator import MAX_COMPANIES
@@ -326,7 +327,7 @@ def filing_urls() -> dict[str, str]:
 def configure_logging() -> None:
     """uvicorn sets up only its own loggers; without a handler, request lines are dropped.
     The verifier's fact look-up logs its time-outs (D-041) the same way."""
-    for log in (logger, faithfulness.logger):
+    for log in (logger, faithfulness.logger, agent_loop.logger):
         if not log.handlers:
             handler = logging.StreamHandler()
             handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s %(message)s"))

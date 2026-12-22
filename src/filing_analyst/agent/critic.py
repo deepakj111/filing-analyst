@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from filing_analyst.agent.loop import AgentResult, parse_final
+from filing_analyst.agent.loop import AgentResult, log_turn, parse_final
 from filing_analyst.agent.toolset import FINAL_ANSWER
 from filing_analyst.generate.answer import Answer
 from filing_analyst.llm import LLM, Step
@@ -106,10 +106,12 @@ def criticise(
     messages: list[dict[str, Any]] = [{"role": "user", "text": text}]
 
     def call() -> Step:
-        return llm.chat(
+        turn = llm.chat(
             messages, model=model, system=SYSTEM, tools=[REVIEW], only_tool="review",
             thinking_budget=thinking_budget, max_output_tokens=8192,
         )  # fmt: skip
+        log_turn("critic", turn)
+        return turn
 
     turns = [call()]
     args = turns[0].calls[0]["args"] if turns[0].calls else {}
