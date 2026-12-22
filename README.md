@@ -4,7 +4,7 @@
 
 Answers questions across companies' SEC filings, shows the source and the arithmetic behind its figures, and lists the dollar amounts it could not confirm.
 
-**[Try the demo](https://filing-analyst-2zeu2ayipq-el.a.run.app)** (no sign-in; the first visit after a quiet spell takes up to a minute to start)
+**[Try the demo](https://filing-analyst-2zeu2ayipq-el.a.run.app)** (no sign-in; after a quiet spell, the first visit waits while it starts)
 
 US public companies file annual reports (10-Ks) of a hundred pages or more. An analyst comparing three companies' margins opens three of them, finds the right year in each, copies the figures and does the arithmetic. In a [published benchmark](https://arxiv.org/abs/2508.00828), experts took 16.8 minutes on average to answer a question of this kind. This project answers such questions for 33 companies, and measures how often it is right.
 
